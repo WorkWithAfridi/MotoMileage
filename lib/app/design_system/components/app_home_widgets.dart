@@ -271,6 +271,7 @@ class AppQuickActionCard extends StatelessWidget {
       label: title,
       child: Material(
         color: surface,
+        clipBehavior: Clip.antiAlias,
         borderRadius: BorderRadius.circular(AppRadii.xl),
         child: InkWell(
           onTap: onTap,
