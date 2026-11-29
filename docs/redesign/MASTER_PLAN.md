@@ -24,8 +24,8 @@ to the existing GetX + sqflite architecture; do not replace it.
 | 1 Design system foundation | G1 | **COMPLETE** | Tokens, palette, typography, 14 themes, theme tests |
 | 2 Reference implementation | G2 | **COMPLETE (code + widget tests)** | Home + floating nav + 5-tab shell; screenshot gate still pending |
 | 3 Parallel feature redesign | G3 | IN PROGRESS | Fuel + Maintenance COMPLETE; Insights theming partial, full hierarchy pending |
-| 4 Supporting experiences | G4 | PENDING | Dialogs, sheets, gallery, states, secondary screens |
-| 5 Quality & stabilization | G5 | PENDING | Theme matrix, golden/widget tests, release build |
+| 4 Supporting experiences | G4 | IN PROGRESS | Gallery, settings grouping, onboarding/splash COMPLETE; secondary screens + sheets pending |
+| 5 Quality & stabilization | G5 | PARTIAL | Theme matrix + business-logic/widget tests pass; golden tests, visual QA and release build pending |
 
 ## Execution strategy
 

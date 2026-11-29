@@ -15,9 +15,10 @@ results below before marking a gate passed.
 | Check | Baseline | After Phase 1 | After Phase 2 |
 |---|---|---|---|
 | `flutter analyze` | 21 infos, 0 errors | 0 errors/warnings | 0 errors/warnings |
-| `flutter test` | 11 pass | 16 pass | 19 pass (after Phase 3) |
+| `flutter test` | 11 pass | 16 pass | 28 pass (after Phase 4/5) |
 | Theme matrix (14 presets build) | n/a | unit test pass | widget test pass (all 14) |
-| Data/formula tests | no coverage | unchanged | unchanged |
+| Fuel recalculation | no coverage | — | 5 tests pass |
+| Backup export/restore | no coverage | — | 3 tests pass |
 
 No calculation, model, repository, or service file has been modified by the
 redesign; all changes are presentation-layer only.

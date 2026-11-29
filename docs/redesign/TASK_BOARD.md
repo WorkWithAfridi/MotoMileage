@@ -20,10 +20,12 @@ be verified before COMPLETE.
 | A04-01 | A04 | Maintenance redesign | COMPLETE | G2 | `maintenance_view.dart`, `AppMaintenanceTile` | Status icon+text+badge, progress, edit/delete kept | analyze clean | pending |
 | A05-01 | A05 | Insights theming | IN_PROGRESS | G2 | `dashboard_view.dart` | Hard-coded chart colors removed; full hierarchy redesign pending | analyze clean | pending |
 | A06-01a | A06 | Theme appearance gallery | COMPLETE | G1 | `design_system/components/app_theme_gallery.dart`, settings view | 14 mini previews, selection callback, same controller call | widget test pass | pending |
-| A06-01b | A06 | Settings section grouping | PENDING | A06-01a | settings view | Logical sections, same actions | — | pending |
+| A06-01b | A06 | Settings section grouping | COMPLETE | A06-01a | settings view, `app_settings_section.dart` | Logical sections (units/currency, language, reminders, appearance, explore, learn, data, danger), same actions | analyze clean | pending |
+| A06-02 | A06 | Onboarding + splash redesign | COMPLETE | G1 | `onboarding_view.dart`, `splash_view.dart` | Same 6 pages and timing; palette tokens instead of hard-coded colors | analyze clean | pending |
 | A06-02 | A06 | Garage + onboarding + sheets | PENDING | A06-01 | bike form, onboarding, sheets | Same flows, new visuals | — | pending |
 | A07-01 | A07 | Visual QA matrix | BLOCKED | device/emulator | `VISUAL_QA.md` | Screenshots per preset/size | No emulator confirmed | pending |
-| A07-02 | A07 | Regression + tests | PENDING | G3 | tests | All existing workflows verified | — | pending |
+| A07-02 | A07 | Business-logic regression tests | COMPLETE | G3 | `test/fuel_controller_test.dart`, `test/backup_service_test.dart`, `test/theme_test.dart`, `test/home_components_test.dart`, `test/theme_gallery_test.dart` | Fuel chain, first-entry rule, invalid trip, zero quantity, delete recalc, backup round-trip, theme matrix, component renders | 28 tests pass | pending |
+| A07-03 | A07 | Full workflow regression + release build | PENDING | G4 | device/build | All workflows + APK/iOS build | — | pending |
 
 ## Blockers
 

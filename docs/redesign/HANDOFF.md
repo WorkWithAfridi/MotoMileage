@@ -11,10 +11,12 @@
   5-tab shell. Screenshot-based visual gate still pending.
 - Phase 3 PARTIAL: Fuel history and Maintenance views redesigned; refuel and
   maintenance form sheets still use their original form presentation.
-- Phase 4 PARTIAL: Theme appearance gallery (14 presets, mini previews) is
-  integrated into Settings. Still pending: Settings section grouping,
-  onboarding/splash, secondary screens, supporting states, remaining form sheets.
-- Phase 5 PENDING: Insights full hierarchy, expanded test suite, release build.
+- Phase 4 PARTIAL: Gallery, Settings section grouping, onboarding and splash
+  COMPLETE. Still pending: Tips / Fuel Station Report detail polish, form-sheet
+  refinements, dedicated empty/error/loading components.
+- Phase 5 PARTIAL: Theme matrix, fuel recalculation, backup round-trip and
+  component/widget tests pass (28 tests). Still pending: golden tests, visual
+  QA screenshots, full workflow regression, release builds.
 - Insights chart colors now come from `AppPalette` (no hard-coded series colors).
 
 ## Files created so far

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
-
-import '../localization/localized_text.dart';
 import 'package:get/get.dart';
 
 import '../constants.dart';
+import '../design_system/theme/app_palette.dart';
+import '../design_system/tokens/app_metrics.dart';
+import '../localization/localized_text.dart';
 import '../services/local_storage_service.dart';
 import 'home_shell_view.dart';
 
+/// Six-page walkthrough. Content and flow are unchanged; presentation now uses
+/// the active semantic palette and shared motion/spacing tokens.
 class OnboardingView extends StatefulWidget {
   const OnboardingView({super.key});
 
@@ -18,14 +21,13 @@ class _OnboardingViewState extends State<OnboardingView> {
   final PageController _pageController = PageController();
   int _pageIndex = 0;
 
-  final List<_OnboardingPageData> _pages = const [
+  static const _pages = [
     _OnboardingPageData(
       kicker: 'Get Started Fast',
       title: 'Manage Your Bikes',
       description:
           'Add your bikes with custom units and switch between them instantly from the top bar.',
       icon: Icons.two_wheeler,
-      color: Color(0xFF0A7E8C),
       highlights: [
         'Multi-bike support',
         'Per-bike distance & fuel unit',
@@ -38,7 +40,6 @@ class _OnboardingViewState extends State<OnboardingView> {
       description:
           'Use quick add for odometer, quantity, and cost. Mileage metrics are auto-calculated on every refill.',
       icon: Icons.local_gas_station,
-      color: Color(0xFF1B998B),
       highlights: [
         'Quick Add form',
         'Station suggestions from history',
@@ -51,7 +52,6 @@ class _OnboardingViewState extends State<OnboardingView> {
       description:
           'Track fuel economy, spending, refill behavior, and trends with summary cards and charts.',
       icon: Icons.query_stats,
-      color: Color(0xFF2D6A4F),
       highlights: [
         'Mileage and expense trends',
         'Fuel type cost split',
@@ -64,7 +64,6 @@ class _OnboardingViewState extends State<OnboardingView> {
       description:
           'Compare stations by total spend, fuel volume, refill count, and average mileage performance.',
       icon: Icons.local_gas_station_outlined,
-      color: Color(0xFF0F6C7B),
       highlights: [
         'Top stations by spend',
         'Avg price per unit',
@@ -77,7 +76,6 @@ class _OnboardingViewState extends State<OnboardingView> {
       description:
           'Log service entries, get due reminders, export CSV, and create local JSON backups.',
       icon: Icons.build_circle,
-      color: Color(0xFF22577A),
       highlights: [
         'Maintenance reminders',
         'CSV export and JSON backup',
@@ -90,7 +88,6 @@ class _OnboardingViewState extends State<OnboardingView> {
       description:
           'Load a rich demo dataset from Settings to explore features quickly. Reset data whenever needed.',
       icon: Icons.dataset_outlined,
-      color: Color(0xFFB85C38),
       highlights: [
         'Bangladesh-based sample dataset',
         'Great for first-time walkthrough',
@@ -112,40 +109,81 @@ class _OnboardingViewState extends State<OnboardingView> {
     Get.offAll(() => const HomeShellView());
   }
 
+  List<Color> _accents(AppPalette palette) => [
+    palette.primaryAccent,
+    palette.fuelForeground,
+    palette.maintenanceForeground,
+    palette.analyticsForeground,
+    palette.expenseForeground,
+    palette.accentForeground,
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final palette = appPaletteOf(context);
+    final text = Theme.of(context).textTheme;
+    final accents = _accents(palette);
     final isLastPage = _pageIndex == _pages.length - 1;
+    final disabledAnimations = MediaQuery.disableAnimationsOf(context);
+    final pageDuration = disabledAnimations
+        ? Duration.zero
+        : AppMotion.standard;
 
     return Scaffold(
+      backgroundColor: palette.background,
       floatingActionButton: FloatingActionButton(
+        backgroundColor: palette.primaryAccent,
+        foregroundColor: palette.navigationActive,
         onPressed: () {
           if (isLastPage) {
             _finishOnboarding();
             return;
           }
           _pageController.nextPage(
-            duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOut,
+            duration: pageDuration,
+            curve: AppMotion.standardCurve,
           );
         },
-        child: const Icon(Icons.arrow_forward_rounded),
+        child: Icon(
+          isLastPage ? Icons.check_rounded : Icons.arrow_forward_rounded,
+        ),
       ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(0, 14, 0, 20),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenPadding,
+            AppSpacing.md,
+            AppSpacing.screenPadding,
+            AppSpacing.xl,
+          ),
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    const Spacer(),
-                    TextButton(
-                      onPressed: _finishOnboarding,
-                      child: const TrText('Skip'),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: palette.accentSurface,
+                    child: Icon(
+                      Icons.two_wheeler_rounded,
+                      size: AppIconSize.sm,
+                      color: palette.primaryAccent,
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: TrText(
+                      'Moto Mileage',
+                      style: text.titleMedium?.copyWith(
+                        color: palette.primaryText,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _finishOnboarding,
+                    child: const TrText('Skip'),
+                  ),
+                ],
               ),
               Expanded(
                 child: PageView.builder(
@@ -154,107 +192,116 @@ class _OnboardingViewState extends State<OnboardingView> {
                   onPageChanged: (value) => setState(() => _pageIndex = value),
                   itemBuilder: (context, index) {
                     final item = _pages[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: item.color.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: TrText(
-                              item.kicker.toUpperCase(),
-                              style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(
-                                    color: item.color,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.6,
-                                  ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Container(
-                            width: 140,
-                            height: 140,
-                            decoration: BoxDecoration(
-                              color: item.color.withValues(alpha: 0.12),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(item.icon, size: 70, color: item.color),
-                          ),
-                          const SizedBox(height: 32),
-                          TrText(
-                            item.title,
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          const SizedBox(height: 14),
-                          TrText(
-                            item.description,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodyLarge?.copyWith(height: 1.35),
-                          ),
-                          const SizedBox(height: 18),
-                          ...item.highlights.map(
-                            (point) => Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 3),
-                                    child: Icon(
-                                      Icons.check_circle,
-                                      size: 16,
-                                      color: item.color,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: TrText(
-                                      point,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall,
-                                    ),
-                                  ),
-                                ],
+                    final color = accents[index % accents.length];
+                    return SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.xl,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                                vertical: AppSpacing.xs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: color.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.pill,
+                                ),
+                              ),
+                              child: TrText(
+                                item.kicker.toUpperCase(),
+                                style: text.labelSmall?.copyWith(
+                                  color: color,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.6,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: AppSpacing.xxl),
+                            Center(
+                              child: Container(
+                                width: 160,
+                                height: 160,
+                                decoration: BoxDecoration(
+                                  color: color.withValues(alpha: 0.14),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(item.icon, size: 72, color: color),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xxl),
+                            TrText(
+                              item.title,
+                              style: text.headlineLarge?.copyWith(
+                                color: palette.primaryText,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            TrText(
+                              item.description,
+                              style: text.bodyLarge?.copyWith(
+                                color: palette.secondaryText,
+                                height: 1.4,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            ...item.highlights.map(
+                              (point) => Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle_rounded,
+                                      size: AppIconSize.sm,
+                                      color: color,
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Expanded(
+                                      child: TrText(
+                                        point,
+                                        style: text.bodyMedium?.copyWith(
+                                          color: palette.primaryText,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },
                 ),
               ),
-              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(_pages.length, (index) {
                   final isActive = index == _pageIndex;
                   return AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    duration: disabledAnimations
+                        ? Duration.zero
+                        : AppMotion.press,
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                    ),
                     width: isActive ? 24 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: isActive
-                          ? Theme.of(context).colorScheme.primary
-                          : Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(12),
+                      color: isActive ? palette.primaryAccent : palette.outline,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
                     ),
                   );
                 }),
               ),
-              const SizedBox(height: 18),
             ],
           ),
         ),
@@ -269,7 +316,6 @@ class _OnboardingPageData {
     required this.title,
     required this.description,
     required this.icon,
-    required this.color,
     required this.highlights,
   });
 
@@ -277,6 +323,5 @@ class _OnboardingPageData {
   final String title;
   final String description;
   final IconData icon;
-  final Color color;
   final List<String> highlights;
 }
