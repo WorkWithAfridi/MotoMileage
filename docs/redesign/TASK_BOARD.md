@@ -23,7 +23,7 @@ be verified before COMPLETE.
 | A06-01b | A06 | Settings section grouping | COMPLETE | A06-01a | settings view, `app_settings_section.dart` | Logical sections (units/currency, language, reminders, appearance, explore, learn, data, danger), same actions | analyze clean | pending |
 | A06-02 | A06 | Onboarding + splash redesign | COMPLETE | G1 | `onboarding_view.dart`, `splash_view.dart` | Same 6 pages and timing; palette tokens instead of hard-coded colors | analyze clean | pending |
 | A06-02 | A06 | Garage + onboarding + sheets | PENDING | A06-01 | bike form, onboarding, sheets | Same flows, new visuals | — | pending |
-| A07-01 | A07 | Visual QA matrix | BLOCKED | device/emulator | `VISUAL_QA.md` | Screenshots per preset/size | No emulator confirmed | pending |
+| A07-01 | A07 | Visual QA matrix | IN_PROGRESS | device/emulator | `VISUAL_QA.md` | Screenshots per preset/size | Simulator run found + fixed a real layout crash; screenshots still pending | pending |
 | A07-02 | A07 | Business-logic regression tests | COMPLETE | G3 | `test/fuel_controller_test.dart`, `test/backup_service_test.dart`, `test/theme_test.dart`, `test/home_components_test.dart`, `test/theme_gallery_test.dart` | Fuel chain, first-entry rule, invalid trip, zero quantity, delete recalc, backup round-trip, theme matrix, component renders | 28 tests pass | pending |
 | A07-03 | A07 | Debug platform builds | COMPLETE | G4 | build output | APK + iOS debug builds succeed | `flutter build apk --debug` ✓; `flutter build ios --debug --no-codesign` ✓ | pending |
 | A07-04 | A07 | Full workflow regression on device | PENDING | device | manual QA | All workflows exercised with isolated data | — | pending |

@@ -35,7 +35,8 @@
 
 - `flutter analyze`: no errors/warnings (only pre-existing `deprecated_member_use`
   infos, now including new files importing `material.dart`).
-- `flutter test`: 19 pass.
+- `flutter test`: 30 pass (including real-HomeView layout regression across all 14 presets).
+- `flutter build apk --debug` and `flutter build ios --debug --no-codesign`: success.
 - `dart format --output=none --set-exit-if-changed lib test` flags 5 **pre-existing**
   files (`dashboard_controller.dart`, `app_tips_database.dart`, `bike.dart`,
   `fuel_log_entry.dart`, `backup_service.dart`); deliberately not reformatted
@@ -52,7 +53,9 @@
 
 ## Known blockers / limitations
 
-- No emulator/simulator/screenshot tooling → visual gates pending; see `VISUAL_QA.md`.
+- A real simulator run exposed a Home-screen layout crash (stretch Row inside an
+  unbounded ListView). Fixed and guarded by `test/home_view_test.dart`; visual
+  gate remains open only for screenshot-based fidelity review.
 - Brief's reference image not attached → implemented from written composition only.
 - Harness cannot run the full isolated-worktree agent fleet → sequential work.
 - `flutter/material.dart` deprecation infos are pre-existing; do not "fix" them

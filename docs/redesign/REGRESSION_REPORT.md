@@ -27,6 +27,10 @@ redesign; all changes are presentation-layer only.
 (dashboard_controller.dart, app_tips_database.dart, bike.dart,
 fuel_log_entry.dart, backup_service.dart); left untouched to avoid churn.
 
+Real simulator run (user, 2026-11-29): exposed a Home-screen layout crash caused
+by a stretch `Row` in an unbounded `ListView`. Fixed and guarded by
+`test/home_view_test.dart`. All 30 tests now pass.
+
 Platform verification (Phase 5):
 - `flutter build apk --debug`: **success** (`app-debug.apk`).
 - `flutter build ios --debug --no-codesign`: **success** (`Runner.app`).

@@ -1,10 +1,22 @@
 # Visual QA
 
-## Status: PENDING (blocked)
+## Status: PARTIAL
 
-No emulator, simulator, or screenshot tooling was available in this session, and
-the brief's reference image was not attached. Compilation is **not** visual
-evidence. Do not mark visual gates passed until real renders exist.
+A real simulator run was performed by the user. It exposed a genuine layout
+crash on the new Home screen (see below); this is the first real-device evidence
+and it was acted on. Screenshots are still unavailable in this session, so the
+visual-fidelity gate remains pending. Compilation is not visual evidence.
+
+### Defect found on simulator and fixed
+
+- `home_view.dart`: a `Row` with `crossAxisAlignment: CrossAxisAlignment.stretch`
+  was placed inside a vertically unbounded `ListView`, producing
+  `BoxConstraints forces an infinite height` and cascading layout failures.
+- Fix: removed the stretch constraint and gave each quick-action card a bounded
+  height (168 dp).
+- Regression guard: `test/home_view_test.dart` pumps the **real** `HomeView`
+  with fake controllers at 320 dp and across all 14 presets, asserting no
+  rendering exception. This test would have caught the original defect.
 
 ## Required matrix (to run when tooling is available)
 

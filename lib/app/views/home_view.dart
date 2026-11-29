@@ -141,36 +141,41 @@ class HomeView extends StatelessWidget {
           AppSectionHeader(title: 'Quick Actions'.tx),
           const SizedBox(height: AppSpacing.md),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: AppQuickActionCard(
-                  title: 'Log Refuel'.tx,
-                  caption: 'Fuel'.tx,
-                  icon: Icons.local_gas_station_rounded,
-                  surface: palette.fuelSurface,
-                  foreground: palette.fuelForeground,
-                  onTap: () => showModalBottomSheet<void>(
-                    context: context,
-                    showDragHandle: true,
-                    isScrollControlled: true,
-                    builder: (_) => const FuelEntryFormSheet(),
+                child: SizedBox(
+                  height: 168,
+                  child: AppQuickActionCard(
+                    title: 'Log Refuel'.tx,
+                    caption: 'Fuel'.tx,
+                    icon: Icons.local_gas_station_rounded,
+                    surface: palette.fuelSurface,
+                    foreground: palette.fuelForeground,
+                    onTap: () => showModalBottomSheet<void>(
+                      context: context,
+                      showDragHandle: true,
+                      isScrollControlled: true,
+                      builder: (_) => const FuelEntryFormSheet(),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
-                child: AppQuickActionCard(
-                  title: 'Record Service'.tx,
-                  caption: 'Maintenance'.tx,
-                  icon: Icons.build_rounded,
-                  surface: palette.maintenanceSurface,
-                  foreground: palette.maintenanceForeground,
-                  onTap: () => showModalBottomSheet<void>(
-                    context: context,
-                    showDragHandle: true,
-                    isScrollControlled: true,
-                    builder: (_) => const MaintenanceFormSheet(),
+                child: SizedBox(
+                  height: 168,
+                  child: AppQuickActionCard(
+                    title: 'Record Service'.tx,
+                    caption: 'Maintenance'.tx,
+                    icon: Icons.build_rounded,
+                    surface: palette.maintenanceSurface,
+                    foreground: palette.maintenanceForeground,
+                    onTap: () => showModalBottomSheet<void>(
+                      context: context,
+                      showDragHandle: true,
+                      isScrollControlled: true,
+                      builder: (_) => const MaintenanceFormSheet(),
+                    ),
                   ),
                 ),
               ),
