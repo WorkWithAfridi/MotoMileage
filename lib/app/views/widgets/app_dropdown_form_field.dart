@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../design_system/theme/app_palette.dart';
+import '../../design_system/tokens/app_metrics.dart';
 import '../../localization/localized_text.dart';
 
 class AppDropdownFormField<T> extends StatefulWidget {
@@ -57,19 +59,19 @@ class _AppDropdownFormFieldState<T> extends State<AppDropdownFormField<T>> {
       (item) => item.value == field.value,
     );
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final palette = appPaletteOf(context);
     final isDark = theme.brightness == Brightness.dark;
 
     final resultIndex = await showMenu<int>(
       context: context,
       position: position,
       elevation: isDark ? 6 : 10,
-      color: isDark
-          ? colorScheme.surfaceContainerHigh
-          : colorScheme.surfaceContainerLowest,
+      color: palette.elevatedSurface,
       surfaceTintColor: Colors.transparent,
-      shadowColor: Colors.black.withValues(alpha: isDark ? 0.35 : 0.22),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shadowColor: Colors.black.withValues(alpha: isDark ? 0.35 : 0.16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+      ),
       constraints: BoxConstraints(
         minWidth: fieldBox.size.width,
         maxWidth: fieldBox.size.width,
@@ -137,7 +139,7 @@ class _AppDropdownFormFieldState<T> extends State<AppDropdownFormField<T>> {
 
         return InkWell(
           key: _fieldKey,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadii.md),
           onTap: enabled ? () => _showPopupMenu(field) : null,
           child: InputDecorator(
             isEmpty: selectedItem == null,

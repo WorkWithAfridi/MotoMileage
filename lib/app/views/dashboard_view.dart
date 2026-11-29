@@ -1045,6 +1045,7 @@ class DashboardView extends GetView<DashboardController> {
     }
 
     final colors = _chartColors(context);
+    final palette = appPaletteOf(context);
 
     final total = fuelTypeCostMap.values.fold(0.0, (sum, value) => sum + value);
     final entries = fuelTypeCostMap.entries.toList()
@@ -1053,13 +1054,17 @@ class DashboardView extends GetView<DashboardController> {
     return List<PieChartSectionData>.generate(entries.length, (index) {
       final item = entries[index];
       final percent = total <= 0 ? 0 : (item.value / total) * 100;
+      final sliceColor = colors[index % colors.length];
+      final onSlice = sliceColor.computeLuminance() > 0.45
+          ? palette.primaryText
+          : palette.navigationActive;
       return PieChartSectionData(
-        color: colors[index % colors.length],
+        color: sliceColor,
         value: item.value,
         radius: _pieSectionRadius,
         title: '${percent.toStringAsFixed(0)}%',
         titleStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: Colors.white,
+          color: onSlice,
           fontWeight: FontWeight.bold,
         ),
       );
