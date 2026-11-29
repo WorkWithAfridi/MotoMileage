@@ -13,6 +13,7 @@ import '../controllers/fuel_controller.dart';
 import '../controllers/maintenance_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../data/app_tips_database.dart';
+import '../design_system/components/app_theme_gallery.dart';
 import '../services/backup_service.dart';
 import '../services/csv_export_service.dart';
 import '../services/demo_data_service.dart';
@@ -238,22 +239,10 @@ class SettingsView extends GetView<SettingsController> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 12),
-                    AppDropdownFormField<AppThemePreset>(
-                      initialValue: current.themePreset,
-                      decoration: InputDecoration(labelText: 'Color Theme'.tx),
-                      items: AppThemePreset.values
-                          .map(
-                            (preset) => DropdownMenuItem(
-                              value: preset,
-                              child: TrText(_themePresetLabel(preset)),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          controller.updateThemePreset(value);
-                        }
-                      },
+                    AppThemeGallery(
+                      selected: current.themePreset,
+                      labelFor: _themePresetLabel,
+                      onSelected: controller.updateThemePreset,
                     ),
                   ],
                 ),

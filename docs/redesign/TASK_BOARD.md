@@ -19,7 +19,8 @@ be verified before COMPLETE.
 | A03-01 | A03 | Fuel history redesign | COMPLETE | G2 | `fuel_logs_view.dart` | Monthly grouping, cost summary, clear hierarchy, edit/delete kept | analyze clean | pending |
 | A04-01 | A04 | Maintenance redesign | COMPLETE | G2 | `maintenance_view.dart`, `AppMaintenanceTile` | Status icon+text+badge, progress, edit/delete kept | analyze clean | pending |
 | A05-01 | A05 | Insights theming | IN_PROGRESS | G2 | `dashboard_view.dart` | Hard-coded chart colors removed; full hierarchy redesign pending | analyze clean | pending |
-| A06-01 | A06 | Settings + theme gallery | PENDING | G1/G2 | settings view, gallery | Sections, gallery previews, same actions | — | pending |
+| A06-01a | A06 | Theme appearance gallery | COMPLETE | G1 | `design_system/components/app_theme_gallery.dart`, settings view | 14 mini previews, selection callback, same controller call | widget test pass | pending |
+| A06-01b | A06 | Settings section grouping | PENDING | A06-01a | settings view | Logical sections, same actions | — | pending |
 | A06-02 | A06 | Garage + onboarding + sheets | PENDING | A06-01 | bike form, onboarding, sheets | Same flows, new visuals | — | pending |
 | A07-01 | A07 | Visual QA matrix | BLOCKED | device/emulator | `VISUAL_QA.md` | Screenshots per preset/size | No emulator confirmed | pending |
 | A07-02 | A07 | Regression + tests | PENDING | G3 | tests | All existing workflows verified | — | pending |
