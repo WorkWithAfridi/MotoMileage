@@ -27,6 +27,12 @@ redesign; all changes are presentation-layer only.
 (dashboard_controller.dart, app_tips_database.dart, bike.dart,
 fuel_log_entry.dart, backup_service.dart); left untouched to avoid churn.
 
+Platform verification (Phase 5):
+- `flutter build apk --debug`: **success** (`app-debug.apk`).
+- `flutter build ios --debug --no-codesign`: **success** (`Runner.app`).
+
+No signing or platform configuration was modified.
+
 ## Workflows to verify before release
 
 Create/edit/delete/switch bike · log/edit/delete fuel · mileage calc ·

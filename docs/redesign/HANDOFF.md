@@ -16,7 +16,8 @@
   refinements, dedicated empty/error/loading components.
 - Phase 5 PARTIAL: Theme matrix, fuel recalculation, backup round-trip and
   component/widget tests pass (28 tests). Still pending: golden tests, visual
-  QA screenshots, full workflow regression, release builds.
+  QA screenshots, full workflow regression. **Debug APK and iOS builds both
+  succeeded** (`a25277a`); no signing/platform config was changed.
 - Insights chart colors now come from `AppPalette` (no hard-coded series colors).
 
 ## Files created so far
