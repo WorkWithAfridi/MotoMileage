@@ -43,6 +43,7 @@ class MaintenanceView extends GetView<MaintenanceController> {
       final dueIds = due.map((entry) => entry.id).toSet();
 
       return ListView(
+        key: const PageStorageKey('maintenance-scroll'),
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenPadding,
           AppSpacing.md,

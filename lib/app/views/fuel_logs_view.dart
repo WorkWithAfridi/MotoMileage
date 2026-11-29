@@ -44,6 +44,7 @@ class FuelLogsView extends GetView<FuelController> {
 
       final rows = _buildRows(entries);
       return ListView.separated(
+        key: const PageStorageKey('fuel-scroll'),
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenPadding,
           AppSpacing.md,

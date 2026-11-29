@@ -114,6 +114,7 @@ class HomeView extends StatelessWidget {
           ),
           Expanded(
             child: ListView(
+              key: const PageStorageKey('home-scroll'),
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.screenPadding,
                 AppSpacing.md,

@@ -52,6 +52,7 @@ class SettingsView extends GetView<SettingsController> {
       return GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: ListView(
+          key: const PageStorageKey('settings-scroll'),
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.screenPadding,
             AppSpacing.md,

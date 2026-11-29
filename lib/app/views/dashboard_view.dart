@@ -262,6 +262,7 @@ class DashboardView extends GetView<DashboardController> {
           ),
         ),
         child: ListView(
+          key: const PageStorageKey('insights-scroll'),
           padding: const EdgeInsets.fromLTRB(
             _dashboardPagePadding,
             _dashboardPagePadding,
@@ -359,6 +360,9 @@ class DashboardView extends GetView<DashboardController> {
                                   ),
                                   Expanded(
                                     child: SingleChildScrollView(
+                                      key: const PageStorageKey(
+                                        'monthly-expense-scroll',
+                                      ),
                                       scrollDirection: Axis.horizontal,
                                       reverse: true,
                                       child: SizedBox(
@@ -541,6 +545,9 @@ class DashboardView extends GetView<DashboardController> {
                             ),
                             const SizedBox(height: _dashboardSubsectionSpacing),
                             SingleChildScrollView(
+                              key: const PageStorageKey(
+                                'fuel-type-legend-scroll',
+                              ),
                               scrollDirection: Axis.horizontal,
                               child: Wrap(
                                 spacing: 10,
@@ -808,6 +815,9 @@ class DashboardView extends GetView<DashboardController> {
                               ),
                               Expanded(
                                 child: SingleChildScrollView(
+                                  key: PageStorageKey(
+                                    'trend-scroll-$yAxisTitle',
+                                  ),
                                   scrollDirection: Axis.horizontal,
                                   reverse: true,
                                   child: SizedBox(
