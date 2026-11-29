@@ -9,7 +9,9 @@ import '../constants.dart';
 import '../controllers/bike_controller.dart';
 import '../design_system/theme/app_palette.dart';
 import '../design_system/components/app_home_widgets.dart';
+import '../design_system/components/app_chart.dart';
 import '../design_system/components/app_surface.dart';
+import '../design_system/components/app_detail_page.dart';
 import '../design_system/components/app_equal_height_grid.dart';
 import '../design_system/tokens/app_metrics.dart';
 import '../controllers/dashboard_controller.dart';
@@ -22,25 +24,9 @@ import 'fuel_station_report_view.dart';
 import 'tips_view.dart';
 import 'widgets/summary_card.dart';
 
-const double _dashboardPagePadding = AppSpacing.screenPadding;
-const double _dashboardSectionSpacing = AppSpacing.xxl;
-const double _dashboardSubsectionSpacing = 12;
-const double _chartHeight = 280;
-const double _chartCardPadding = AppSpacing.lg;
-const double _chartXAxisReservedSize = 30;
-const double _chartAxisLabelSpace = 6;
-const double _chartXLabelTopPadding = 6;
-const double _fixedYAxisLabelWidth = 24;
-const double _fixedYAxisTicksWidth = 34;
-const double _fixedXAxisLabelTopSpacing = 6;
-const double _lineChartPixelsPerPoint = 56;
-const double _barChartPixelsPerPoint = 68;
-const double _pieSectionRadius = 70;
-const double _pieCenterSpaceRadius = 42;
-const double _pieSectionsSpace = 2;
-const double _pieAreaHorizontalPadding = 12;
-const double _pieAreaVerticalPadding = 6;
-const double _summaryGridSpacing = AppSpacing.md;
+const double _dashboardSectionSpacing = AppSpacing.sectionGap;
+const double _dashboardSubsectionSpacing = AppSpacing.contentGap;
+const double _summaryGridSpacing = AppSpacing.gridGap;
 const double _summarySingleColumnBreakpoint = 320;
 const double _summaryTripleColumnBreakpoint = 900;
 
@@ -56,7 +42,7 @@ class DashboardView extends GetView<DashboardController> {
     return Obx(() {
       final palette = appPaletteOf(context);
       final viewportWidth =
-          MediaQuery.of(context).size.width - (_dashboardPagePadding * 2);
+          MediaQuery.of(context).size.width - (AppSpacing.screenPadding * 2);
       final summaryCrossAxisCount =
           viewportWidth >= _summaryTripleColumnBreakpoint
           ? 3
@@ -68,8 +54,8 @@ class DashboardView extends GetView<DashboardController> {
       final activeBike = bikeController.activeBike;
       final distanceUnit = _distanceUnitLabel(activeBike?.distanceUnit);
       final fuelUnit = _fuelUnitLabel(activeBike?.fuelUnit);
-      final mileageUnit = '$distanceUnit/$fuelUnit';
-      final costPerDistanceUnit = '$currency/$distanceUnit';
+      final mileageUnit = '${distanceUnit.tx}/${fuelUnit.tx}';
+      final costPerDistanceUnit = '$currency/${distanceUnit.tx}';
       final sortedEntries = [...fuelController.entries]
         ..sort((a, b) => a.date.compareTo(b.date));
 
@@ -107,29 +93,11 @@ class DashboardView extends GetView<DashboardController> {
         monthlyExpense[month] = (monthlyExpense[month] ?? 0) + entry.totalCost;
       }
       final expenseMonths = monthlyExpense.keys.toList()..sort();
-      final expenseBars = List<BarChartGroupData>.generate(
-        expenseMonths.length,
-        (index) => BarChartGroupData(
-          x: index,
-          barRods: [
-            BarChartRodData(toY: monthlyExpense[expenseMonths[index]] ?? 0),
-          ],
-        ),
-      );
-
       final fuelTypeCostMap = <String, double>{};
       for (final entry in sortedEntries) {
         final type = entry.fuelType?.name.toUpperCase() ?? 'UNKNOWN';
         fuelTypeCostMap[type] = (fuelTypeCostMap[type] ?? 0) + entry.totalCost;
       }
-      final fuelTypeSections = _fuelTypeSections(
-        fuelTypeCostMap: fuelTypeCostMap,
-        context: context,
-      );
-      final fuelTypeLegend = _fuelTypeLegend(
-        context: context,
-        fuelTypeCostMap: fuelTypeCostMap,
-      );
       final stationSnapshots = _buildStationSnapshots(sortedEntries);
       final tipOfTheDay = _tipOfTheDay();
       final performanceCards = <Widget>[
@@ -263,28 +231,32 @@ class DashboardView extends GetView<DashboardController> {
         ),
         child: ListView(
           key: const PageStorageKey('insights-scroll'),
-          padding: const EdgeInsets.fromLTRB(
-            _dashboardPagePadding,
-            _dashboardPagePadding,
-            _dashboardPagePadding,
-            128,
-          ),
+          padding: AppInsets.tabPage,
           children: [
             if (fuelController.shouldShowRefillReminder)
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
                 child: AppSurface(
-                  padding: EdgeInsets.zero,
+                  padding: AppInsets.notice,
                   color: palette.warningSurface,
-                  child: ListTile(
-                    title: TrText(
-                      'Refill Reminder',
-                      style: TextStyle(color: palette.warningForeground),
-                    ),
-                    subtitle: TrText(
-                      'Your refill interval threshold has been crossed.',
-                      style: TextStyle(color: palette.warningForeground),
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TrText(
+                        'Refill Reminder',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: palette.warningForeground,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.labelGap),
+                      TrText(
+                        'Your refill interval threshold has been crossed.',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: palette.warningForeground,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -301,8 +273,10 @@ class DashboardView extends GetView<DashboardController> {
               spots: mileageSpots,
               sourceEntries: mileageEntries,
               yAxisTitle: 'Mileage',
-              minWidth: viewportWidth,
-              color: Theme.of(context).colorScheme.primary,
+              color: palette.analyticsForeground,
+              surface: palette.analyticsSurface,
+              unit: mileageUnit,
+              precision: precision,
               infoDescription:
                   'Shows mileage per refill over time to highlight efficiency trends.',
               infoFormula:
@@ -316,9 +290,14 @@ class DashboardView extends GetView<DashboardController> {
               cards: costCards,
             ),
             const SizedBox(height: _dashboardSectionSpacing),
-            _buildChartTitleWithInfo(
-              context: context,
+            AppChartCard(
               title: 'Monthly Expense',
+              icon: Icons.bar_chart_rounded,
+              surface: palette.expenseSurface,
+              foreground: palette.expenseForeground,
+              value:
+                  '$currency ${AppFormatters.number(controller.totalFuelCost, precision: precision)}',
+              subtitle: 'Total Fuel Cost',
               onInfoTap: () => _showCardInfo(
                 context,
                 title: 'Monthly Expense',
@@ -327,144 +306,21 @@ class DashboardView extends GetView<DashboardController> {
                 formula:
                     'Monthly Expense = Sum of Total Cost for all entries in that month',
               ),
-            ),
-            const SizedBox(height: _dashboardSubsectionSpacing),
-            SizedBox(
-              height: _chartHeight,
-              child: AppSurface(
-                backgroundIcon: Icons.payments_rounded,
-                iconColor: palette.expenseForeground,
-                padding: EdgeInsets.zero,
-                child: expenseBars.isEmpty
-                    ? const Center(child: TrText('Not enough data'))
-                    : Padding(
-                        padding: const EdgeInsets.all(_chartCardPadding),
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: Row(
-                                children: [
-                                  SizedBox(
-                                    width: _fixedYAxisLabelWidth,
-                                    child: Center(
-                                      child: RotatedBox(
-                                        quarterTurns: 3,
-                                        child: TrText(
-                                          'Expense',
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.labelSmall,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: SingleChildScrollView(
-                                      key: const PageStorageKey(
-                                        'monthly-expense-scroll',
-                                      ),
-                                      scrollDirection: Axis.horizontal,
-                                      reverse: true,
-                                      child: SizedBox(
-                                        width: _chartWidth(
-                                          pointCount: expenseBars.length,
-                                          minWidth: viewportWidth,
-                                          pixelsPerPoint:
-                                              _barChartPixelsPerPoint,
-                                        ),
-                                        child: BarChart(
-                                          BarChartData(
-                                            minY: 0,
-                                            maxY: _barMaxY(expenseBars),
-                                            borderData: FlBorderData(
-                                              show: false,
-                                            ),
-                                            gridData: const FlGridData(
-                                              show: true,
-                                            ),
-                                            titlesData: FlTitlesData(
-                                              rightTitles: const AxisTitles(
-                                                sideTitles: SideTitles(
-                                                  showTitles: false,
-                                                ),
-                                              ),
-                                              topTitles: const AxisTitles(
-                                                sideTitles: SideTitles(
-                                                  showTitles: false,
-                                                ),
-                                              ),
-                                              leftTitles: const AxisTitles(
-                                                sideTitles: SideTitles(
-                                                  showTitles: false,
-                                                ),
-                                              ),
-                                              bottomTitles: AxisTitles(
-                                                sideTitles: SideTitles(
-                                                  showTitles: true,
-                                                  reservedSize:
-                                                      _chartXAxisReservedSize,
-                                                  getTitlesWidget: (value, meta) {
-                                                    final index = value.toInt();
-                                                    if (index < 0 ||
-                                                        index >=
-                                                            expenseMonths
-                                                                .length) {
-                                                      return const SizedBox.shrink();
-                                                    }
-                                                    final label =
-                                                        DateFormat.MMM(
-                                                              Get.locale
-                                                                  ?.toLanguageTag(),
-                                                            )
-                                                            .format(
-                                                              expenseMonths[index],
-                                                            )
-                                                            .toUpperCase();
-                                                    return SideTitleWidget(
-                                                      meta: meta,
-                                                      space:
-                                                          _chartXLabelTopPadding,
-                                                      fitInside:
-                                                          SideTitleFitInsideData.fromTitleMeta(
-                                                            meta,
-                                                          ),
-                                                      child: TrText(
-                                                        label,
-                                                        style: Theme.of(
-                                                          context,
-                                                        ).textTheme.labelSmall,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
-                                              ),
-                                            ),
-                                            barGroups: expenseBars,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: _fixedYAxisTicksWidth,
-                                    child: _buildStickyYAxisTicks(
-                                      context: context,
-                                      minY: 0,
-                                      maxY: _barMaxY(expenseBars),
-                                      interval: _barInterval(expenseBars),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: _fixedXAxisLabelTopSpacing),
-                            TrText(
-                              'Month',
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          ],
-                        ),
-                      ),
+              child: AppBarPlot(
+                points: [
+                  for (final month in expenseMonths)
+                    AppChartPoint(
+                      DateFormat.yMMM(
+                        Get.locale?.toLanguageTag(),
+                      ).format(month),
+                      monthlyExpense[month]!,
+                    ),
+                ],
+                foreground: palette.expenseForeground,
+                surface: palette.expenseSurface,
+                unit: currency,
+                precision: precision,
+                scrollKey: const PageStorageKey('monthly-expense-scroll'),
               ),
             ),
             const SizedBox(height: _dashboardSectionSpacing),
@@ -474,8 +330,10 @@ class DashboardView extends GetView<DashboardController> {
               spots: costPerDistanceSpots,
               sourceEntries: costPerDistanceEntries,
               yAxisTitle: 'Cost/Dist',
-              minWidth: viewportWidth,
               color: palette.expenseForeground,
+              surface: palette.expenseSurface,
+              unit: costPerDistanceUnit,
+              precision: precision,
               infoDescription:
                   'Shows fuel cost efficiency over time as cost per distance unit.',
               infoFormula:
@@ -495,17 +353,24 @@ class DashboardView extends GetView<DashboardController> {
               spots: quantitySpots,
               sourceEntries: quantityEntries,
               yAxisTitle: 'Fuel Qty',
-              minWidth: viewportWidth,
-              color: palette.analyticsForeground,
+              color: palette.fuelForeground,
+              surface: palette.fuelSurface,
+              unit: fuelUnit,
+              precision: precision,
               infoDescription:
                   'Shows how much fuel is filled on each logged refill over time.',
               infoFormula:
                   'Each point = Fuel Quantity value from one fuel entry, ordered by date',
             ),
             const SizedBox(height: _dashboardSectionSpacing),
-            _buildChartTitleWithInfo(
-              context: context,
+            AppChartCard(
               title: 'Fuel Type Cost Split',
+              icon: Icons.donut_small_rounded,
+              surface: palette.fuelSurface,
+              foreground: palette.fuelForeground,
+              value:
+                  '$currency ${AppFormatters.number(controller.totalFuelCost, precision: precision)}',
+              subtitle: 'Total Fuel Cost',
               onInfoTap: () => _showCardInfo(
                 context,
                 title: 'Fuel Type Cost Split',
@@ -514,70 +379,23 @@ class DashboardView extends GetView<DashboardController> {
                 formula:
                     'Type Share % = (Total Cost for Fuel Type / Total Fuel Cost) x 100',
               ),
-            ),
-            const SizedBox(height: _dashboardSubsectionSpacing),
-            SizedBox(
-              height: _chartHeight,
-              child: AppSurface(
-                backgroundIcon: Icons.local_gas_station_rounded,
-                iconColor: palette.fuelForeground,
-                padding: EdgeInsets.zero,
-                child: fuelTypeSections.isEmpty
-                    ? const Center(child: TrText('Not enough data'))
-                    : Padding(
-                        padding: const EdgeInsets.all(_chartCardPadding),
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: _pieAreaHorizontalPadding,
-                                  vertical: _pieAreaVerticalPadding,
-                                ),
-                                child: PieChart(
-                                  PieChartData(
-                                    sectionsSpace: _pieSectionsSpace,
-                                    centerSpaceRadius: _pieCenterSpaceRadius,
-                                    sections: fuelTypeSections,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: _dashboardSubsectionSpacing),
-                            SingleChildScrollView(
-                              key: const PageStorageKey(
-                                'fuel-type-legend-scroll',
-                              ),
-                              scrollDirection: Axis.horizontal,
-                              child: Wrap(
-                                spacing: 10,
-                                runSpacing: _dashboardSubsectionSpacing,
-                                children: fuelTypeLegend
-                                    .map(
-                                      (item) => Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            width: 10,
-                                            height: 10,
-                                            decoration: BoxDecoration(
-                                              color: item.value,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                          const SizedBox(
-                                            width: _chartAxisLabelSpace,
-                                          ),
-                                          TrText(item.key),
-                                        ],
-                                      ),
-                                    )
-                                    .toList(),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+              child: AppDonutPlot(
+                points:
+                    (fuelTypeCostMap.entries.toList()
+                          ..sort((a, b) => b.value.compareTo(a.value)))
+                        .map((entry) => AppChartPoint(entry.key, entry.value))
+                        .toList(),
+                colors: [
+                  palette.fuelForeground,
+                  palette.analyticsForeground,
+                  palette.expenseForeground,
+                  palette.maintenanceForeground,
+                  palette.accentForeground,
+                  palette.warning,
+                ],
+                foreground: palette.fuelForeground,
+                unit: currency,
+                precision: precision,
               ),
             ),
             const SizedBox(height: _dashboardSectionSpacing),
@@ -595,63 +413,62 @@ class DashboardView extends GetView<DashboardController> {
               child: AppSurface(
                 backgroundIcon: Icons.local_gas_station_rounded,
                 iconColor: palette.fuelForeground,
-                padding: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: stationSnapshots.isEmpty
-                      ? const TrText('No station-based entries yet.')
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TrText(
-                              'Top stations by total spend',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            const SizedBox(height: 10),
-                            ...stationSnapshots
-                                .take(3)
-                                .map(
-                                  (item) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 8),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: TrText(
-                                            item.station,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
+
+                child: stationSnapshots.isEmpty
+                    ? const TrText('No station-based entries yet.')
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TrText(
+                            'Top stations by total spend',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          ...stationSnapshots
+                              .take(3)
+                              .map(
+                                (item) => Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.sm,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: TrText(
+                                          item.station,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                          overflow: TextOverflow.ellipsis,
                                         ),
-                                        const SizedBox(width: 8),
-                                        TrText(
-                                          '${item.refills} refills',
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
-                                        ),
-                                        const SizedBox(width: 10),
-                                        TrText(
-                                          '$currency ${AppFormatters.number(item.totalCost, precision: precision)}',
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodyMedium,
-                                        ),
-                                      ],
-                                    ),
+                                      ),
+                                      const SizedBox(width: AppSpacing.sm),
+                                      TrText(
+                                        '${item.refills} refills',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
+                                      ),
+                                      const SizedBox(width: AppSpacing.md),
+                                      TrText(
+                                        '$currency ${AppFormatters.number(item.totalCost, precision: precision)}',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodyMedium,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                            TrText(
-                              'Most used station: ${stationSnapshots.first.station}',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                ),
+                              ),
+                          TrText(
+                            'Most used station: ${stationSnapshots.first.station}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
               ),
             ),
             const SizedBox(height: _dashboardSectionSpacing),
@@ -667,25 +484,22 @@ class DashboardView extends GetView<DashboardController> {
               child: AppSurface(
                 backgroundIcon: Icons.lightbulb_outline_rounded,
                 iconColor: palette.maintenanceForeground,
-                padding: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TrText(
-                        tipOfTheDay.title,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TrText(
+                      tipOfTheDay.title,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(height: 6),
-                      TrText(
-                        tipOfTheDay.description,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TrText(
+                      tipOfTheDay.description,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -713,36 +527,29 @@ class DashboardView extends GetView<DashboardController> {
     required String description,
     required String formula,
   }) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenPadding,
-            AppSpacing.sm,
-            AppSpacing.screenPadding,
-            AppSpacing.xxl,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppPageHeader(title: title, icon: Icons.insights_rounded),
-              const SizedBox(height: AppSpacing.lg),
-              TrText(
-                description,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              TrText(
-                'How this metric is derived',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TrText(formula, style: Theme.of(context).textTheme.bodySmall),
-            ],
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => AppDetailPage(
+          title: title,
+          child: AppSurface(
+            backgroundIcon: Icons.insights_rounded,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TrText(
+                  description,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                TrText(
+                  'How this metric is derived',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                TrText(formula, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
           ),
         ),
       ),
@@ -759,415 +566,47 @@ class DashboardView extends GetView<DashboardController> {
     required List<FlSpot> spots,
     required List<FuelLogEntry> sourceEntries,
     required String yAxisTitle,
-    required double minWidth,
     required Color color,
+    required Color surface,
+    required String unit,
+    required int precision,
     required String infoDescription,
     required String infoFormula,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildChartTitleWithInfo(
-          context: context,
-          title: title,
-          onInfoTap: () => _showCardInfo(
-            context,
-            title: title,
-            description: infoDescription,
-            formula: infoFormula,
-          ),
-        ),
-        const SizedBox(height: _dashboardSubsectionSpacing),
-        SizedBox(
-          height: _chartHeight,
-          child: AppSurface(
-            backgroundIcon: Icons.show_chart_rounded,
-            iconColor: color,
-            padding: EdgeInsets.zero,
-            child: spots.isEmpty
-                ? const Center(child: TrText('Not enough data'))
-                : Padding(
-                    padding: const EdgeInsets.all(_chartCardPadding),
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                width: _fixedYAxisLabelWidth,
-                                child: Center(
-                                  child: RotatedBox(
-                                    quarterTurns: 3,
-                                    child: TrText(
-                                      yAxisTitle,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.labelSmall,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: SingleChildScrollView(
-                                  key: PageStorageKey(
-                                    'trend-scroll-$yAxisTitle',
-                                  ),
-                                  scrollDirection: Axis.horizontal,
-                                  reverse: true,
-                                  child: SizedBox(
-                                    width: _chartWidth(
-                                      pointCount: spots.length,
-                                      minWidth: minWidth,
-                                      pixelsPerPoint: _lineChartPixelsPerPoint,
-                                    ),
-                                    child: LineChart(
-                                      LineChartData(
-                                        minX: 0,
-                                        maxX: spots.length > 1
-                                            ? (spots.length - 1).toDouble()
-                                            : 1,
-                                        minY: _lineMinY(spots),
-                                        maxY: _lineMaxY(spots),
-                                        borderData: FlBorderData(show: false),
-                                        gridData: const FlGridData(show: true),
-                                        titlesData: FlTitlesData(
-                                          rightTitles: const AxisTitles(
-                                            sideTitles: SideTitles(
-                                              showTitles: false,
-                                            ),
-                                          ),
-                                          topTitles: const AxisTitles(
-                                            sideTitles: SideTitles(
-                                              showTitles: false,
-                                            ),
-                                          ),
-                                          leftTitles: const AxisTitles(
-                                            sideTitles: SideTitles(
-                                              showTitles: false,
-                                            ),
-                                          ),
-                                          bottomTitles: AxisTitles(
-                                            sideTitles: SideTitles(
-                                              showTitles: true,
-                                              reservedSize:
-                                                  _chartXAxisReservedSize,
-                                              interval: 1,
-                                              getTitlesWidget: (value, meta) {
-                                                final label = _entryMonthLabel(
-                                                  value: value,
-                                                  entries: sourceEntries,
-                                                );
-                                                return SideTitleWidget(
-                                                  meta: meta,
-                                                  space: _chartXLabelTopPadding,
-                                                  fitInside:
-                                                      SideTitleFitInsideData.fromTitleMeta(
-                                                        meta,
-                                                      ),
-                                                  child: TrText(
-                                                    label,
-                                                    style: Theme.of(
-                                                      context,
-                                                    ).textTheme.labelSmall,
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          ),
-                                        ),
-                                        lineBarsData: [
-                                          LineChartBarData(
-                                            spots: spots,
-                                            isCurved: true,
-                                            dotData: const FlDotData(
-                                              show: false,
-                                            ),
-                                            barWidth: 3,
-                                            color: color,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                width: _fixedYAxisTicksWidth,
-                                child: _buildStickyYAxisTicks(
-                                  context: context,
-                                  minY: _lineMinY(spots),
-                                  maxY: _lineMaxY(spots),
-                                  interval: _lineInterval(spots),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: _fixedXAxisLabelTopSpacing),
-                        TrText(
-                          'Month',
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ],
-                    ),
-                  ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildChartTitleWithInfo({
-    required BuildContext context,
-    required String title,
-    required VoidCallback onInfoTap,
-  }) {
-    final palette = appPaletteOf(context);
-    return Row(
-      children: [
-        Expanded(
-          child: TrText(
-            title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: palette.primaryText,
-              fontWeight: FontWeight.w800,
+    return AppChartCard(
+      title: title,
+      icon: Icons.show_chart_rounded,
+      surface: surface,
+      foreground: color,
+      value:
+          '${spots.isEmpty ? '—' : AppFormatters.number(spots.last.y, precision: precision)} ${unit.tx}',
+      onInfoTap: () => _showCardInfo(
+        context,
+        title: title,
+        description: infoDescription,
+        formula: infoFormula,
+      ),
+      footer: sourceEntries.isEmpty
+          ? null
+          : AppChartDateRange(
+              first: AppFormatters.date(sourceEntries.first.date),
+              last: AppFormatters.date(sourceEntries.last.date),
             ),
-          ),
-        ),
-        IconButton(
-          tooltip: 'How this metric is derived'.tx,
-          onPressed: onInfoTap,
-          icon: Icon(
-            Icons.info_outline_rounded,
-            size: AppIconSize.sm,
-            color: palette.secondaryText,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStickyYAxisTicks({
-    required BuildContext context,
-    required double minY,
-    required double maxY,
-    required double interval,
-  }) {
-    final tickValues = _buildYAxisTickValues(
-      minY: minY,
-      maxY: maxY,
-      interval: interval,
-    );
-    final range = maxY - minY;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final plotHeight = (constraints.maxHeight - _chartXAxisReservedSize)
-            .clamp(0.0, constraints.maxHeight);
-
-        return Padding(
-          padding: const EdgeInsets.only(bottom: _chartXAxisReservedSize),
-          child: SizedBox(
-            height: plotHeight,
-            child: Stack(
-              fit: StackFit.expand,
-              children: tickValues.map((value) {
-                final normalized = range <= 0 ? 0.5 : (value - minY) / range;
-                final alignY = 1 - (normalized * 2);
-                return Align(
-                  alignment: Alignment(1, alignY.clamp(-1.0, 1.0)),
-                  child: TrText(
-                    value.toStringAsFixed(0),
-                    style: Theme.of(context).textTheme.labelSmall,
-                  ),
-                );
-              }).toList(),
+      child: AppLinePlot(
+        points: [
+          for (var index = 0; index < spots.length; index++)
+            AppChartPoint(
+              AppFormatters.date(sourceEntries[index].date),
+              spots[index].y,
             ),
-          ),
-        );
-      },
+        ],
+        foreground: color,
+        surface: surface,
+        unit: unit.tx,
+        precision: precision,
+        scrollKey: PageStorageKey('trend-scroll-$yAxisTitle'),
+      ),
     );
-  }
-
-  List<double> _buildYAxisTickValues({
-    required double minY,
-    required double maxY,
-    required double interval,
-  }) {
-    if (maxY <= minY || interval <= 0) {
-      return [maxY];
-    }
-
-    final values = <double>[];
-    for (double value = minY; value <= maxY; value += interval) {
-      values.add(value);
-    }
-    if ((values.lastOrNull ?? minY) < maxY) {
-      values.add(maxY);
-    }
-
-    final deduped = <String, double>{};
-    for (final value in values) {
-      deduped[value.toStringAsFixed(0)] = value;
-    }
-
-    final sorted = deduped.values.toList()..sort((a, b) => b.compareTo(a));
-    return sorted;
-  }
-
-  String _entryMonthLabel({
-    required double value,
-    required List<FuelLogEntry> entries,
-  }) {
-    final index = value.toInt();
-    if (index < 0 ||
-        index >= entries.length ||
-        (value - index.toDouble()).abs() > 0.01) {
-      return ''.tx;
-    }
-
-    final current = entries[index].date;
-    final isFirst = index == 0;
-    final isLast = index == entries.length - 1;
-
-    if (isFirst || isLast) {
-      return DateFormat.MMM(
-        Get.locale?.toLanguageTag(),
-      ).format(current).toUpperCase();
-    }
-
-    final previous = entries[index - 1].date;
-    final changedMonth =
-        current.month != previous.month || current.year != previous.year;
-    if (!changedMonth) {
-      return ''.tx;
-    }
-
-    return DateFormat.MMM(
-      Get.locale?.toLanguageTag(),
-    ).format(current).toUpperCase();
-  }
-
-  List<PieChartSectionData> _fuelTypeSections({
-    required Map<String, double> fuelTypeCostMap,
-    required BuildContext context,
-  }) {
-    if (fuelTypeCostMap.isEmpty) {
-      return [];
-    }
-
-    final colors = _chartColors(context);
-    final palette = appPaletteOf(context);
-
-    final total = fuelTypeCostMap.values.fold(0.0, (sum, value) => sum + value);
-    final entries = fuelTypeCostMap.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    return List<PieChartSectionData>.generate(entries.length, (index) {
-      final item = entries[index];
-      final percent = total <= 0 ? 0 : (item.value / total) * 100;
-      final sliceColor = colors[index % colors.length];
-      final onSlice = sliceColor.computeLuminance() > 0.45
-          ? palette.primaryText
-          : palette.navigationActive;
-      return PieChartSectionData(
-        color: sliceColor,
-        value: item.value,
-        radius: _pieSectionRadius,
-        title: '${percent.toStringAsFixed(0)}%',
-        titleStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
-          color: onSlice,
-          fontWeight: FontWeight.bold,
-        ),
-      );
-    });
-  }
-
-  List<MapEntry<String, Color>> _fuelTypeLegend({
-    required BuildContext context,
-    required Map<String, double> fuelTypeCostMap,
-  }) {
-    if (fuelTypeCostMap.isEmpty) {
-      return [];
-    }
-    final colors = _chartColors(context);
-    final entries = fuelTypeCostMap.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    return List<MapEntry<String, Color>>.generate(
-      entries.length,
-      (index) => MapEntry(entries[index].key, colors[index % colors.length]),
-    );
-  }
-
-  double _lineInterval(List<FlSpot> spots) {
-    if (spots.isEmpty) return 1;
-    final values = spots.map((spot) => spot.y).toList();
-    final min = values.reduce((a, b) => a < b ? a : b);
-    final max = values.reduce((a, b) => a > b ? a : b);
-    final range = max - min;
-    if (range <= 2) return 1;
-    return (range / 4).clamp(1, 999999).toDouble();
-  }
-
-  double _barInterval(List<BarChartGroupData> bars) {
-    if (bars.isEmpty) return 1;
-    final max = bars
-        .map((group) => group.barRods.first.toY)
-        .reduce((a, b) => a > b ? a : b);
-    if (max <= 4) return 1;
-    return (max / 4).clamp(1, 999999).toDouble();
-  }
-
-  double _barMaxY(List<BarChartGroupData> bars) {
-    if (bars.isEmpty) return 1;
-    final max = bars
-        .map((group) => group.barRods.first.toY)
-        .reduce((a, b) => a > b ? a : b);
-    if (max <= 0) return 1;
-    return max * 1.15;
-  }
-
-  double _lineMinY(List<FlSpot> spots) {
-    if (spots.isEmpty) return 0;
-    final min = spots.map((spot) => spot.y).reduce((a, b) => a < b ? a : b);
-    final max = spots.map((spot) => spot.y).reduce((a, b) => a > b ? a : b);
-    final range = (max - min).abs();
-    final padding = range == 0 ? (min.abs() * 0.1).clamp(1, 10) : range * 0.15;
-    final value = min - padding;
-    return value < 0 ? 0 : value;
-  }
-
-  double _lineMaxY(List<FlSpot> spots) {
-    if (spots.isEmpty) return 1;
-    final min = spots.map((spot) => spot.y).reduce((a, b) => a < b ? a : b);
-    final max = spots.map((spot) => spot.y).reduce((a, b) => a > b ? a : b);
-    final range = (max - min).abs();
-    final padding = range == 0 ? (max.abs() * 0.1).clamp(1, 10) : range * 0.15;
-    return max + padding;
-  }
-
-  double _chartWidth({
-    required int pointCount,
-    required double minWidth,
-    required double pixelsPerPoint,
-  }) {
-    if (pointCount <= 1) return minWidth;
-    final computed = pointCount * pixelsPerPoint;
-    return computed < minWidth ? minWidth : computed;
-  }
-
-  /// Chart series colors derived from the active semantic palette so every
-  /// theme gets a coherent, accessible palette without hard-coded values.
-  List<Color> _chartColors(BuildContext context) {
-    final palette = appPaletteOf(context);
-    return [
-      palette.primaryAccent,
-      palette.expenseForeground,
-      palette.maintenanceForeground,
-      palette.analyticsForeground,
-      palette.accentForeground,
-      palette.warning,
-    ];
   }
 
   String _distanceUnitLabel(DistanceUnit? unit) {
