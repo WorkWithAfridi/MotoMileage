@@ -12,7 +12,7 @@ import '../design_system/tokens/app_metrics.dart';
 import '../localization/localized_text.dart';
 import '../models/fuel_log_entry.dart';
 import '../utils/formatters.dart';
-import 'widgets/fuel_entry_form_sheet.dart';
+import 'fuel_entry_form_view.dart';
 
 /// Chronological fuel history grouped by calendar month.
 ///
@@ -45,14 +45,9 @@ class FuelLogsView extends GetView<FuelController> {
       final rows = _buildRows(entries);
       return ListView.separated(
         key: const PageStorageKey('fuel-scroll'),
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenPadding,
-          AppSpacing.md,
-          AppSpacing.screenPadding,
-          128,
-        ),
+        padding: AppInsets.tabPage,
         itemCount: rows.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.cardGap),
         itemBuilder: (context, index) {
           final row = rows[index];
           return switch (row) {
@@ -124,10 +119,7 @@ class FuelLogsView extends GetView<FuelController> {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
+        padding: AppInsets.control,
         decoration: BoxDecoration(
           color: palette.accentSurface,
           borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -317,11 +309,8 @@ class FuelLogsView extends GetView<FuelController> {
   }
 
   Future<void> _edit(BuildContext context, FuelLogEntry entry) {
-    return showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (_) => FuelEntryFormSheet(entry: entry),
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => FuelEntryFormView(entry: entry)),
     );
   }
 
@@ -355,7 +344,7 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxxl),
+        padding: AppInsets.emptyState,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

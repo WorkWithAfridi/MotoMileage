@@ -39,7 +39,7 @@ class _TipsViewState extends State<TipsView> {
       appBar: AppBar(title: const TrText('Tips Library')),
       body: ListView(
         key: PageStorageKey('tips-$_showFuel'),
-        padding: const EdgeInsets.all(AppSpacing.screenPadding),
+        padding: AppInsets.page,
         children: [
           AppSurface(
             color: palette.accentSurface,
@@ -59,7 +59,7 @@ class _TipsViewState extends State<TipsView> {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.xxl),
+          const SizedBox(height: AppSpacing.sectionGap),
           SegmentedButton<bool>(
             segments: const [
               ButtonSegment<bool>(
@@ -77,12 +77,12 @@ class _TipsViewState extends State<TipsView> {
             onSelectionChanged: (selected) =>
                 setState(() => _showFuel = selected.first),
           ),
-          const SizedBox(height: AppSpacing.xxl),
+          const SizedBox(height: AppSpacing.sectionGap),
           AppSectionHeader(title: '$label (${tips.length})'),
           const SizedBox(height: AppSpacing.md),
           for (var index = 0; index < tips.length; index++)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
               child: AppSurface(
                 backgroundIcon: icon,
                 iconColor: foreground,

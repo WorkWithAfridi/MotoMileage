@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 import '../constants.dart';
 import '../controllers/bike_controller.dart';
@@ -8,6 +9,9 @@ import '../controllers/fuel_controller.dart';
 import '../controllers/maintenance_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../design_system/components/app_home_widgets.dart';
+import '../design_system/components/app_home_insights.dart';
+import '../design_system/components/app_surface.dart';
+import '../design_system/components/app_detail_page.dart';
 import '../design_system/components/app_equal_height_grid.dart';
 import '../design_system/theme/app_palette.dart';
 import '../design_system/tokens/app_metrics.dart';
@@ -15,16 +19,13 @@ import '../localization/localized_text.dart';
 import '../models/bike.dart';
 import '../models/maintenance_entry.dart';
 import '../utils/formatters.dart';
-import 'widgets/bike_form_sheet.dart';
+import 'bike_form_view.dart';
 import 'widgets/bike_selector_menu.dart';
-import 'widgets/fuel_entry_form_sheet.dart';
-import 'widgets/maintenance_form_sheet.dart';
+import 'fuel_entry_form_view.dart';
+import 'maintenance_form_view.dart';
 
-/// Approved home composition: header, mileage hero, quick actions, monthly
-/// overview and upcoming maintenance.
-///
-/// All values come from existing controllers. No calculation is re-implemented
-/// here; the view only formats and groups existing data.
+/// Active-bike overview with recent efficiency, fuel spending, and service
+/// priorities derived by DashboardController from existing local records.
 class HomeView extends StatelessWidget {
   HomeView({super.key});
 
@@ -48,49 +49,16 @@ class HomeView extends StatelessWidget {
       final fuelUnit = _fuelUnitLabel(activeBike?.fuelUnit);
       final mileageUnit = '$distanceUnit/$fuelUnit';
 
-      final now = DateTime.now();
-      final thisMonth = fuelController.entries
-          .where(
-            (entry) =>
-                entry.date.year == now.year && entry.date.month == now.month,
-          )
-          .toList();
-      final monthDistance = thisMonth.fold<double>(
-        0,
-        (sum, entry) => sum + (entry.tripDistance ?? 0),
+      final overview = dashboardController.homeOverview(
+        maintenance: maintenanceController.entries,
       );
-      final monthCost = thisMonth.fold<double>(
-        0,
-        (sum, entry) => sum + entry.totalCost,
-      );
-      final monthFuel = thisMonth.fold<double>(
-        0,
-        (sum, entry) => sum + entry.fuelQuantity,
-      );
-      final monthCostPerDistance = monthDistance > 0
-          ? monthCost / monthDistance
-          : 0.0;
-
-      final latestOdometer = fuelController.entriesNewestFirst.isEmpty
-          ? 0.0
-          : fuelController.entriesNewestFirst.first.odometer;
-      final dueEntries = maintenanceController.dueEntries(latestOdometer);
-      final dueIds = dueEntries.map((entry) => entry.id).toSet();
-      final upcomingEntries =
-          maintenanceController.entries
-              .where(
-                (entry) =>
-                    entry.nextDueOdometer != null && !dueIds.contains(entry.id),
-              )
-              .toList()
-            ..sort((a, b) => a.nextDueOdometer!.compareTo(b.nextDueOdometer!));
-      final maintenanceItems = <MaintenanceEntry>[
-        ...dueEntries,
-        ...upcomingEntries,
-      ].take(3).toList();
-
+      final latestOdometer = overview.currentOdometer;
+      final maintenanceItems = overview.maintenance;
       final width = MediaQuery.of(context).size.width;
-      final metricColumns = width >= 600 ? 4 : 2;
+      final largeText = MediaQuery.textScalerOf(context).scale(14) > 21;
+      final metricColumns = width >= 600
+          ? (largeText ? 2 : 4)
+          : (largeText ? 1 : 2);
 
       return Column(
         children: [
@@ -112,14 +80,8 @@ class HomeView extends StatelessWidget {
           Expanded(
             child: ListView(
               key: const PageStorageKey('home-scroll'),
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenPadding,
-                AppSpacing.md,
-                AppSpacing.screenPadding,
-                128,
-              ),
+              padding: AppInsets.tabPage,
               children: [
-                const SizedBox(height: AppSpacing.lg),
                 AppSectionHeader(title: 'My Garage'.tx),
                 const SizedBox(height: AppSpacing.xs),
                 TrText(
@@ -131,82 +93,172 @@ class HomeView extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
                 if (fuelController.shouldShowRefillReminder)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
                     child: _buildReminderBanner(context, palette, text),
                   ),
-                AppHeroCard(
-                  mileage: AppFormatters.number(
-                    dashboardController.averageMileage,
-                    precision: precision,
+                if (overview.dueCount > 0)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
+                    child: AppSurface(
+                      key: const ValueKey('home-maintenance-alert'),
+                      padding: AppInsets.notice,
+                      color: palette.warningSurface,
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => MaintenanceFormView(
+                            entry: maintenanceItems.first,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.warning_amber_rounded,
+                            color: palette.warningForeground,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${'Maintenance'.tx} · ${'Due'.tx}: ${overview.dueCount}',
+                                  style: text.titleSmall?.copyWith(
+                                    color: palette.warningForeground,
+                                  ),
+                                ),
+                                TrText(
+                                  maintenanceItems.first.customType ??
+                                      maintenanceItems.first.type.label,
+                                  style: text.bodySmall?.copyWith(
+                                    color: palette.warningForeground,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: palette.warningForeground,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
+                AppHeroCard(
+                  mileage: overview.averageMileage == null
+                      ? '—'
+                      : AppFormatters.number(
+                          overview.averageMileage!,
+                          precision: precision,
+                        ),
                   mileageUnit: mileageUnit,
                   totalDistance: AppFormatters.number(
-                    dashboardController.totalDistance,
+                    overview.totalDistance,
                     precision: precision,
                   ),
                   distanceUnit: distanceUnit,
-                  refills: dashboardController.totalRefills.toString(),
+                  refills: overview.refillCount.toString(),
                   onInfoTap: () => _showMetricInfo(context),
                 ),
-                const SizedBox(height: AppSpacing.xxxl),
-                AppSectionHeader(title: 'Quick Actions'.tx),
-                const SizedBox(height: AppSpacing.md),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 140),
-                          child: AppQuickActionCard(
-                            title: 'Log Refuel'.tx,
-                            caption: 'Fuel'.tx,
-                            icon: Icons.local_gas_station_rounded,
-                            surface: palette.fuelSurface,
-                            foreground: palette.fuelForeground,
-                            onTap: () => showModalBottomSheet<void>(
-                              context: context,
-                              showDragHandle: true,
-                              isScrollControlled: true,
-                              builder: (_) => const FuelEntryFormSheet(),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 140),
-                          child: AppQuickActionCard(
-                            title: 'Record Service'.tx,
-                            caption: 'Maintenance'.tx,
-                            icon: Icons.build_rounded,
-                            surface: palette.maintenanceSurface,
-                            foreground: palette.maintenanceForeground,
-                            onTap: () => showModalBottomSheet<void>(
-                              context: context,
-                              showDragHandle: true,
-                              isScrollControlled: true,
-                              builder: (_) => const MaintenanceFormSheet(),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                if (overview.validMileageCount == 0) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  TrText(
+                    activeBike == null
+                        ? 'Add a bike to start tracking your rides.'
+                        : overview.refillCount == 0
+                        ? 'First refill sets your odometer baseline.'
+                        : 'Log two refills to start your mileage trend.',
+                    style: text.bodySmall?.copyWith(
+                      color: palette.secondaryText,
+                    ),
                   ),
+                ],
+                if (activeBike == null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(builder: (_) => const BikeFormView()),
+                    ),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const TrText('Add Your First Bike'),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.sectionGap),
+                AppSectionHeader(title: 'Quick Actions'.tx),
+                const SizedBox(height: AppSpacing.contentGap),
+                AppEqualHeightGrid(
+                  crossAxisCount: largeText ? 1 : 2,
+                  children: [
+                    AppQuickActionCard(
+                      title: 'Log Refuel'.tx,
+                      caption: 'Fuel'.tx,
+                      icon: Icons.local_gas_station_rounded,
+                      surface: palette.fuelSurface,
+                      foreground: palette.fuelForeground,
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => activeBike == null
+                              ? const BikeFormView()
+                              : const FuelEntryFormView(),
+                        ),
+                      ),
+                    ),
+                    AppQuickActionCard(
+                      title: 'Record Service'.tx,
+                      caption: 'Maintenance'.tx,
+                      icon: Icons.build_rounded,
+                      surface: palette.maintenanceSurface,
+                      foreground: palette.maintenanceForeground,
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => activeBike == null
+                              ? const BikeFormView()
+                              : const MaintenanceFormView(),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.xxxl),
+                if (overview.latestRefill != null) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  HomeLatestRefillCard(
+                    overview: overview,
+                    currency: currency,
+                    distanceUnit: distanceUnit,
+                    fuelUnit: fuelUnit,
+                    precision: precision,
+                    onTap: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            FuelEntryFormView(entry: overview.latestRefill),
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.sectionGap),
+                HomeMileageTrendCard(
+                  overview: overview,
+                  unit: mileageUnit,
+                  precision: precision,
+                ),
+                const SizedBox(height: AppSpacing.sectionGap),
                 AppSectionHeader(title: 'This Month'.tx),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${DateFormat.yMMMM(Get.locale?.toLanguageTag()).format(overview.month)} · ${overview.monthRefills} ${'Refills'.tx}',
+                  style: text.bodySmall?.copyWith(color: palette.secondaryText),
+                ),
+                const SizedBox(height: AppSpacing.contentGap),
                 AppEqualHeightGrid(
                   crossAxisCount: metricColumns,
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
+                  spacing: AppSpacing.gridGap,
+                  runSpacing: AppSpacing.gridGap,
                   children: [
                     _metric(
                       label: 'Fuel Cost'.tx,
                       value:
-                          '$currency ${AppFormatters.number(monthCost, precision: precision)}',
+                          '$currency ${AppFormatters.number(overview.monthCost, precision: precision)}',
                       icon: Icons.payments_rounded,
                       surface: palette.expenseSurface,
                       foreground: palette.expenseForeground,
@@ -214,35 +266,54 @@ class HomeView extends StatelessWidget {
                     _metric(
                       label: 'Distance'.tx,
                       value:
-                          '${AppFormatters.number(monthDistance, precision: precision)} $distanceUnit',
+                          '${AppFormatters.number(overview.monthDistance, precision: precision)} $distanceUnit',
                       icon: Icons.route_rounded,
                       surface: palette.analyticsSurface,
                       foreground: palette.analyticsForeground,
                     ),
                     _metric(
-                      label: 'Fuel Consumed'.tx,
+                      label: 'Fuel Purchased'.tx,
                       value:
-                          '${AppFormatters.number(monthFuel, precision: precision)} $fuelUnit',
+                          '${AppFormatters.number(overview.monthFuel, precision: precision)} $fuelUnit',
                       icon: Icons.local_gas_station_outlined,
                       surface: palette.fuelSurface,
                       foreground: palette.fuelForeground,
                     ),
-                    _metric(
+                    AppMetricCard(
+                      subtitle:
+                          'Cost uses refills with a valid trip distance.'.tx,
                       label: 'Cost per Distance'.tx,
-                      value:
-                          '$currency/${distanceUnit.toLowerCase()} ${AppFormatters.number(monthCostPerDistance, precision: precision)}',
+                      value: overview.monthCostPerDistance == null
+                          ? '—'
+                          : '$currency/${distanceUnit.toLowerCase()} ${AppFormatters.number(overview.monthCostPerDistance!, precision: precision)}',
                       icon: Icons.savings_outlined,
                       surface: palette.accentSurface,
                       foreground: palette.accentForeground,
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xxxl),
+                const SizedBox(height: AppSpacing.sectionGap),
+                HomeFuelSpendCard(
+                  overview: overview,
+                  currency: currency,
+                  precision: precision,
+                ),
+                const SizedBox(height: AppSpacing.sectionGap),
                 AppSectionHeader(title: 'Upcoming Maintenance'.tx),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${'Due'.tx}: ${overview.dueCount} · ${'Recorded Odometer'.tx}: ${latestOdometer == null ? '—' : AppFormatters.number(latestOdometer, precision: precision)} $distanceUnit',
+                  style: text.bodySmall?.copyWith(color: palette.secondaryText),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                TrText(
+                  'Based on logged odometer readings.',
+                  style: text.bodySmall?.copyWith(color: palette.secondaryText),
+                ),
+                const SizedBox(height: AppSpacing.contentGap),
                 if (maintenanceItems.isEmpty)
                   Container(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    padding: AppInsets.card,
                     decoration: BoxDecoration(
                       color: palette.surface,
                       borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -263,8 +334,10 @@ class HomeView extends StatelessWidget {
                           child: _maintenanceTile(
                             context: context,
                             entry: entry,
-                            currentOdometer: latestOdometer,
-                            isDue: dueIds.contains(entry.id),
+                            currentOdometer: latestOdometer ?? 0,
+                            isDue:
+                                latestOdometer != null &&
+                                entry.nextDueOdometer! <= latestOdometer,
                             distanceUnit: distanceUnit,
                             palette: palette,
                             precision: precision,
@@ -362,11 +435,8 @@ class HomeView extends StatelessWidget {
           label: 'Add Bike'.tx,
           child: IconButton(
             onPressed: () {
-              showModalBottomSheet<void>(
-                context: context,
-                showDragHandle: true,
-                isScrollControlled: true,
-                builder: (_) => const BikeFormSheet(),
+              Navigator.of(context).push<void>(
+                MaterialPageRoute(builder: (_) => const BikeFormView()),
               );
             },
             icon: const Icon(Icons.add_circle_outline_rounded),
@@ -377,11 +447,10 @@ class HomeView extends StatelessWidget {
           PopupMenuButton<String>(
             onSelected: (value) async {
               if (value == 'edit') {
-                await showModalBottomSheet<void>(
-                  context: context,
-                  showDragHandle: true,
-                  isScrollControlled: true,
-                  builder: (_) => BikeFormSheet(bike: activeBike),
+                await Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => BikeFormView(bike: activeBike),
+                  ),
                 );
               }
               if (value == 'delete') {
@@ -409,7 +478,7 @@ class HomeView extends StatelessWidget {
     TextTheme text,
   ) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: AppInsets.notice,
       decoration: BoxDecoration(
         color: palette.analyticsSurface,
         borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -473,7 +542,11 @@ class HomeView extends StatelessWidget {
   }) {
     final dueAt = entry.nextDueOdometer;
     final remaining = dueAt == null ? 0.0 : dueAt - currentOdometer;
-    final statusLabel = isDue ? 'Due'.tx : 'Upcoming'.tx;
+    final statusLabel = remaining < 0
+        ? 'Overdue'.tx
+        : isDue
+        ? 'Due'.tx
+        : 'Upcoming'.tx;
     final statusColor = isDue ? palette.error : palette.success;
     final statusIcon = isDue
         ? Icons.warning_amber_rounded
@@ -481,8 +554,10 @@ class HomeView extends StatelessWidget {
     final detail = dueAt == null
         ? 'No due odometer'.tx
         : isDue
-        ? '${AppFormatters.number(dueAt.abs(), precision: precision)} $distanceUnit'
-        : '${AppFormatters.number(remaining.abs(), precision: precision)} $distanceUnit left';
+        ? remaining == 0
+              ? '${'Due at'.tx}: ${AppFormatters.number(dueAt, precision: precision)} $distanceUnit'
+              : '${'Overdue'.tx}: ${AppFormatters.number(remaining.abs(), precision: precision)} $distanceUnit'
+        : '${'Remaining'.tx}: ${AppFormatters.number(remaining.abs(), precision: precision)} $distanceUnit';
 
     return AppMaintenanceTile(
       title: entry.customType ?? entry.type.label.tx,
@@ -490,41 +565,38 @@ class HomeView extends StatelessWidget {
       statusLabel: statusLabel,
       statusIcon: statusIcon,
       statusColor: statusColor,
+      progress: dueAt != null && dueAt > entry.odometer
+          ? ((currentOdometer - entry.odometer) / (dueAt - entry.odometer))
+                .clamp(0, 1)
+          : null,
+      onTap: () => Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (_) => MaintenanceFormView(entry: entry)),
+      ),
     );
   }
 
   void _showMetricInfo(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenPadding,
-            AppSpacing.sm,
-            AppSpacing.screenPadding,
-            AppSpacing.xxxl,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TrText(
-                'Average Mileage',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TrText(
-                'Average of all valid mileage values from fuel entries after the first one.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TrText(
-                'Mileage per entry = Trip Distance / Fuel Quantity\nAverage Mileage = Sum of valid mileages / Number of valid mileage entries',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => AppDetailPage(
+          title: 'Average Mileage',
+          child: AppSurface(
+            backgroundIcon: Icons.speed_rounded,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TrText(
+                  'Average of all valid mileage values from fuel entries after the first one.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                TrText(
+                  'Mileage per entry = Trip Distance / Fuel Quantity\nAverage Mileage = Sum of valid mileages / Number of valid mileage entries',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
         ),
       ),

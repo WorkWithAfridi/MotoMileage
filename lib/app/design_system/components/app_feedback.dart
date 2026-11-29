@@ -8,12 +8,14 @@ void showAppMessage(BuildContext context, String title, String message) {
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
+      padding: AppInsets.notice,
+      margin: AppInsets.page,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TrText(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.labelGap),
           TrText(message),
         ],
       ),

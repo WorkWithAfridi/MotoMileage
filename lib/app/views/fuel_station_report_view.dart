@@ -9,8 +9,10 @@ import '../controllers/fuel_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../models/fuel_log_entry.dart';
 import '../design_system/components/app_home_widgets.dart';
+import '../design_system/components/app_chart.dart';
 import '../design_system/components/app_equal_height_grid.dart';
 import '../design_system/components/app_surface.dart';
+import '../design_system/components/app_detail_page.dart';
 import '../design_system/theme/app_palette.dart';
 import '../design_system/tokens/app_metrics.dart';
 import '../utils/formatters.dart';
@@ -81,7 +83,6 @@ class FuelStationReportView extends GetView<FuelController> {
             .reduce((a, b) => a > b ? a : b);
 
         final palette = appPaletteOf(context);
-        final text = Theme.of(context).textTheme;
         final highlights = [
           (
             'Stations',
@@ -116,17 +117,17 @@ class FuelStationReportView extends GetView<FuelController> {
 
         return ListView(
           key: const PageStorageKey('station-report-scroll'),
-          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          padding: AppInsets.page,
           children: [
             const AppSectionHeader(title: 'Overview'),
-            const SizedBox(height: AppSpacing.xxl),
+            const SizedBox(height: AppSpacing.sectionGap),
             LayoutBuilder(
               builder: (context, constraints) {
                 final columns = constraints.maxWidth >= 600 ? 4 : 2;
                 return AppEqualHeightGrid(
                   crossAxisCount: columns,
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
+                  spacing: AppSpacing.gridGap,
+                  runSpacing: AppSpacing.gridGap,
                   children: [
                     for (final item in highlights)
                       AppMetricCard(
@@ -142,57 +143,27 @@ class FuelStationReportView extends GetView<FuelController> {
                 );
               },
             ),
-            const SizedBox(height: AppSpacing.xxl),
+            const SizedBox(height: AppSpacing.sectionGap),
             const AppSectionHeader(title: 'Stations'),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.contentGap),
             for (final row in reportRows)
               Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: AppSurface(
-                  backgroundIcon: Icons.local_gas_station_rounded,
-                  iconColor: palette.fuelForeground,
+                padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
+                child: AppChartCard(
+                  title: row.station,
+                  icon: Icons.local_gas_station_rounded,
+                  surface: palette.expenseSurface,
+                  foreground: palette.expenseForeground,
+                  value:
+                      '$currency ${AppFormatters.number(row.totalCost, precision: precision)}',
+                  subtitle:
+                      'Last refill: ${AppFormatters.date(row.lastRefill)}'.tx,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AppIconBadge(
-                            icon: Icons.local_gas_station_rounded,
-                            surface: palette.fuelSurface,
-                            foreground: palette.fuelForeground,
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  row.station,
-                                  style: text.titleMedium?.copyWith(
-                                    color: palette.primaryText,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpacing.xs),
-                                TrText(
-                                  'Last refill: ${AppFormatters.date(row.lastRefill)}',
-                                  style: text.bodySmall?.copyWith(
-                                    color: palette.secondaryText,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      LinearProgressIndicator(
+                      AppChartProgress(
                         value: maxCost <= 0 ? 0 : row.totalCost / maxCost,
-                        minHeight: AppSpacing.sm,
-                        borderRadius: BorderRadius.circular(AppRadii.pill),
-                        color: palette.expenseForeground,
-                        backgroundColor: palette.expenseSurface,
+                        foreground: palette.expenseForeground,
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       Wrap(
@@ -295,7 +266,7 @@ class FuelStationReportView extends GetView<FuelController> {
     return AppSurface(
       color: palette.elevatedSurface,
       radius: AppRadii.md,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: AppInsets.compact,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -326,38 +297,26 @@ class FuelStationReportView extends GetView<FuelController> {
   }
 
   void _showReportInfo(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenPadding,
-              AppSpacing.sm,
-              AppSpacing.screenPadding,
-              AppSpacing.xxl,
-            ),
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => AppDetailPage(
+          title: 'How Station Report Is Calculated',
+          child: AppSurface(
+            backgroundIcon: Icons.local_gas_station_rounded,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppPageHeader(
-                  title: 'How Station Report Is Calculated',
-                  icon: Icons.local_gas_station_rounded,
-                ),
-                const SizedBox(height: 10),
                 TrText(
                   'Each station groups entries by Station Name from fuel logs of the active bike only.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.contentGap),
                 TrText(
                   'Metrics',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.sm),
                 TrText(
                   'Refills: Number of entries for that station.',
                   style: Theme.of(context).textTheme.bodySmall,
@@ -386,7 +345,7 @@ class FuelStationReportView extends GetView<FuelController> {
                   'Last Refill: Latest date among entries for that station.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.contentGap),
                 TrText(
                   'Stations are sorted by total spend (highest first).',
                   style: Theme.of(context).textTheme.bodySmall,

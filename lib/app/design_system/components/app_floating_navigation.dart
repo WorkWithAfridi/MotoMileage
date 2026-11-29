@@ -50,10 +50,7 @@ class AppFloatingNavigation extends StatelessWidget {
         if (count == 0) return const SizedBox.shrink();
 
         final gap = AppSpacing.xs;
-        final pillWidth = (constraints.maxWidth - AppSpacing.lg).clamp(
-          280.0,
-          560.0,
-        );
+        final pillWidth = constraints.maxWidth.clamp(0.0, 560.0);
         final innerWidth = pillWidth - (AppSpacing.sm * 2);
         final gaps = gap * (count - 1);
         final inactiveWidth = constraints.maxWidth < 360 ? 40.0 : 46.0;

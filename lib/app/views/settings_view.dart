@@ -53,12 +53,7 @@ class SettingsView extends GetView<SettingsController> {
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: ListView(
           key: const PageStorageKey('settings-scroll'),
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.screenPadding,
-            AppSpacing.md,
-            AppSpacing.screenPadding,
-            128,
-          ),
+          padding: AppInsets.tabPage,
           children: [
             AppSettingsSection(
               title: 'Units & Currency',
@@ -77,7 +72,7 @@ class SettingsView extends GetView<SettingsController> {
                     controller.updateCurrencySymbol(trimmed);
                   },
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.fieldGap),
                 AppDropdownFormField<int>(
                   initialValue: current.decimalPrecision,
                   decoration: InputDecoration(
@@ -97,7 +92,7 @@ class SettingsView extends GetView<SettingsController> {
                     }
                   },
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.fieldGap),
                 Row(
                   children: [
                     Expanded(
@@ -147,7 +142,7 @@ class SettingsView extends GetView<SettingsController> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.cardGap),
             AppSettingsSection(
               title: 'Language',
               icon: Icons.language_rounded,
@@ -175,7 +170,7 @@ class SettingsView extends GetView<SettingsController> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.cardGap),
             AppSettingsSection(
               title: 'Reminders',
               icon: Icons.notifications_none_rounded,
@@ -199,7 +194,7 @@ class SettingsView extends GetView<SettingsController> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.cardGap),
             AppSettingsSection(
               title: 'Appearance',
               icon: Icons.palette_outlined,
@@ -212,7 +207,7 @@ class SettingsView extends GetView<SettingsController> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.cardGap),
             AppSettingsSection(
               title: 'Explore',
               icon: Icons.explore_outlined,
@@ -227,6 +222,7 @@ class SettingsView extends GetView<SettingsController> {
                     ).push(MaterialPageRoute(builder: (_) => const TipsView()));
                   },
                 ),
+                const SizedBox(height: AppSpacing.fieldGap),
                 AppSettingsAction(
                   label: 'Open Fuel Station Report',
                   icon: Icons.local_gas_station_outlined,
@@ -238,6 +234,7 @@ class SettingsView extends GetView<SettingsController> {
                     );
                   },
                 ),
+                const SizedBox(height: AppSpacing.fieldGap),
                 TrText(
                   '${AppTipsDatabase.fuelTips.length + AppTipsDatabase.maintenanceTips.length} tips  |  ${_stationCount(fuelController.entries)} stations',
                   style: Theme.of(
@@ -246,7 +243,7 @@ class SettingsView extends GetView<SettingsController> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.cardGap),
             AppSettingsSection(
               title: 'Learn',
               icon: Icons.school_outlined,
@@ -257,13 +254,15 @@ class SettingsView extends GetView<SettingsController> {
                   icon: Icons.explore_outlined,
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const OnboardingView()),
+                      MaterialPageRoute(
+                        builder: (_) => const OnboardingView(isReplay: true),
+                      ),
                     );
                   },
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.cardGap),
             AppSettingsSection(
               title: 'Data Management',
               icon: Icons.folder_shared_outlined,
@@ -287,6 +286,7 @@ class SettingsView extends GetView<SettingsController> {
                     );
                   },
                 ),
+                const SizedBox(height: AppSpacing.fieldGap),
                 AppSettingsAction(
                   label: 'Backup All Data (JSON)',
                   icon: Icons.backup_outlined,
@@ -303,6 +303,7 @@ class SettingsView extends GetView<SettingsController> {
                     );
                   },
                 ),
+                const SizedBox(height: AppSpacing.fieldGap),
                 AppSettingsAction(
                   label: 'Restore From JSON Text',
                   icon: Icons.restore_page_outlined,
@@ -317,7 +318,7 @@ class SettingsView extends GetView<SettingsController> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.cardGap),
             AppSettingsSection(
               title: 'Demo Tools',
               icon: Icons.auto_awesome_outlined,
@@ -330,6 +331,11 @@ class SettingsView extends GetView<SettingsController> {
                     final shouldPopulate = await showDialog<bool>(
                       context: context,
                       builder: (context) => AlertDialog(
+                        titlePadding: AppInsets.dialogTitle,
+                        contentPadding: AppInsets.dialogBody,
+                        actionsPadding: AppInsets.dialogActions,
+                        iconPadding: AppInsets.dialogIcon,
+                        actionsOverflowButtonSpacing: AppSpacing.sm,
                         title: const TrText('Load Demo Data'),
                         content: const TrText(
                           'This will replace your current local data with demo entries. Your current data will be lost forever. Are you sure?',
@@ -362,7 +368,7 @@ class SettingsView extends GetView<SettingsController> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.cardGap),
             AppSettingsSection(
               title: 'Danger Zone',
               icon: Icons.warning_amber_rounded,
@@ -377,6 +383,11 @@ class SettingsView extends GetView<SettingsController> {
                     final confirmed = await showDialog<bool>(
                       context: context,
                       builder: (context) => AlertDialog(
+                        titlePadding: AppInsets.dialogTitle,
+                        contentPadding: AppInsets.dialogBody,
+                        actionsPadding: AppInsets.dialogActions,
+                        iconPadding: AppInsets.dialogIcon,
+                        actionsOverflowButtonSpacing: AppSpacing.sm,
                         title: const TrText('Reset All Data'),
                         content: const TrText(
                           'This will permanently delete all bikes, fuel logs, maintenance logs, and settings from this device.',
@@ -427,6 +438,11 @@ class SettingsView extends GetView<SettingsController> {
     final restored = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        titlePadding: AppInsets.dialogTitle,
+        contentPadding: AppInsets.dialogBody,
+        actionsPadding: AppInsets.dialogActions,
+        iconPadding: AppInsets.dialogIcon,
+        actionsOverflowButtonSpacing: AppSpacing.sm,
         title: const TrText('Restore Backup'),
         content: TextField(
           controller: textController,

@@ -17,13 +17,15 @@ import 'fuel_logs_view.dart';
 import 'home_view.dart';
 import 'maintenance_view.dart';
 import 'settings_view.dart';
-import 'widgets/bike_form_sheet.dart';
+import 'bike_form_view.dart';
 import 'widgets/bike_selector_menu.dart';
-import 'widgets/fuel_entry_form_sheet.dart';
-import 'widgets/maintenance_form_sheet.dart';
+import 'fuel_entry_form_view.dart';
+import 'maintenance_form_view.dart';
 
 class HomeShellView extends StatefulWidget {
-  const HomeShellView({super.key});
+  const HomeShellView({super.key, this.openBikeForm = false});
+
+  final bool openBikeForm;
 
   @override
   State<HomeShellView> createState() => _HomeShellViewState();
@@ -32,6 +34,19 @@ class HomeShellView extends StatefulWidget {
 class _HomeShellViewState extends State<HomeShellView> {
   int _index = 0;
   final GlobalKey _bikeSelectorKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openBikeForm) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Navigator.of(
+          context,
+        ).push<void>(MaterialPageRoute(builder: (_) => const BikeFormView()));
+      });
+    }
+  }
 
   static final List<Widget> _tabs = [
     HomeView(),
@@ -145,11 +160,8 @@ class _HomeShellViewState extends State<HomeShellView> {
                   IconButton(
                     tooltip: 'Add Bike'.tx,
                     onPressed: () {
-                      showModalBottomSheet<void>(
-                        context: context,
-                        showDragHandle: true,
-                        isScrollControlled: true,
-                        builder: (_) => const BikeFormSheet(),
+                      Navigator.of(context).push<void>(
+                        MaterialPageRoute(builder: (_) => const BikeFormView()),
                       );
                     },
                     icon: const Icon(Icons.add_circle_outline),
@@ -160,11 +172,10 @@ class _HomeShellViewState extends State<HomeShellView> {
                       offset: const Offset(0, AppSpacing.xs),
                       onSelected: (value) async {
                         if (value == 'edit') {
-                          await showModalBottomSheet<void>(
-                            context: context,
-                            showDragHandle: true,
-                            isScrollControlled: true,
-                            builder: (_) => BikeFormSheet(bike: activeBike),
+                          await Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (_) => BikeFormView(bike: activeBike),
+                            ),
                           );
                         }
                         if (value == 'delete') {
@@ -197,64 +208,58 @@ class _HomeShellViewState extends State<HomeShellView> {
                   constraints: const BoxConstraints(maxWidth: 480),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.lg,
+                      horizontal: AppSpacing.screenPadding,
                     ),
                     child: AppSurface(
-                      padding: EdgeInsets.zero,
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            TrText(
-                              'No bikes added yet.',
-                              style: Theme.of(context).textTheme.titleMedium,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TrText(
+                            'No bikes added yet.',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TrText(
+                            'Start fresh with a new bike or load demo data to explore the app.',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: AppSpacing.contentGap),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              onPressed: () {
+                                Navigator.of(context).push<void>(
+                                  MaterialPageRoute(
+                                    builder: (_) => const BikeFormView(),
+                                  ),
+                                );
+                              },
+                              child: const TrText('Add Your First Bike'),
                             ),
-                            const SizedBox(height: AppSpacing.sm),
-                            TrText(
-                              'Start fresh with a new bike or load demo data to explore the app.',
-                              style: Theme.of(context).textTheme.bodyMedium,
-                              textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton(
+                              onPressed: () async {
+                                await demoDataService.populateDemoData();
+                                settingsController.reload();
+                                await bikeController.reload();
+                                await fuelController.reloadActiveBike();
+                                await maintenanceController.reloadActiveBike();
+                                if (!context.mounted) return;
+                                showAppMessage(
+                                  context,
+                                  'Demo Loaded'.tx,
+                                  'Template dataset is ready. Explore the app.'
+                                      .tx,
+                                );
+                              },
+                              child: const TrText('Load Template'),
                             ),
-                            const SizedBox(height: AppSpacing.md + 2),
-                            SizedBox(
-                              width: double.infinity,
-                              child: FilledButton(
-                                onPressed: () {
-                                  showModalBottomSheet<void>(
-                                    context: context,
-                                    showDragHandle: true,
-                                    isScrollControlled: true,
-                                    builder: (_) => const BikeFormSheet(),
-                                  );
-                                },
-                                child: const TrText('Add Your First Bike'),
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton(
-                                onPressed: () async {
-                                  await demoDataService.populateDemoData();
-                                  settingsController.reload();
-                                  await bikeController.reload();
-                                  await fuelController.reloadActiveBike();
-                                  await maintenanceController
-                                      .reloadActiveBike();
-                                  if (!context.mounted) return;
-                                  showAppMessage(
-                                    context,
-                                    'Demo Loaded'.tx,
-                                    'Template dataset is ready. Explore the app.'
-                                        .tx,
-                                  );
-                                },
-                                child: const TrText('Load Template'),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -306,32 +311,22 @@ class _HomeShellViewState extends State<HomeShellView> {
         bottomNavigationBar: !hasBikes
             ? null
             : SafeArea(
-                minimum: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  0,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                  ),
-                  child: SizedBox(
-                    height: 68,
-                    child: AppFloatingNavigation(
-                      destinations: [
-                        for (var i = 0; i < _destinations.length; i++)
-                          AppNavDestination(
-                            icon: _icons[i],
-                            activeIcon: _activeIcons[i],
-                            label: _destinations[i].tx,
-                            semanticLabel: _destinations[i].tx,
-                          ),
-                      ],
-                      selectedIndex: _index,
-                      onDestinationSelected: (value) =>
-                          setState(() => _index = value),
-                    ),
+                minimum: AppInsets.navigation,
+                child: SizedBox(
+                  height: 68,
+                  child: AppFloatingNavigation(
+                    destinations: [
+                      for (var i = 0; i < _destinations.length; i++)
+                        AppNavDestination(
+                          icon: _icons[i],
+                          activeIcon: _activeIcons[i],
+                          label: _destinations[i].tx,
+                          semanticLabel: _destinations[i].tx,
+                        ),
+                    ],
+                    selectedIndex: _index,
+                    onDestinationSelected: (value) =>
+                        setState(() => _index = value),
                   ),
                 ),
               ),
@@ -345,11 +340,8 @@ class _HomeShellViewState extends State<HomeShellView> {
         key: const ValueKey('fuelFab'),
         heroTag: 'fuelFab',
         onPressed: () {
-          showModalBottomSheet<void>(
-            context: context,
-            showDragHandle: true,
-            isScrollControlled: true,
-            builder: (_) => const FuelEntryFormSheet(),
+          Navigator.of(context).push<void>(
+            MaterialPageRoute(builder: (_) => const FuelEntryFormView()),
           );
         },
         icon: const Icon(Icons.local_gas_station_outlined),
@@ -362,11 +354,8 @@ class _HomeShellViewState extends State<HomeShellView> {
         key: const ValueKey('maintenanceFab'),
         heroTag: 'maintenanceFab',
         onPressed: () {
-          showModalBottomSheet<void>(
-            context: context,
-            showDragHandle: true,
-            isScrollControlled: true,
-            builder: (_) => const MaintenanceFormSheet(),
+          Navigator.of(context).push<void>(
+            MaterialPageRoute(builder: (_) => const MaintenanceFormView()),
           );
         },
         icon: const Icon(Icons.build_circle_outlined),

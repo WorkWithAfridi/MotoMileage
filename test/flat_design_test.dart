@@ -12,13 +12,14 @@ import 'package:motomileage/app/views/dashboard_view.dart';
 import 'package:motomileage/app/views/fuel_logs_view.dart';
 import 'package:motomileage/app/views/fuel_station_report_view.dart';
 import 'package:motomileage/app/views/home_view.dart';
+import 'package:motomileage/app/views/home_shell_view.dart';
 import 'package:motomileage/app/views/maintenance_view.dart';
 import 'package:motomileage/app/views/onboarding_view.dart';
 import 'package:motomileage/app/views/settings_view.dart';
 import 'package:motomileage/app/views/tips_view.dart';
-import 'package:motomileage/app/views/widgets/bike_form_sheet.dart';
-import 'package:motomileage/app/views/widgets/fuel_entry_form_sheet.dart';
-import 'package:motomileage/app/views/widgets/maintenance_form_sheet.dart';
+import 'package:motomileage/app/views/bike_form_view.dart';
+import 'package:motomileage/app/views/fuel_entry_form_view.dart';
+import 'package:motomileage/app/views/maintenance_form_view.dart';
 
 void main() {
   setUp(() async {
@@ -90,6 +91,9 @@ void main() {
           const TipsView(),
           const FuelStationReportView(),
           const OnboardingView(),
+          const BikeFormView(),
+          const FuelEntryFormView(),
+          const MaintenanceFormView(),
         ]) {
           final reason = '${page.runtimeType} ${preset.name} $size';
           await tester.pumpWidget(
@@ -127,13 +131,216 @@ void main() {
     }
   });
 
-  for (final sheet in <Widget>[
-    const BikeFormSheet(),
-    const FuelEntryFormSheet(),
-    const MaintenanceFormSheet(),
+  testWidgets('home forms and metric explanations open as full-screen routes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(430, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      GetMaterialApp(
+        theme: AppTheme.fromPreset(AppThemePreset.lavenderBloom),
+        home: const HomeShellView(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final fuelCount = Get.find<FuelController>().entries.length;
+    for (final action in ['Log Refuel', 'Record Service']) {
+      await tester.ensureVisible(find.text(action));
+      await tester.pumpAndSettle();
+      final homeScroll = find.descendant(
+        of: find.byType(HomeView),
+        matching: find.byType(Scrollable),
+      );
+      final offset = tester.state<ScrollableState>(homeScroll).position.pixels;
+      await tester.tap(find.text(action));
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.byType(Form), findsOneWidget);
+      expect(find.byType(BackButton), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(
+        tester.state<ScrollableState>(homeScroll).position.pixels,
+        closeTo(offset, 1),
+      );
+    }
+    expect(Get.find<FuelController>().entries.length, fuelCount);
+    expect(Get.find<MaintenanceController>().entries, isEmpty);
+    final homeScroll = find.descendant(
+      of: find.byType(HomeView),
+      matching: find.byType(Scrollable),
+    );
+    tester.state<ScrollableState>(homeScroll).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byIcon(Icons.info_outline_rounded).first);
+    await tester.tap(find.byIcon(Icons.info_outline_rounded).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(BackButton), findsOneWidget);
+    expect(find.textContaining('Average of all valid mileage'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeView), findsOneWidget);
+    expectFlat(tester, 'returned home');
+  });
+
+  testWidgets(
+    'Insights and station report explanations use full-screen pages',
+    (tester) async {
+      for (final page in <Widget>[
+        const DashboardView(),
+        const FuelStationReportView(),
+      ]) {
+        await tester.pumpWidget(
+          GetMaterialApp(
+            theme: AppTheme.fromPreset(AppThemePreset.lavenderBloom),
+            home: Scaffold(body: page),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final action = page is DashboardView
+            ? find.byTooltip('How this metric is derived').first
+            : find.byTooltip('How this report works');
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.byType(BackButton), findsOneWidget);
+        expect(
+          find.textContaining(
+            page is DashboardView
+                ? 'Average of all valid mileage'
+                : 'Each station groups entries',
+          ),
+          findsOneWidget,
+        );
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expectFlat(tester, '${page.runtimeType} info returned');
+      }
+    },
+  );
+
+  for (final module in ['bike', 'fuel', 'maintenance']) {
+    testWidgets('editing a $module preserves its record and applies changes', (
+      tester,
+    ) async {
+      final bike = Get.find<BikeController>();
+      final fuel = Get.find<FuelController>();
+      final maintenance = Get.find<MaintenanceController>();
+      if (module == 'maintenance') {
+        await maintenance.addEntry(
+          type: MaintenanceType.oilChange,
+          odometer: 1500,
+          date: DateTime(2026, 1, 1),
+          notes: 'Before',
+          nextDueOdometer: 2000,
+        );
+      }
+      final existingFuel = fuel.entries.first;
+      final existingService = maintenance.entries.firstOrNull;
+      final page = module == 'bike'
+          ? BikeFormView(bike: bike.bikes.first)
+          : module == 'fuel'
+          ? FuelEntryFormView(entry: existingFuel)
+          : MaintenanceFormView(entry: existingService);
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: AppTheme.fromPreset(AppThemePreset.lavenderBloom),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(
+                  context,
+                ).push<void>(MaterialPageRoute(builder: (_) => page)),
+                child: const Text('Edit record'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Edit record'));
+      await tester.pumpAndSettle();
+      final fields = find.byType(TextFormField);
+      final target = fields.at(
+        module == 'bike'
+            ? 0
+            : module == 'fuel'
+            ? 2
+            : 1,
+      );
+      await tester.ensureVisible(target);
+      await tester.enterText(
+        target,
+        module == 'bike'
+            ? 'Updated Ride'
+            : module == 'fuel'
+            ? '20'
+            : '2500',
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      final label = module == 'bike'
+          ? 'Update Bike'
+          : module == 'fuel'
+          ? 'Update Entry'
+          : 'Update Maintenance';
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.byType(Form), findsNothing);
+      if (module == 'bike') {
+        expect(bike.bikes.length, 1);
+        expect(bike.bikes.first.id, 'bike');
+        expect(bike.bikes.first.name, 'Updated Ride');
+        expect(bike.bikes.first.manufacturer, 'Honda');
+      } else if (module == 'fuel') {
+        expect(fuel.entries.length, 3);
+        expect(
+          fuel.entries
+              .singleWhere((entry) => entry.id == existingFuel.id)
+              .totalCost,
+          20,
+        );
+        expect(
+          fuel.entries
+              .singleWhere((entry) => entry.id == existingFuel.id)
+              .stationName,
+          'Central Filling Station',
+        );
+      } else {
+        expect(maintenance.entries.length, 1);
+        expect(maintenance.entries.first.id, existingService!.id);
+        expect(maintenance.entries.first.nextDueOdometer, 2500);
+        expect(maintenance.entries.first.notes, 'Before');
+      }
+      expectFlat(tester, '$module edited');
+    });
+  }
+
+  testWidgets('invalid saves stay on the form and reveal field errors', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      GetMaterialApp(
+        theme: AppTheme.fromPreset(AppThemePreset.lavenderBloom),
+        home: const BikeFormView(),
+      ),
+    );
+    await tester.tap(find.text('Save Bike'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Form), findsOneWidget);
+    expect(find.text('Required'), findsNWidgets(3));
+    expect(Get.find<BikeController>().bikes.length, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final form in <Widget>[
+    const BikeFormView(),
+    const FuelEntryFormView(),
+    const MaintenanceFormView(),
   ]) {
     testWidgets(
-      '${sheet.runtimeType} stays flat with the keyboard open and saves',
+      '${form.runtimeType} stays flat with the keyboard open and saves',
       (tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
@@ -144,12 +351,9 @@ void main() {
             home: Scaffold(
               body: Builder(
                 builder: (context) => TextButton(
-                  onPressed: () => showModalBottomSheet<void>(
-                    context: context,
-                    showDragHandle: true,
-                    isScrollControlled: true,
-                    builder: (_) => sheet,
-                  ),
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push<void>(MaterialPageRoute(builder: (_) => form)),
                   child: const Text('Open form'),
                 ),
               ),
@@ -158,23 +362,26 @@ void main() {
         );
         await tester.tap(find.text('Open form'));
         await tester.pumpAndSettle();
-        expectFlat(tester, '${sheet.runtimeType} open');
+        expectFlat(tester, '${form.runtimeType} open');
+        expect(find.byType(BottomSheet), findsNothing);
+        expect(find.byType(BackButton), findsOneWidget);
+        expect(tester.getSize(find.byType(Scaffold).last).height, 844);
         final fields = find.descendant(
           of: find.byType(Form),
           matching: find.byType(TextFormField),
         );
-        final inputs = sheet is BikeFormSheet
+        final inputs = form is BikeFormView
             ? ['Weekend Ride', 'Yamaha', 'MT-07', '2024']
-            : sheet is FuelEntryFormSheet
+            : form is FuelEntryFormView
             ? ['1800', '5', '12']
             : ['1800', '2500', 'Oil checked'];
         for (var i = 0; i < inputs.length; i++) {
           await tester.ensureVisible(fields.at(i));
           await tester.enterText(fields.at(i), inputs[i]);
         }
-        if (sheet is FuelEntryFormSheet) {
-          await tester.ensureVisible(find.text('Show Optional'));
-          await tester.tap(find.text('Show Optional'));
+        if (form is FuelEntryFormView) {
+          await tester.ensureVisible(find.byTooltip('Show Optional'));
+          await tester.tap(find.byTooltip('Show Optional'));
           await tester.pumpAndSettle();
           final station = find.byWidgetPredicate(
             (widget) =>
@@ -190,24 +397,27 @@ void main() {
         }
         tester.view.viewInsets = const FakeViewPadding(bottom: 280);
         await tester.pumpAndSettle();
-        expectFlat(tester, '${sheet.runtimeType} keyboard');
+        expectFlat(tester, '${form.runtimeType} keyboard');
         tester.view.viewInsets = FakeViewPadding.zero;
         FocusManager.instance.primaryFocus?.unfocus();
         await tester.pumpAndSettle();
-        final saveLabel = sheet is BikeFormSheet
+        final saveLabel = form is BikeFormView
             ? 'Save Bike'
-            : sheet is FuelEntryFormSheet
+            : form is FuelEntryFormView
             ? 'Save Entry'
             : 'Save Maintenance';
-        final save = find.widgetWithText(FilledButton, saveLabel);
+        final save = find.ancestor(
+          of: find.text(saveLabel),
+          matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+        );
         await tester.ensureVisible(save);
         await tester.pumpAndSettle();
         await tester.tap(save);
         await tester.pumpAndSettle();
         expect(find.byType(Form), findsNothing);
-        if (sheet is BikeFormSheet) {
+        if (form is BikeFormView) {
           expect(Get.find<BikeController>().bikes.last.name, 'Weekend Ride');
-        } else if (sheet is FuelEntryFormSheet) {
+        } else if (form is FuelEntryFormView) {
           expect(Get.find<FuelController>().entries.last.totalCost, 12);
         } else {
           expect(
@@ -215,7 +425,7 @@ void main() {
             2500,
           );
         }
-        expectFlat(tester, '${sheet.runtimeType} saved');
+        expectFlat(tester, '${form.runtimeType} saved');
       },
     );
   }

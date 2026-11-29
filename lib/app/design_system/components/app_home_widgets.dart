@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../localization/localized_text.dart';
 import '../theme/app_palette.dart';
 import '../tokens/app_metrics.dart';
+import '../tokens/app_typography.dart';
 import 'app_surface.dart';
+import 'app_chart.dart';
 
 /// Section label with an optional trailing action.
 class AppSectionHeader extends StatelessWidget {
@@ -81,7 +83,7 @@ class AppHeroCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
+              padding: AppInsets.card,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -228,10 +230,9 @@ class _HeroStat extends StatelessWidget {
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: text.titleLarge?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: AppTypography.metric(
+                  text.titleLarge,
+                )?.copyWith(color: color),
               ),
             ),
             if (unit.isNotEmpty) ...[
@@ -281,7 +282,7 @@ class AppQuickActionCard extends StatelessWidget {
             children: [
               AppCardWatermark(icon: icon, color: foreground),
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: AppInsets.card,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -366,42 +367,52 @@ class AppMetricCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: TrText(
-                    label,
-                    maxLines: labelMaxLines,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.labelMedium?.copyWith(color: foreground),
-                  ),
-                ),
-                if (onInfoTap != null)
-                  IconButton(
-                    tooltip: 'How this metric is derived'.tx,
-                    onPressed: onInfoTap,
-                    constraints: const BoxConstraints.tightFor(
-                      width: 44,
-                      height: 44,
-                    ),
-                    padding: EdgeInsets.zero,
-                    icon: Icon(
-                      Icons.info_outline_rounded,
-                      size: AppIconSize.sm,
-                      color: foreground,
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: MediaQuery.textScalerOf(context)
+                    .scale(
+                      (text.labelMedium?.fontSize ?? 12) *
+                          (text.labelMedium?.height ?? 1.3) *
+                          labelMaxLines,
+                    )
+                    .clamp(AppSpacing.controlHeight, double.infinity),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TrText(
+                      label,
+                      maxLines: labelMaxLines,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelMedium?.copyWith(color: foreground),
                     ),
                   ),
-              ],
+                  if (onInfoTap != null)
+                    IconButton(
+                      tooltip: 'How this metric is derived'.tx,
+                      onPressed: onInfoTap,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 44,
+                        height: 44,
+                      ),
+                      padding: EdgeInsets.zero,
+                      icon: Icon(
+                        Icons.info_outline_rounded,
+                        size: AppIconSize.sm,
+                        color: foreground,
+                      ),
+                    ),
+                ],
+              ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.contentGap),
             Text(
               value,
               maxLines: valueMaxLines,
               overflow: TextOverflow.ellipsis,
-              style: text.titleLarge?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.w800,
-              ),
+              style: AppTypography.metric(
+                text.titleLarge,
+              )?.copyWith(color: foreground),
             ),
             if (subtitle != null) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -463,7 +474,7 @@ class AppMaintenanceTile extends StatelessWidget {
             ),
             child: Icon(statusIcon, color: statusColor, size: 21),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.iconGap),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -484,7 +495,7 @@ class AppMaintenanceTile extends StatelessWidget {
                     if (trailing != null) trailing!,
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: AppSpacing.labelGap),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
@@ -513,22 +524,14 @@ class AppMaintenanceTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: AppSpacing.labelGap),
                 TrText(
                   detail,
                   style: text.bodySmall?.copyWith(color: palette.secondaryText),
                 ),
                 if (progress != null) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadii.pill),
-                    child: LinearProgressIndicator(
-                      value: progress!.clamp(0.0, 1.0),
-                      minHeight: 6,
-                      backgroundColor: palette.accentSurface,
-                      color: statusColor,
-                    ),
-                  ),
+                  AppChartProgress(value: progress!, foreground: statusColor),
                 ],
               ],
             ),

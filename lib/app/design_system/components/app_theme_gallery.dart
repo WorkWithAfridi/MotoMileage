@@ -56,7 +56,7 @@ class AppThemePreview extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: AppInsets.compact,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -216,8 +216,8 @@ class AppThemeGallery extends StatelessWidget {
 
     return AppEqualHeightGrid(
       crossAxisCount: crossAxisCount,
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
+      spacing: AppSpacing.gridGap,
+      runSpacing: AppSpacing.gridGap,
       children: [
         for (final identity in ThemeIdentities.all)
           AppThemePreview(

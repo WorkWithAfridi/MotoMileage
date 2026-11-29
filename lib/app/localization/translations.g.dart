@@ -2,6 +2,39 @@ part of 'app_translations.dart';
 
 const Map<String, Map<String, String>> appTranslationKeys = {
   'en': {
+    'Ready for your next ride?': 'Ready for your next ride?',
+    'Add your first motorcycle, then record your first refuel.':
+        'Add your first motorcycle, then record your first refuel.',
+    'Works offline. No account required.':
+        'Works offline. No account required.',
+    'Explore first': 'Explore first',
+    'Your next ride': 'Your next ride',
+    'Bike details and unit preferences': 'Bike details and unit preferences',
+    'Recent Mileage': 'Recent Mileage',
+    'Compared with previous refill': 'Compared with previous refill',
+    'Log two refills to start your mileage trend.':
+        'Log two refills to start your mileage trend.',
+    'Add another valid refill to see a trend.':
+        'Add another valid refill to see a trend.',
+    'Recent valid refills': 'Recent valid refills',
+    'Fuel Spending': 'Fuel Spending',
+    'Last 6 months · fuel only': 'Last 6 months · fuel only',
+    'No fuel spending recorded in this period.':
+        'No fuel spending recorded in this period.',
+    'Latest Refill': 'Latest Refill',
+    'Fuel Purchased': 'Fuel Purchased',
+    'Recorded Odometer': 'Recorded Odometer',
+    'Based on logged odometer readings.': 'Based on logged odometer readings.',
+    'Overdue': 'Overdue',
+    'Fuel Price': 'Fuel Price',
+    'Add a bike to start tracking your rides.':
+        'Add a bike to start tracking your rides.',
+    'First refill sets your odometer baseline.':
+        'First refill sets your odometer baseline.',
+    'Cost uses refills with a valid trip distance.':
+        'Cost uses refills with a valid trip distance.',
+    'Remaining': 'Remaining',
+    'Due at': 'Due at',
     '10W-30 synthetic oil change': '10W-30 synthetic oil change',
     '30D Change': '30D Change',
     '30-Day Change': '30-Day Change',
@@ -729,6 +762,32 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'yyyy-MM-dd HH:mm': 'yyyy-MM-dd HH:mm',
   },
   'zh': {
+    'Ready for your next ride?': '准备好下一次骑行了吗？',
+    'Add your first motorcycle, then record your first refuel.':
+        '添加您的第一辆摩托车，然后记录第一次加油。',
+    'Works offline. No account required.': '离线使用，无需账号。',
+    'Explore first': '先探索一下',
+    'Your next ride': '你的下一辆爱车',
+    'Bike details and unit preferences': '车辆信息与单位偏好',
+    'Recent Mileage': '近期油耗里程',
+    'Compared with previous refill': '与上次加油相比',
+    'Log two refills to start your mileage trend.': '记录两次加油即可开始查看里程趋势。',
+    'Add another valid refill to see a trend.': '再添加一次有效加油记录即可查看趋势。',
+    'Recent valid refills': '近期有效加油记录',
+    'Fuel Spending': '燃油支出',
+    'Last 6 months · fuel only': '最近6个月 · 仅燃油',
+    'No fuel spending recorded in this period.': '此期间没有燃油支出记录。',
+    'Latest Refill': '最近一次加油',
+    'Fuel Purchased': '已购燃油',
+    'Recorded Odometer': '已记录里程表读数',
+    'Based on logged odometer readings.': '根据已记录的里程表读数。',
+    'Overdue': '已逾期',
+    'Fuel Price': '燃油单价',
+    'Add a bike to start tracking your rides.': '添加摩托车，开始记录骑行。',
+    'First refill sets your odometer baseline.': '首次加油用于设置里程表基准。',
+    'Cost uses refills with a valid trip distance.': '费用仅使用行驶距离有效的加油记录。',
+    'Remaining': '剩余',
+    'Due at': '到期里程',
     '10W-30 synthetic oil change': '10W-30全合成油换',
     '30D Change': '30D变化',
     '30-Day Change': '30 天的变化',
@@ -1420,6 +1479,39 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'yyyy-MM-dd HH:mm': 'yyyy-MM-dd HH:mm',
   },
   'hi': {
+    'Ready for your next ride?': 'अगली सवारी के लिए तैयार हैं?',
+    'Add your first motorcycle, then record your first refuel.':
+        'अपनी पहली मोटरसाइकिल जोड़ें, फिर पहली बार ईंधन भरने का रिकॉर्ड दर्ज करें।',
+    'Works offline. No account required.':
+        'ऑफ़लाइन चलता है। खाते की ज़रूरत नहीं।',
+    'Explore first': 'पहले देखें',
+    'Your next ride': 'आपकी अगली बाइक',
+    'Bike details and unit preferences': 'बाइक विवरण और इकाई प्राथमिकताएँ',
+    'Recent Mileage': 'हाल का माइलेज',
+    'Compared with previous refill': 'पिछले रिफ़िल की तुलना में',
+    'Log two refills to start your mileage trend.':
+        'माइलेज रुझान शुरू करने के लिए दो रिफ़िल दर्ज करें।',
+    'Add another valid refill to see a trend.':
+        'रुझान देखने के लिए एक और मान्य रिफ़िल जोड़ें।',
+    'Recent valid refills': 'हाल के मान्य रिफ़िल',
+    'Fuel Spending': 'ईंधन खर्च',
+    'Last 6 months · fuel only': 'पिछले 6 महीने · केवल ईंधन',
+    'No fuel spending recorded in this period.':
+        'इस अवधि में कोई ईंधन खर्च दर्ज नहीं है।',
+    'Latest Refill': 'नवीनतम रिफ़िल',
+    'Fuel Purchased': 'खरीदा गया ईंधन',
+    'Recorded Odometer': 'दर्ज ओडोमीटर',
+    'Based on logged odometer readings.': 'दर्ज ओडोमीटर रीडिंग पर आधारित।',
+    'Overdue': 'समय से अधिक',
+    'Fuel Price': 'ईंधन मूल्य',
+    'Add a bike to start tracking your rides.':
+        'अपनी यात्राएँ दर्ज करने के लिए बाइक जोड़ें।',
+    'First refill sets your odometer baseline.':
+        'पहला रिफ़िल ओडोमीटर का आधार तय करता है।',
+    'Cost uses refills with a valid trip distance.':
+        'लागत में केवल मान्य यात्रा दूरी वाले रिफ़िल शामिल हैं।',
+    'Remaining': 'शेष',
+    'Due at': 'देय ओडोमीटर',
     '10W-30 synthetic oil change': '10W-30 सिंथेटिक तेल परिवर्तन',
     '30D Change': '30डी परिवर्तन',
     '30-Day Change': '30-दिवसीय परिवर्तन',
@@ -2163,6 +2255,41 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'yyyy-MM-dd HH:mm': 'yyyy-MM-dd HH:mm',
   },
   'es': {
+    'Ready for your next ride?': '¿Listo para tu próxima ruta?',
+    'Add your first motorcycle, then record your first refuel.':
+        'Añade tu primera moto y registra tu primer repostaje.',
+    'Works offline. No account required.':
+        'Funciona sin conexión. No necesitas una cuenta.',
+    'Explore first': 'Explorar primero',
+    'Your next ride': 'Tu próxima moto',
+    'Bike details and unit preferences':
+        'Detalles de la moto y preferencias de unidades',
+    'Recent Mileage': 'Rendimiento reciente',
+    'Compared with previous refill': 'Comparado con la recarga anterior',
+    'Log two refills to start your mileage trend.':
+        'Registra dos recargas para iniciar la tendencia de rendimiento.',
+    'Add another valid refill to see a trend.':
+        'Añade otra recarga válida para ver una tendencia.',
+    'Recent valid refills': 'Recargas válidas recientes',
+    'Fuel Spending': 'Gasto en combustible',
+    'Last 6 months · fuel only': 'Últimos 6 meses · solo combustible',
+    'No fuel spending recorded in this period.':
+        'No hay gastos de combustible en este período.',
+    'Latest Refill': 'Última recarga',
+    'Fuel Purchased': 'Combustible comprado',
+    'Recorded Odometer': 'Odómetro registrado',
+    'Based on logged odometer readings.':
+        'Basado en las lecturas de odómetro registradas.',
+    'Overdue': 'Vencido',
+    'Fuel Price': 'Precio del combustible',
+    'Add a bike to start tracking your rides.':
+        'Añade una moto para empezar a registrar tus viajes.',
+    'First refill sets your odometer baseline.':
+        'La primera recarga establece la base del odómetro.',
+    'Cost uses refills with a valid trip distance.':
+        'El costo usa recargas con una distancia de viaje válida.',
+    'Remaining': 'Restante',
+    'Due at': 'Vence a los',
     '10W-30 synthetic oil change': 'Cambio de aceite sintético 10W-30',
     '30D Change': 'Cambio 30D',
     '30-Day Change': 'Cambio de 30 días',
@@ -2938,6 +3065,41 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'yyyy-MM-dd HH:mm': 'aaaa-MM-dd HH:mm',
   },
   'fr': {
+    'Ready for your next ride?': 'Prêt pour votre prochaine sortie ?',
+    'Add your first motorcycle, then record your first refuel.':
+        'Ajoutez votre première moto, puis enregistrez votre premier plein.',
+    'Works offline. No account required.':
+        'Fonctionne hors ligne. Aucun compte requis.',
+    'Explore first': 'Explorer d’abord',
+    'Your next ride': 'Votre prochaine moto',
+    'Bike details and unit preferences':
+        'Détails de la moto et préférences d’unités',
+    'Recent Mileage': 'Rendement récent',
+    'Compared with previous refill': 'Par rapport au plein précédent',
+    'Log two refills to start your mileage trend.':
+        'Enregistrez deux pleins pour commencer à suivre le rendement.',
+    'Add another valid refill to see a trend.':
+        'Ajoutez un autre plein valide pour voir une tendance.',
+    'Recent valid refills': 'Derniers pleins valides',
+    'Fuel Spending': 'Dépenses de carburant',
+    'Last 6 months · fuel only': '6 derniers mois · carburant uniquement',
+    'No fuel spending recorded in this period.':
+        'Aucune dépense de carburant sur cette période.',
+    'Latest Refill': 'Dernier plein',
+    'Fuel Purchased': 'Carburant acheté',
+    'Recorded Odometer': 'Compteur enregistré',
+    'Based on logged odometer readings.':
+        'Selon les relevés de compteur enregistrés.',
+    'Overdue': 'En retard',
+    'Fuel Price': 'Prix du carburant',
+    'Add a bike to start tracking your rides.':
+        'Ajoutez une moto pour commencer à suivre vos trajets.',
+    'First refill sets your odometer baseline.':
+        'Le premier plein définit le relevé de référence.',
+    'Cost uses refills with a valid trip distance.':
+        'Le coût utilise les pleins avec une distance parcourue valide.',
+    'Remaining': 'Restant',
+    'Due at': 'Échéance à',
     '10W-30 synthetic oil change': 'Changement d\'huile synthétique 10W-30',
     '30D Change': 'Changement 30D',
     '30-Day Change': 'Changement de 30 jours',
@@ -3714,6 +3876,40 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'yyyy-MM-dd HH:mm': 'aaaa-MM-jj HH:mm',
   },
   'bn': {
+    'Ready for your next ride?': 'পরের রাইডের জন্য প্রস্তুত?',
+    'Add your first motorcycle, then record your first refuel.':
+        'আপনার প্রথম মোটরসাইকেল যোগ করুন, তারপর প্রথমবার জ্বালানি ভরার তথ্য লিখুন।',
+    'Works offline. No account required.':
+        'অফলাইনেই চলে। অ্যাকাউন্টের প্রয়োজন নেই।',
+    'Explore first': 'আগে ঘুরে দেখুন',
+    'Your next ride': 'আপনার পরবর্তী বাইক',
+    'Bike details and unit preferences': 'বাইকের বিবরণ ও এককের পছন্দ',
+    'Recent Mileage': 'সাম্প্রতিক মাইলেজ',
+    'Compared with previous refill': 'আগের রিফিলের তুলনায়',
+    'Log two refills to start your mileage trend.':
+        'মাইলেজের প্রবণতা দেখতে দুটি রিফিল যোগ করুন।',
+    'Add another valid refill to see a trend.':
+        'প্রবণতা দেখতে আরেকটি বৈধ রিফিল যোগ করুন।',
+    'Recent valid refills': 'সাম্প্রতিক বৈধ রিফিল',
+    'Fuel Spending': 'জ্বালানি খরচ',
+    'Last 6 months · fuel only': 'গত ৬ মাস · শুধু জ্বালানি',
+    'No fuel spending recorded in this period.':
+        'এই সময়ে কোনো জ্বালানি খরচ রেকর্ড করা হয়নি।',
+    'Latest Refill': 'সর্বশেষ রিফিল',
+    'Fuel Purchased': 'কেনা জ্বালানি',
+    'Recorded Odometer': 'রেকর্ড করা ওডোমিটার',
+    'Based on logged odometer readings.':
+        'রেকর্ড করা ওডোমিটার রিডিংয়ের ভিত্তিতে।',
+    'Overdue': 'সময় পেরিয়েছে',
+    'Fuel Price': 'জ্বালানির দাম',
+    'Add a bike to start tracking your rides.':
+        'রাইডের হিসাব শুরু করতে একটি বাইক যোগ করুন।',
+    'First refill sets your odometer baseline.':
+        'প্রথম রিফিল ওডোমিটারের ভিত্তি নির্ধারণ করে।',
+    'Cost uses refills with a valid trip distance.':
+        'খরচে শুধু বৈধ ট্রিপ দূরত্বযুক্ত রিফিল ব্যবহৃত হয়।',
+    'Remaining': 'বাকি',
+    'Due at': 'সার্ভিসের ওডোমিটার',
     '10W-30 synthetic oil change': '10W-30 সিন্থেটিক তেল পরিবর্তন',
     '30D Change': '30D পরিবর্তন',
     '30-Day Change': '30-দিনের পরিবর্তন',
@@ -4450,6 +4646,41 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'yyyy-MM-dd HH:mm': 'yyyy-MM-dd HH:mm',
   },
   'pt': {
+    'Ready for your next ride?': 'Pronto para a próxima viagem?',
+    'Add your first motorcycle, then record your first refuel.':
+        'Adicione sua primeira moto e registre seu primeiro abastecimento.',
+    'Works offline. No account required.':
+        'Funciona offline. Não é necessário criar conta.',
+    'Explore first': 'Explorar primeiro',
+    'Your next ride': 'Sua próxima moto',
+    'Bike details and unit preferences':
+        'Detalhes da moto e preferências de unidades',
+    'Recent Mileage': 'Rendimento recente',
+    'Compared with previous refill': 'Comparado ao abastecimento anterior',
+    'Log two refills to start your mileage trend.':
+        'Registre dois abastecimentos para iniciar a tendência de rendimento.',
+    'Add another valid refill to see a trend.':
+        'Adicione outro abastecimento válido para ver uma tendência.',
+    'Recent valid refills': 'Abastecimentos válidos recentes',
+    'Fuel Spending': 'Gastos com combustível',
+    'Last 6 months · fuel only': 'Últimos 6 meses · apenas combustível',
+    'No fuel spending recorded in this period.':
+        'Nenhum gasto com combustível neste período.',
+    'Latest Refill': 'Último abastecimento',
+    'Fuel Purchased': 'Combustível comprado',
+    'Recorded Odometer': 'Odômetro registrado',
+    'Based on logged odometer readings.':
+        'Com base nas leituras de odômetro registradas.',
+    'Overdue': 'Atrasado',
+    'Fuel Price': 'Preço do combustível',
+    'Add a bike to start tracking your rides.':
+        'Adicione uma moto para começar a registrar suas viagens.',
+    'First refill sets your odometer baseline.':
+        'O primeiro abastecimento define a base do odômetro.',
+    'Cost uses refills with a valid trip distance.':
+        'O custo usa abastecimentos com distância de viagem válida.',
+    'Remaining': 'Restante',
+    'Due at': 'Vence aos',
     '10W-30 synthetic oil change': 'Troca de óleo sintético 10W-30',
     '30D Change': 'Mudança 30D',
     '30-Day Change': 'Mudança de 30 dias',
@@ -5212,6 +5443,39 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'yyyy-MM-dd HH:mm': 'aaaa-MM-dd HH:mm',
   },
   'ru': {
+    'Ready for your next ride?': 'Готовы к следующей поездке?',
+    'Add your first motorcycle, then record your first refuel.':
+        'Добавьте первый мотоцикл, затем запишите первую заправку.',
+    'Works offline. No account required.': 'Работает офлайн. Аккаунт не нужен.',
+    'Explore first': 'Сначала осмотреться',
+    'Your next ride': 'Ваш следующий мотоцикл',
+    'Bike details and unit preferences': 'Данные мотоцикла и единицы измерения',
+    'Recent Mileage': 'Недавний пробег на топливе',
+    'Compared with previous refill': 'По сравнению с предыдущей заправкой',
+    'Log two refills to start your mileage trend.':
+        'Запишите две заправки, чтобы увидеть динамику пробега.',
+    'Add another valid refill to see a trend.':
+        'Добавьте ещё одну заправку с корректным пробегом, чтобы увидеть динамику.',
+    'Recent valid refills': 'Последние заправки с корректным пробегом',
+    'Fuel Spending': 'Расходы на топливо',
+    'Last 6 months · fuel only': 'Последние 6 месяцев · только топливо',
+    'No fuel spending recorded in this period.':
+        'За этот период расходы на топливо не записаны.',
+    'Latest Refill': 'Последняя заправка',
+    'Fuel Purchased': 'Купленное топливо',
+    'Recorded Odometer': 'Записанный одометр',
+    'Based on logged odometer readings.':
+        'На основе записанных показаний одометра.',
+    'Overdue': 'Просрочено',
+    'Fuel Price': 'Цена топлива',
+    'Add a bike to start tracking your rides.':
+        'Добавьте мотоцикл, чтобы начать учёт поездок.',
+    'First refill sets your odometer baseline.':
+        'Первая заправка задаёт начальное показание одометра.',
+    'Cost uses refills with a valid trip distance.':
+        'Стоимость рассчитана по заправкам с корректной дистанцией поездки.',
+    'Remaining': 'Осталось',
+    'Due at': 'Срок при',
     '10W-30 synthetic oil change': 'Замена синтетического масла 10W-30',
     '30D Change': '30D Изменение',
     '30-Day Change': '30-дневное изменение',
@@ -5970,6 +6234,40 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'yyyy-MM-dd HH:mm': 'гггг-ММ-дд ЧЧ:мм',
   },
   'id': {
+    'Ready for your next ride?': 'Siap untuk perjalanan berikutnya?',
+    'Add your first motorcycle, then record your first refuel.':
+        'Tambahkan sepeda motor pertama Anda, lalu catat pengisian bahan bakar pertama.',
+    'Works offline. No account required.':
+        'Berfungsi offline. Tidak perlu akun.',
+    'Explore first': 'Jelajahi dulu',
+    'Your next ride': 'Motor berikutnya',
+    'Bike details and unit preferences': 'Detail motor dan preferensi satuan',
+    'Recent Mileage': 'Efisiensi Terkini',
+    'Compared with previous refill': 'Dibandingkan pengisian sebelumnya',
+    'Log two refills to start your mileage trend.':
+        'Catat dua pengisian untuk memulai tren efisiensi.',
+    'Add another valid refill to see a trend.':
+        'Tambahkan satu pengisian valid lagi untuk melihat tren.',
+    'Recent valid refills': 'Pengisian valid terkini',
+    'Fuel Spending': 'Pengeluaran Bahan Bakar',
+    'Last 6 months · fuel only': '6 bulan terakhir · hanya bahan bakar',
+    'No fuel spending recorded in this period.':
+        'Belum ada pengeluaran bahan bakar pada periode ini.',
+    'Latest Refill': 'Pengisian Terakhir',
+    'Fuel Purchased': 'Bahan Bakar Dibeli',
+    'Recorded Odometer': 'Odometer Tercatat',
+    'Based on logged odometer readings.':
+        'Berdasarkan pembacaan odometer yang dicatat.',
+    'Overdue': 'Terlambat',
+    'Fuel Price': 'Harga Bahan Bakar',
+    'Add a bike to start tracking your rides.':
+        'Tambahkan motor untuk mulai mencatat perjalanan.',
+    'First refill sets your odometer baseline.':
+        'Pengisian pertama menetapkan odometer awal.',
+    'Cost uses refills with a valid trip distance.':
+        'Biaya menggunakan pengisian dengan jarak perjalanan valid.',
+    'Remaining': 'Tersisa',
+    'Due at': 'Jatuh tempo pada',
     '10W-30 synthetic oil change': 'Ganti oli sintetik 10W-30',
     '30D Change': 'Perubahan 30D',
     '30-Day Change': 'Perubahan 30 Hari',

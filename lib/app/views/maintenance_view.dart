@@ -11,7 +11,7 @@ import '../design_system/tokens/app_metrics.dart';
 import '../localization/localized_text.dart';
 import '../models/maintenance_entry.dart';
 import '../utils/formatters.dart';
-import 'widgets/maintenance_form_sheet.dart';
+import 'maintenance_form_view.dart';
 
 /// Maintenance overview: service health, upcoming work and history.
 ///
@@ -44,22 +44,17 @@ class MaintenanceView extends GetView<MaintenanceController> {
 
       return ListView(
         key: const PageStorageKey('maintenance-scroll'),
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenPadding,
-          AppSpacing.md,
-          AppSpacing.screenPadding,
-          128,
-        ),
+        padding: AppInsets.tabPage,
         children: [
           if (due.isNotEmpty)
             _HealthBanner(count: due.length, palette: palette, text: text),
           if (entries.isEmpty)
             _EmptyState(palette: palette, text: text)
           else
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.cardGap),
           for (final entry in entries)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
               child: _serviceCard(
                 context: context,
                 entry: entry,
@@ -130,11 +125,10 @@ class MaintenanceView extends GetView<MaintenanceController> {
           position: PopupMenuPosition.under,
           onSelected: (value) async {
             if (value == 'edit') {
-              await showModalBottomSheet<void>(
-                context: context,
-                showDragHandle: true,
-                isScrollControlled: true,
-                builder: (_) => MaintenanceFormSheet(entry: entry),
+              await Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => MaintenanceFormView(entry: entry),
+                ),
               );
             } else if (value == 'delete') {
               await controller.deleteEntry(entry.id);
@@ -155,7 +149,7 @@ class MaintenanceView extends GetView<MaintenanceController> {
     required TextTheme text,
   }) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: AppInsets.notice,
       decoration: BoxDecoration(
         color: palette.warningSurface,
         borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -206,7 +200,7 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xxxl),
+      padding: AppInsets.emptyState,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

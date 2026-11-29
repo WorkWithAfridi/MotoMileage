@@ -12,8 +12,8 @@ class AppEqualHeightGrid extends MultiChildRenderObjectWidget {
   const AppEqualHeightGrid({
     super.key,
     required this.crossAxisCount,
-    this.spacing = AppSpacing.md,
-    this.runSpacing = AppSpacing.md,
+    this.spacing = AppSpacing.gridGap,
+    this.runSpacing = AppSpacing.gridGap,
     super.children,
   }) : assert(crossAxisCount > 0),
        assert(spacing >= 0),
@@ -24,22 +24,27 @@ class AppEqualHeightGrid extends MultiChildRenderObjectWidget {
   final double runSpacing;
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderEqualHeightGrid(
-        crossAxisCount: crossAxisCount,
-        spacing: spacing,
-        runSpacing: runSpacing,
-        textDirection: Directionality.of(context),
-      );
+  RenderObject createRenderObject(BuildContext context) {
+    // Text changes can grow a card even when the grid width stays the same.
+    MediaQuery.textScalerOf(context);
+    return _RenderEqualHeightGrid(
+      crossAxisCount: crossAxisCount,
+      spacing: spacing,
+      runSpacing: runSpacing,
+      textDirection: Directionality.of(context),
+    );
+  }
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    MediaQuery.textScalerOf(context);
     final grid = renderObject as _RenderEqualHeightGrid;
     grid
       ..crossAxisCount = crossAxisCount
       ..spacing = spacing
       ..runSpacing = runSpacing
-      ..textDirection = Directionality.of(context);
+      ..textDirection = Directionality.of(context)
+      ..markNeedsLayout();
   }
 }
 

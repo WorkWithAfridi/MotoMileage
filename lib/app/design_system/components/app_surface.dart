@@ -10,7 +10,7 @@ class AppSurface extends StatelessWidget {
     super.key,
     required this.child,
     this.color,
-    this.padding = const EdgeInsets.all(AppSpacing.xl),
+    this.padding = AppInsets.card,
     this.onTap,
     this.radius = AppRadii.lg,
     this.backgroundIcon,
@@ -129,7 +129,7 @@ class AppPageHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppIconBadge(icon: icon, surface: surface, foreground: foreground),
-        const SizedBox(width: AppSpacing.md),
+        const SizedBox(width: AppSpacing.iconGap),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,7 +142,7 @@ class AppPageHeader extends StatelessWidget {
                 ),
               ),
               if (description != null) ...[
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: AppSpacing.labelGap),
                 TrText(
                   description!,
                   style: text.bodyMedium?.copyWith(

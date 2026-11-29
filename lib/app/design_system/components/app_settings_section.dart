@@ -49,7 +49,7 @@ class AppSettingsSection extends StatelessWidget {
                     ? palette.accentForeground
                     : accent,
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.iconGap),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +77,7 @@ class AppSettingsSection extends StatelessWidget {
               if (trailing != null) trailing!,
             ],
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.contentGap),
           ...children,
         ],
       ),
@@ -105,23 +105,20 @@ class AppSettingsAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = appPaletteOf(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: SizedBox(
-        width: double.infinity,
-        child: FilledButton.tonalIcon(
-          onPressed: onPressed,
-          style: FilledButton.styleFrom(
-            backgroundColor: background ?? palette.accentSurface,
-            foregroundColor: color ?? palette.accentForeground,
-          ),
-          icon: Icon(icon, size: AppIconSize.md),
-          label: TrText(
-            label,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
+    return SizedBox(
+      width: double.infinity,
+      child: FilledButton.tonalIcon(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: background ?? palette.accentSurface,
+          foregroundColor: color ?? palette.accentForeground,
+        ),
+        icon: Icon(icon, size: AppIconSize.md),
+        label: TrText(
+          label,
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
       ),
     );
