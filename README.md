@@ -10,11 +10,11 @@ Moto Mileage helps riders keep a clear record of each bike’s running costs and
 
 ## App screenshots
 
-| Dashboard | Maintenance log |
-| --- | --- |
-| ![Moto Mileage dashboard showing mileage, distance, fuel, and spending summaries](assets/readme/iphone-18-pro-dashboard.png) | ![Moto Mileage maintenance log with due reminders and service entries](assets/MotoMileage%20-%20Promotional%20Images/Simulator%20Screenshot%20-%20iPhone%2017%20Pro%20-%202026-03-03%20at%2009.40.45.png) |
+Captured from the iPhone 18 Pro simulator with the app’s sample records.
 
-The dashboard image was captured from a debug build in the iPhone 18 Pro simulator. The maintenance image is from the project’s iPhone 17 Pro promotional captures.
+| Home dashboard | Fuel history | Maintenance |
+| --- | --- | --- |
+| ![Moto Mileage home dashboard](assets/readme/screenshots/dashboard.png) | ![Moto Mileage fuel history](assets/readme/screenshots/fuel-log.png) | ![Moto Mileage maintenance history](assets/readme/screenshots/maintenance.png) |
 
 ## Features
 
