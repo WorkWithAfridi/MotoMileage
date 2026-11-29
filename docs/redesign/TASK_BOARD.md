@@ -16,9 +16,9 @@ be verified before COMPLETE.
 | A02-01 | A02 | Floating navigation component | COMPLETE | G1 | `design_system/components/app_floating_navigation.dart` | Pill, expanded active, SafeArea, semantics, 5 tabs | widget tests pass | pending |
 | A02-02 | A02 | Approved Home screen | COMPLETE | A02-01 | `views/home_view.dart` | Header, hero, 2 quick actions, monthly, upcoming maintenance | widget tests pass | pending |
 | A02-03 | A02 | Shell wiring (5 tabs, header, FABs, empty state) | COMPLETE | A02-02 | `views/home_shell_view.dart` | All controller calls preserved | analyze + 19 tests pass | pending |
-| A03-01 | A03 | Fuel history + forms redesign | PENDING | G2 | fuel views | Hierarchy, filters, empty states | — | pending |
-| A04-01 | A04 | Maintenance redesign | PENDING | G2 | maintenance views | Status not color-only, progress | — | pending |
-| A05-01 | A05 | Insights redesign | PENDING | G2 | `dashboard_view.dart` | No metric/chart removed; themed colors | — | pending |
+| A03-01 | A03 | Fuel history redesign | COMPLETE | G2 | `fuel_logs_view.dart` | Monthly grouping, cost summary, clear hierarchy, edit/delete kept | analyze clean | pending |
+| A04-01 | A04 | Maintenance redesign | COMPLETE | G2 | `maintenance_view.dart`, `AppMaintenanceTile` | Status icon+text+badge, progress, edit/delete kept | analyze clean | pending |
+| A05-01 | A05 | Insights theming | IN_PROGRESS | G2 | `dashboard_view.dart` | Hard-coded chart colors removed; full hierarchy redesign pending | analyze clean | pending |
 | A06-01 | A06 | Settings + theme gallery | PENDING | G1/G2 | settings view, gallery | Sections, gallery previews, same actions | — | pending |
 | A06-02 | A06 | Garage + onboarding + sheets | PENDING | A06-01 | bike form, onboarding, sheets | Same flows, new visuals | — | pending |
 | A07-01 | A07 | Visual QA matrix | BLOCKED | device/emulator | `VISUAL_QA.md` | Screenshots per preset/size | No emulator confirmed | pending |

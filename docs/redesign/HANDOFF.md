@@ -9,7 +9,12 @@
   presets, theme tests.
 - Phase 2 COMPLETE (code + widget tests): approved Home, floating navigation,
   5-tab shell. Screenshot-based visual gate still pending.
-- Phases 3–5 PENDING.
+- Phase 3 PARTIAL: Fuel history and Maintenance views redesigned; refuel and
+  maintenance form sheets still use their original form presentation.
+- Phase 4 PENDING: Settings grouping, theme gallery, onboarding/splash,
+  secondary screens, supporting states, and remaining form sheets.
+- Phase 5 PENDING: Insights full hierarchy, expanded test suite, release build.
+- Insights chart colors now come from `AppPalette` (no hard-coded series colors).
 
 ## Files created so far
 

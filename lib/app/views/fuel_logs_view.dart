@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
-
-import '../localization/localized_text.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 import '../constants.dart';
 import '../controllers/bike_controller.dart';
 import '../controllers/fuel_controller.dart';
 import '../controllers/settings_controller.dart';
+import '../design_system/theme/app_palette.dart';
+import '../design_system/tokens/app_metrics.dart';
+import '../localization/localized_text.dart';
+import '../models/fuel_log_entry.dart';
 import '../utils/formatters.dart';
 import 'widgets/fuel_entry_form_sheet.dart';
 
+/// Chronological fuel history grouped by calendar month.
+///
+/// Each transaction has a deliberate hierarchy: cost/mileage first, then fuel
+/// quantity and odometer, then date, then secondary details. Editing, deletion
+/// and all formatting come from the existing controllers and settings.
 class FuelLogsView extends GetView<FuelController> {
   const FuelLogsView({super.key});
 
@@ -20,177 +28,142 @@ class FuelLogsView extends GetView<FuelController> {
 
     return Obx(() {
       final entries = controller.entriesNewestFirst;
+      final palette = appPaletteOf(context);
+      final text = Theme.of(context).textTheme;
       final currency = settings.settings.value.currencySymbol;
       final precision = settings.settings.value.decimalPrecision;
       final bike = bikeController.activeBike;
       final distanceUnit = _distanceUnitLabel(bike?.distanceUnit);
       final fuelUnit = _fuelUnitLabel(bike?.fuelUnit);
       final mileageUnit = '$distanceUnit/$fuelUnit';
-      final costPerDistanceUnit = '$currency/$distanceUnit';
 
       if (entries.isEmpty) {
-        return const Center(child: TrText('No fuel entries yet.'));
+        return _EmptyState(palette: palette, text: text);
       }
 
+      final rows = _buildRows(entries);
       return ListView.separated(
-        padding: const EdgeInsets.all(12),
-        itemCount: entries.length,
-        separatorBuilder: (context, index) => const SizedBox(height: 4),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screenPadding,
+          AppSpacing.md,
+          AppSpacing.screenPadding,
+          AppSpacing.xxxl,
+        ),
+        itemCount: rows.length,
+        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (context, index) {
-          final entry = entries[index];
-          return TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.0, end: 1.0),
-            duration: Duration(milliseconds: 220 + (index * 20).clamp(0, 160)),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, child) => Opacity(
-              opacity: value,
-              child: Transform.translate(
-                offset: Offset(0, 12 * (1 - value)),
-                child: child,
-              ),
+          final row = rows[index];
+          return switch (row) {
+            _MonthHeaderRow() => _monthHeader(
+              context: context,
+              month: row.date,
+              entries: row.entries,
+              currency: currency,
+              precision: precision,
+              fuelUnit: fuelUnit,
+              palette: palette,
+              text: text,
             ),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TrText(
-                            AppFormatters.date(entry.date),
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                        PopupMenuButton<String>(
-                          position: PopupMenuPosition.under,
-                          offset: const Offset(0, 4),
-                          onSelected: (value) async {
-                            if (value == 'edit') {
-                              await showModalBottomSheet<void>(
-                                context: context,
-                                showDragHandle: true,
-                                isScrollControlled: true,
-                                builder: (_) =>
-                                    FuelEntryFormSheet(entry: entry),
-                              );
-                            } else if (value == 'delete') {
-                              await controller.deleteEntry(entry.id);
-                            }
-                          },
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'edit', child: TrText('Edit')),
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: TrText('Delete'),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    TrText(
-                      'Odometer: ${AppFormatters.number(entry.odometer, precision: precision)} $distanceUnit',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _metricChip(
-                          context,
-                          'Fuel',
-                          '${AppFormatters.number(entry.fuelQuantity, precision: precision)} $fuelUnit',
-                        ),
-                        _metricChip(
-                          context,
-                          'Cost',
-                          '$currency ${AppFormatters.number(entry.totalCost, precision: precision)}',
-                        ),
-                        _metricChip(
-                          context,
-                          'Mileage',
-                          entry.mileage == null
-                              ? 'N/A'
-                              : '${AppFormatters.number(entry.mileage!, precision: precision)} $mileageUnit',
-                        ),
-                        _metricChip(
-                          context,
-                          'Trip',
-                          entry.tripDistance == null
-                              ? 'N/A'
-                              : '${AppFormatters.number(entry.tripDistance!, precision: precision)} $distanceUnit',
-                        ),
-                        if (entry.pricePerUnit != null)
-                          _metricChip(
-                            context,
-                            'Price/$fuelUnit',
-                            '$currency ${AppFormatters.number(entry.pricePerUnit!, precision: precision)}',
-                          ),
-                        if (entry.costPerDistance != null)
-                          _metricChip(
-                            context,
-                            'Cost/$distanceUnit',
-                            '${AppFormatters.number(entry.costPerDistance!, precision: precision)} $costPerDistanceUnit',
-                          ),
-                      ],
-                    ),
-                    if (entry.fuelType != null ||
-                        (entry.stationName?.isNotEmpty ?? false)) ...[
-                      const SizedBox(height: 10),
-                      TrText(
-                        [
-                          if (entry.fuelType != null)
-                            'Type: ${entry.fuelType!.name.toUpperCase()}',
-                          if (entry.stationName?.isNotEmpty ?? false)
-                            'Station: ${entry.stationName}',
-                        ].join('  |  '),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                    if (entry.notes?.isNotEmpty ?? false) ...[
-                      const SizedBox(height: 6),
-                      TrText(
-                        'Note: ${entry.notes}',
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+            _EntryRow() => _entryCard(
+              context: context,
+              entry: row.entry,
+              currency: currency,
+              precision: precision,
+              distanceUnit: distanceUnit,
+              fuelUnit: fuelUnit,
+              mileageUnit: mileageUnit,
+              palette: palette,
+              text: text,
             ),
-          );
+            _ => const SizedBox.shrink(),
+          };
         },
       );
     });
   }
 
-  Widget _metricChip(BuildContext context, String label, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: RichText(
-        text: TextSpan(
-          style: Theme.of(context).textTheme.bodySmall,
+  List<Object> _buildRows(List<FuelLogEntry> entries) {
+    final rows = <Object>[];
+    DateTime? currentMonth;
+    List<FuelLogEntry> monthEntries = [];
+
+    void flushMonth() {
+      if (monthEntries.isEmpty) return;
+      rows.add(
+        _MonthHeaderRow(
+          date: monthEntries.first.date,
+          entries: List<FuelLogEntry>.from(monthEntries),
+        ),
+      );
+      monthEntries = [];
+    }
+
+    for (final entry in entries) {
+      final month = DateTime(entry.date.year, entry.date.month);
+      if (currentMonth == null || currentMonth != month) {
+        flushMonth();
+        currentMonth = month;
+      }
+      monthEntries.add(entry);
+      rows.add(_EntryRow(entry));
+    }
+    flushMonth();
+    return rows;
+  }
+
+  Widget _monthHeader({
+    required BuildContext context,
+    required DateTime month,
+    required List<FuelLogEntry> entries,
+    required String currency,
+    required int precision,
+    required String fuelUnit,
+    required AppPalette palette,
+    required TextTheme text,
+  }) {
+    final cost = entries.fold<double>(0, (sum, e) => sum + e.totalCost);
+    final fuel = entries.fold<double>(0, (sum, e) => sum + e.fuelQuantity);
+    final label = DateFormat.MMMM(Get.locale?.toLanguageTag()).format(month);
+    final refillWord = 'refills'.tx;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: palette.accentSurface,
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+        child: Row(
           children: [
-            TextSpan(
-              text: '${label.tx}: ',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: text.titleMedium?.copyWith(
+                      color: palette.accentForeground,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  TrText(
+                    '${entries.length} $refillWord  |  ${AppFormatters.number(fuel, precision: precision)} $fuelUnit',
+                    style: text.labelMedium?.copyWith(
+                      color: palette.accentForeground.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ],
               ),
             ),
-            TextSpan(
-              text: value.tx,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.onSurface,
+            Text(
+              '$currency ${AppFormatters.number(cost, precision: precision)}',
+              style: text.titleMedium?.copyWith(
+                color: palette.accentForeground,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],
@@ -199,11 +172,231 @@ class FuelLogsView extends GetView<FuelController> {
     );
   }
 
-  String _distanceUnitLabel(DistanceUnit? unit) {
-    return unit == DistanceUnit.miles ? 'Miles' : 'KM';
+  Widget _entryCard({
+    required BuildContext context,
+    required FuelLogEntry entry,
+    required String currency,
+    required int precision,
+    required String distanceUnit,
+    required String fuelUnit,
+    required String mileageUnit,
+    required AppPalette palette,
+    required TextTheme text,
+  }) {
+    return Material(
+      color: palette.surface,
+      borderRadius: BorderRadius.circular(AppRadii.lg),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+        onTap: () => _edit(context, entry),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$currency ${AppFormatters.number(entry.totalCost, precision: precision)}',
+                          style: text.headlineSmall?.copyWith(
+                            color: palette.primaryText,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        TrText(
+                          entry.mileage == null
+                              ? 'Mileage N/A'
+                              : '${AppFormatters.number(entry.mileage!, precision: precision)} $mileageUnit',
+                          style: text.bodyMedium?.copyWith(
+                            color: palette.primaryAccent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    position: PopupMenuPosition.under,
+                    onSelected: (value) async {
+                      if (value == 'edit') {
+                        await _edit(context, entry);
+                      } else if (value == 'delete') {
+                        await controller.deleteEntry(entry.id);
+                      }
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'edit', child: TrText('Edit')),
+                      PopupMenuItem(value: 'delete', child: TrText('Delete')),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  Icon(
+                    Icons.local_gas_station_outlined,
+                    size: AppIconSize.sm,
+                    color: palette.fuelForeground,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    '${AppFormatters.number(entry.fuelQuantity, precision: precision)} $fuelUnit',
+                    style: text.bodyMedium?.copyWith(
+                      color: palette.primaryText,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.lg),
+                  Icon(
+                    Icons.speed_rounded,
+                    size: AppIconSize.sm,
+                    color: palette.secondaryText,
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Flexible(
+                    child: Text(
+                      '${AppFormatters.number(entry.odometer, precision: precision)} $distanceUnit',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyMedium?.copyWith(
+                        color: palette.secondaryText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              TrText(
+                AppFormatters.date(entry.date),
+                style: text.labelMedium?.copyWith(color: palette.tertiaryText),
+              ),
+              if (entry.fuelType != null ||
+                  (entry.stationName?.isNotEmpty ?? false) ||
+                  (entry.notes?.isNotEmpty ?? false)) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Divider(height: 1, color: palette.outline),
+                const SizedBox(height: AppSpacing.sm),
+                if (entry.fuelType != null ||
+                    (entry.stationName?.isNotEmpty ?? false))
+                  TrText(
+                    [
+                      if (entry.fuelType != null)
+                        'Type: ${entry.fuelType!.name.toUpperCase()}',
+                      if (entry.stationName?.isNotEmpty ?? false)
+                        'Station: ${entry.stationName}',
+                    ].join('  |  '),
+                    style: text.bodySmall?.copyWith(
+                      color: palette.secondaryText,
+                    ),
+                  ),
+                if (entry.notes?.isNotEmpty ?? false)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                    child: TrText(
+                      'Note: ${entry.notes}',
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        color: palette.tertiaryText,
+                      ),
+                    ),
+                  ),
+                if (entry.pricePerUnit != null || entry.costPerDistance != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: TrText(
+                      [
+                        if (entry.pricePerUnit != null)
+                          'Price/$fuelUnit: $currency ${AppFormatters.number(entry.pricePerUnit!, precision: precision)}',
+                        if (entry.costPerDistance != null)
+                          'Cost/$distanceUnit: $currency ${AppFormatters.number(entry.costPerDistance!, precision: precision)}',
+                      ].join('  |  '),
+                      style: text.labelMedium?.copyWith(
+                        color: palette.secondaryText,
+                      ),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
-  String _fuelUnitLabel(FuelUnit? unit) {
-    return unit == FuelUnit.gallons ? 'Gallons' : 'Liters';
+  Future<void> _edit(BuildContext context, FuelLogEntry entry) {
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => FuelEntryFormSheet(entry: entry),
+    );
+  }
+
+  String _distanceUnitLabel(DistanceUnit? unit) =>
+      unit == DistanceUnit.miles ? 'Miles'.tx : 'KM'.tx;
+
+  String _fuelUnitLabel(FuelUnit? unit) =>
+      unit == FuelUnit.gallons ? 'Gallons'.tx : 'Liters'.tx;
+}
+
+class _MonthHeaderRow {
+  const _MonthHeaderRow({required this.date, required this.entries});
+
+  final DateTime date;
+  final List<FuelLogEntry> entries;
+}
+
+class _EntryRow {
+  const _EntryRow(this.entry);
+
+  final FuelLogEntry entry;
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.palette, required this.text});
+
+  final AppPalette palette;
+  final TextTheme text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xxxl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircleAvatar(
+              radius: 34,
+              backgroundColor: palette.fuelSurface,
+              child: Icon(
+                Icons.local_gas_station_outlined,
+                color: palette.fuelForeground,
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            TrText(
+              'No fuel entries yet.',
+              style: text.titleMedium?.copyWith(color: palette.primaryText),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            TrText(
+              'Log your first refuel to start tracking mileage and costs.',
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(color: palette.secondaryText),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import '../constants.dart';
 import '../controllers/bike_controller.dart';
+import '../design_system/theme/app_palette.dart';
 import '../controllers/dashboard_controller.dart';
 import '../controllers/fuel_controller.dart';
 import '../controllers/settings_controller.dart';
@@ -51,6 +52,7 @@ class DashboardView extends GetView<DashboardController> {
 
     return Obx(() {
       final colorScheme = Theme.of(context).colorScheme;
+      final palette = appPaletteOf(context);
       final viewportWidth =
           MediaQuery.of(context).size.width - (_dashboardPagePadding * 2);
       final summaryCrossAxisCount =
@@ -122,7 +124,10 @@ class DashboardView extends GetView<DashboardController> {
         fuelTypeCostMap: fuelTypeCostMap,
         context: context,
       );
-      final fuelTypeLegend = _fuelTypeLegend(fuelTypeCostMap: fuelTypeCostMap);
+      final fuelTypeLegend = _fuelTypeLegend(
+        context: context,
+        fuelTypeCostMap: fuelTypeCostMap,
+      );
       final stationSnapshots = _buildStationSnapshots(sortedEntries);
       final tipOfTheDay = _tipOfTheDay();
       final performanceCards = <Widget>[
@@ -453,7 +458,7 @@ class DashboardView extends GetView<DashboardController> {
               sourceEntries: costPerDistanceEntries,
               yAxisTitle: 'Cost/Dist',
               minWidth: viewportWidth,
-              color: Colors.deepOrange,
+              color: palette.expenseForeground,
               infoDescription:
                   'Shows fuel cost efficiency over time as cost per distance unit.',
               infoFormula:
@@ -474,7 +479,7 @@ class DashboardView extends GetView<DashboardController> {
               sourceEntries: quantityEntries,
               yAxisTitle: 'Fuel Qty',
               minWidth: viewportWidth,
-              color: Colors.teal,
+              color: palette.analyticsForeground,
               infoDescription:
                   'Shows how much fuel is filled on each logged refill over time.',
               infoFormula:
@@ -1039,14 +1044,7 @@ class DashboardView extends GetView<DashboardController> {
       return [];
     }
 
-    final colors = [
-      Colors.blue,
-      Colors.orange,
-      Colors.green,
-      Colors.pink,
-      Colors.indigo,
-      Colors.brown,
-    ];
+    final colors = _chartColors(context);
 
     final total = fuelTypeCostMap.values.fold(0.0, (sum, value) => sum + value);
     final entries = fuelTypeCostMap.entries.toList()
@@ -1069,19 +1067,13 @@ class DashboardView extends GetView<DashboardController> {
   }
 
   List<MapEntry<String, Color>> _fuelTypeLegend({
+    required BuildContext context,
     required Map<String, double> fuelTypeCostMap,
   }) {
     if (fuelTypeCostMap.isEmpty) {
       return [];
     }
-    final colors = [
-      Colors.blue,
-      Colors.orange,
-      Colors.green,
-      Colors.pink,
-      Colors.indigo,
-      Colors.brown,
-    ];
+    final colors = _chartColors(context);
     final entries = fuelTypeCostMap.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     return List<MapEntry<String, Color>>.generate(
@@ -1145,6 +1137,20 @@ class DashboardView extends GetView<DashboardController> {
     if (pointCount <= 1) return minWidth;
     final computed = pointCount * pixelsPerPoint;
     return computed < minWidth ? minWidth : computed;
+  }
+
+  /// Chart series colors derived from the active semantic palette so every
+  /// theme gets a coherent, accessible palette without hard-coded values.
+  List<Color> _chartColors(BuildContext context) {
+    final palette = appPaletteOf(context);
+    return [
+      palette.primaryAccent,
+      palette.expenseForeground,
+      palette.maintenanceForeground,
+      palette.analyticsForeground,
+      palette.accentForeground,
+      palette.warning,
+    ];
   }
 
   String _distanceUnitLabel(DistanceUnit? unit) {
