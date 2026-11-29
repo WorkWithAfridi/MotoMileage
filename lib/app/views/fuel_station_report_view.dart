@@ -9,6 +9,7 @@ import '../controllers/fuel_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../models/fuel_log_entry.dart';
 import '../design_system/components/app_home_widgets.dart';
+import '../design_system/components/app_equal_height_grid.dart';
 import '../design_system/components/app_surface.dart';
 import '../design_system/theme/app_palette.dart';
 import '../design_system/tokens/app_metrics.dart';
@@ -122,13 +123,13 @@ class FuelStationReportView extends GetView<FuelController> {
             LayoutBuilder(
               builder: (context, constraints) {
                 final columns = constraints.maxWidth >= 600 ? 4 : 2;
-                final width = (constraints.maxWidth - AppSpacing.sm * (columns - 1)) / columns;
-                return Wrap(
+                return AppEqualHeightGrid(
+                  crossAxisCount: columns,
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
                     for (final item in highlights)
-                      SizedBox(width: width, child: AppMetricCard(
+                      AppMetricCard(
                         label: item.$1,
                         value: item.$2,
                         icon: item.$3,
@@ -136,7 +137,7 @@ class FuelStationReportView extends GetView<FuelController> {
                         foreground: item.$5,
                         labelMaxLines: 2,
                         valueMaxLines: 3,
-                      )),
+                      ),
                   ],
                 );
               },

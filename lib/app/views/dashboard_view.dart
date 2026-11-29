@@ -2,7 +2,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../localization/localized_text.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
@@ -11,6 +10,7 @@ import '../controllers/bike_controller.dart';
 import '../design_system/theme/app_palette.dart';
 import '../design_system/components/app_home_widgets.dart';
 import '../design_system/components/app_surface.dart';
+import '../design_system/components/app_equal_height_grid.dart';
 import '../design_system/tokens/app_metrics.dart';
 import '../controllers/dashboard_controller.dart';
 import '../controllers/fuel_controller.dart';
@@ -699,17 +699,11 @@ class DashboardView extends GetView<DashboardController> {
     required int crossAxisCount,
     required List<Widget> cards,
   }) {
-    return MasonryGridView.builder(
-      padding: EdgeInsets.zero,
-      gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-      ),
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: _summaryGridSpacing,
-      crossAxisSpacing: _summaryGridSpacing,
-      itemCount: cards.length,
-      itemBuilder: (context, index) => cards[index],
+    return AppEqualHeightGrid(
+      crossAxisCount: crossAxisCount,
+      spacing: _summaryGridSpacing,
+      runSpacing: _summaryGridSpacing,
+      children: cards,
     );
   }
 

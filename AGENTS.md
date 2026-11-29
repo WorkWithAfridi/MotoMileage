@@ -73,6 +73,7 @@ When adding persistent data:
 - Keep forms in sheets when that matches the current flow.
 - Use app theme colors and text styles instead of hard-coded visual systems.
 - Use the homepage as the visual reference: semantic feature colors, rounded panels, oversized low-opacity background icons, generous card padding, clear section headings, and shared spacing tokens. Reuse `AppSurface`, `AppIconBadge`, `AppPageHeader`, `AppMetricCard`, and `AppSettingsSection` across pages and sheets.
+- Card grids must size every card to the tallest natural card in that entire grid, across all rows. Reuse `AppEqualHeightGrid`; do not use masonry layouts or fixed heights for card grids.
 - Keep every surface flat. Do not add elevation, drop shadows, or gradients to cards, navigation, buttons, menus, dialogs, sheets, or suggestions; use color and spacing to separate content.
 - Make mobile layouts dense, readable, and practical for repeated logging.
 - Promotional screenshots live under `assets/MotoMileage - Promotional Images/`; app store badges live under `assets/png/`.

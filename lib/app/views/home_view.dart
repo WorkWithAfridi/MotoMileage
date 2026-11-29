@@ -8,6 +8,7 @@ import '../controllers/fuel_controller.dart';
 import '../controllers/maintenance_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../design_system/components/app_home_widgets.dart';
+import '../design_system/components/app_equal_height_grid.dart';
 import '../design_system/theme/app_palette.dart';
 import '../design_system/tokens/app_metrics.dart';
 import '../localization/localized_text.dart';
@@ -90,10 +91,6 @@ class HomeView extends StatelessWidget {
 
       final width = MediaQuery.of(context).size.width;
       final metricColumns = width >= 600 ? 4 : 2;
-      final availableWidth = width - (AppSpacing.screenPadding * 2);
-      final metricWidth =
-          (availableWidth - (AppSpacing.sm * (metricColumns - 1))) /
-          metricColumns;
 
       return Column(
         children: [
@@ -201,12 +198,12 @@ class HomeView extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xxxl),
                 AppSectionHeader(title: 'This Month'.tx),
                 const SizedBox(height: AppSpacing.md),
-                Wrap(
+                AppEqualHeightGrid(
+                  crossAxisCount: metricColumns,
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.sm,
                   children: [
                     _metric(
-                      width: metricWidth,
                       label: 'Fuel Cost'.tx,
                       value:
                           '$currency ${AppFormatters.number(monthCost, precision: precision)}',
@@ -215,7 +212,6 @@ class HomeView extends StatelessWidget {
                       foreground: palette.expenseForeground,
                     ),
                     _metric(
-                      width: metricWidth,
                       label: 'Distance'.tx,
                       value:
                           '${AppFormatters.number(monthDistance, precision: precision)} $distanceUnit',
@@ -224,7 +220,6 @@ class HomeView extends StatelessWidget {
                       foreground: palette.analyticsForeground,
                     ),
                     _metric(
-                      width: metricWidth,
                       label: 'Fuel Consumed'.tx,
                       value:
                           '${AppFormatters.number(monthFuel, precision: precision)} $fuelUnit',
@@ -233,7 +228,6 @@ class HomeView extends StatelessWidget {
                       foreground: palette.fuelForeground,
                     ),
                     _metric(
-                      width: metricWidth,
                       label: 'Cost per Distance'.tx,
                       value:
                           '$currency/${distanceUnit.toLowerCase()} ${AppFormatters.number(monthCostPerDistance, precision: precision)}',
@@ -453,22 +447,18 @@ class HomeView extends StatelessWidget {
   }
 
   Widget _metric({
-    required double width,
     required String label,
     required String value,
     required IconData icon,
     required Color surface,
     required Color foreground,
   }) {
-    return SizedBox(
-      width: width,
-      child: AppMetricCard(
-        label: label,
-        value: value,
-        icon: icon,
-        surface: surface,
-        foreground: foreground,
-      ),
+    return AppMetricCard(
+      label: label,
+      value: value,
+      icon: icon,
+      surface: surface,
+      foreground: foreground,
     );
   }
 

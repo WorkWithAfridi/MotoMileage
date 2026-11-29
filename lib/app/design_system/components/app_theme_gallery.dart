@@ -5,6 +5,7 @@ import '../../localization/localized_text.dart';
 import '../theme/app_palette.dart';
 import '../theme/theme_palettes.dart';
 import '../tokens/app_metrics.dart';
+import 'app_equal_height_grid.dart';
 
 /// Miniature appearance preview for a theme preset.
 ///
@@ -213,29 +214,19 @@ class AppThemeGallery extends StatelessWidget {
     final width = MediaQuery.of(context).size.width;
     final crossAxisCount = width >= 600 ? 3 : 2;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final spacing = AppSpacing.sm;
-        final itemWidth =
-            (constraints.maxWidth - spacing * (crossAxisCount - 1)) /
-            crossAxisCount;
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: [
-            for (final identity in ThemeIdentities.all)
-              SizedBox(
-                width: itemWidth,
-                child: AppThemePreview(
-                  identity: identity,
-                  label: labelFor(identity.preset),
-                  selected: identity.preset == selected,
-                  onTap: () => onSelected(identity.preset),
-                ),
-              ),
-          ],
-        );
-      },
+    return AppEqualHeightGrid(
+      crossAxisCount: crossAxisCount,
+      spacing: AppSpacing.sm,
+      runSpacing: AppSpacing.sm,
+      children: [
+        for (final identity in ThemeIdentities.all)
+          AppThemePreview(
+            identity: identity,
+            label: labelFor(identity.preset),
+            selected: identity.preset == selected,
+            onTap: () => onSelected(identity.preset),
+          ),
+      ],
     );
   }
 }
