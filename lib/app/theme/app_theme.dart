@@ -9,7 +9,7 @@ import '../design_system/tokens/app_typography.dart';
 
 /// Builds the theme for a persisted preset.
 ///
-/// The public API is unchanged: `app.dart` and tests call `fromPreset`. All 14
+/// The public API is unchanged: `app.dart` and tests call `fromPreset`. Existing
 /// preset identifiers remain valid. Geometry, typography, spacing, motion and
 /// interaction patterns are shared; only the palette changes per preset.
 class AppTheme {
@@ -47,7 +47,19 @@ class AppTheme {
           primary: palette.primaryAccent,
           onPrimary: onPrimary,
           secondary: identity.secondaryAccent ?? palette.primaryAccent,
+          primaryContainer: palette.accentSurface,
+          onPrimaryContainer: palette.accentForeground,
+          secondaryContainer: palette.maintenanceSurface,
+          onSecondaryContainer: palette.maintenanceForeground,
+          tertiary: palette.analyticsForeground,
+          tertiaryContainer: palette.analyticsSurface,
+          onTertiaryContainer: palette.analyticsForeground,
           surface: palette.surface,
+          surfaceContainerLowest: palette.background,
+          surfaceContainerLow: palette.elevatedSurface,
+          surfaceContainer: palette.surface,
+          surfaceContainerHigh: palette.surface,
+          surfaceContainerHighest: palette.accentSurface,
           onSurface: palette.primaryText,
           onSurfaceVariant: palette.secondaryText,
           outline: palette.outline,
@@ -57,6 +69,8 @@ class AppTheme {
 
     final base = ThemeData(
       useMaterial3: true,
+      shadowColor: Colors.transparent,
+      applyElevationOverlayColor: false,
       brightness: brightness,
       colorScheme: colorScheme,
       visualDensity: VisualDensity.adaptivePlatformDensity,
@@ -100,8 +114,9 @@ class AppTheme {
       ),
       iconTheme: IconThemeData(color: palette.primaryText),
       cardTheme: CardThemeData(
+        margin: EdgeInsets.zero,
         elevation: 0,
-        shadowColor: Colors.black.withValues(alpha: isDark ? 0.22 : 0.06),
+        shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         color: palette.surface,
         clipBehavior: Clip.antiAlias,
@@ -125,6 +140,8 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          elevation: 0,
+          shadowColor: Colors.transparent,
           minimumSize: const Size.fromHeight(48),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.lg,
@@ -177,17 +194,23 @@ class AppTheme {
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: palette.surface,
+        elevation: 0,
+        modalElevation: 0,
+        shadowColor: Colors.transparent,
+        backgroundColor: palette.elevatedSurface,
         surfaceTintColor: Colors.transparent,
-        modalBackgroundColor: palette.surface,
+        modalBackgroundColor: palette.elevatedSurface,
+        dragHandleColor: palette.primaryAccent.withValues(alpha: 0.55),
         showDragHandle: true,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadii.xl),
+            top: Radius.circular(AppRadii.hero),
           ),
         ),
       ),
       dialogTheme: DialogThemeData(
+        elevation: 0,
+        shadowColor: Colors.transparent,
         backgroundColor: palette.elevatedSurface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
@@ -197,18 +220,19 @@ class AppTheme {
       popupMenuTheme: PopupMenuThemeData(
         color: palette.elevatedSurface,
         surfaceTintColor: Colors.transparent,
-        elevation: isDark ? 6 : 10,
-        shadowColor: Colors.black.withValues(alpha: isDark ? 0.35 : 0.16),
+        elevation: 0,
+        shadowColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.md),
+          borderRadius: BorderRadius.circular(AppRadii.lg),
         ),
-        menuPadding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        menuPadding: const EdgeInsets.all(AppSpacing.xs),
         textStyle: text.bodyMedium?.copyWith(
           fontWeight: FontWeight.w600,
           color: palette.primaryText,
         ),
       ),
       snackBarTheme: SnackBarThemeData(
+        elevation: 0,
         behavior: SnackBarBehavior.floating,
         backgroundColor: palette.elevatedSurface,
         contentTextStyle: text.bodyMedium?.copyWith(color: palette.primaryText),
@@ -222,6 +246,11 @@ class AppTheme {
         ),
       ),
       chipTheme: base.chipTheme.copyWith(
+        elevation: 0,
+        pressElevation: 0,
+        shadowColor: Colors.transparent,
+        selectedShadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         side: BorderSide.none,
         backgroundColor: palette.accentSurface,
         labelStyle: text.bodySmall?.copyWith(
@@ -230,6 +259,105 @@ class AppTheme {
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.sm),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        disabledElevation: 0,
+        backgroundColor: palette.accentSurface,
+        foregroundColor: palette.accentForeground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          backgroundColor: palette.accentSurface,
+          foregroundColor: palette.accentForeground,
+          minimumSize: const Size.fromHeight(48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.md),
+          ),
+        ).copyWith(elevation: const WidgetStatePropertyAll(0)),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: palette.elevatedSurface,
+        headerBackgroundColor: palette.accentSurface,
+        headerForegroundColor: palette.accentForeground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.xl),
+        ),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        elevation: 0,
+        backgroundColor: palette.elevatedSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.xl),
+        ),
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          elevation: const WidgetStatePropertyAll(0),
+          shadowColor: const WidgetStatePropertyAll(Colors.transparent),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          backgroundColor: WidgetStatePropertyAll(palette.elevatedSurface),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+            ),
+          ),
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          elevation: const WidgetStatePropertyAll(0),
+          side: const WidgetStatePropertyAll(BorderSide.none),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? palette.accentSurface
+                : palette.surface,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? palette.accentForeground
+                : palette.secondaryText,
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadii.md),
+            ),
+          ),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.md,
+            ),
+          ),
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: palette.navigationBackground,
+          borderRadius: BorderRadius.circular(AppRadii.sm),
+        ),
+        textStyle: text.bodySmall?.copyWith(color: palette.navigationActive),
+      ),
+      sliderTheme: base.sliderTheme.copyWith(
+        thumbShape: const RoundSliderThumbShape(
+          elevation: 0,
+          pressedElevation: 0,
+        ),
+        rangeThumbShape: const RoundRangeSliderThumbShape(
+          elevation: 0,
+          pressedElevation: 0,
         ),
       ),
       dividerTheme: DividerThemeData(color: palette.outline, space: 1),

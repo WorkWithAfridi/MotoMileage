@@ -24,12 +24,12 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadii {
-  static const double xs = 8;
-  static const double sm = 12;
-  static const double md = 16;
-  static const double lg = 20;
-  static const double xl = 24;
-  static const double hero = 28;
+  static const double xs = 10;
+  static const double sm = 14;
+  static const double md = 18;
+  static const double lg = 24;
+  static const double xl = 28;
+  static const double hero = 32;
   static const double pill = 999;
 }
 

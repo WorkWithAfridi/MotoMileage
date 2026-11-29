@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../localization/localized_text.dart';
 import '../theme/app_palette.dart';
 import '../tokens/app_metrics.dart';
+import 'app_surface.dart';
 
 /// Section label with an optional trailing action.
 class AppSectionHeader extends StatelessWidget {
@@ -278,15 +279,7 @@ class AppQuickActionCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadii.xl),
           child: Stack(
             children: [
-              Positioned(
-                right: -6,
-                bottom: -10,
-                child: Icon(
-                  icon,
-                  size: 88,
-                  color: foreground.withValues(alpha: 0.08),
-                ),
-              ),
+              AppCardWatermark(icon: icon, color: foreground),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
@@ -301,7 +294,7 @@ class AppQuickActionCard extends StatelessWidget {
                       ),
                       child: Icon(Icons.add_rounded, color: foreground),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.sm),
                     TrText(
                       caption,
                       maxLines: 1,
@@ -316,7 +309,7 @@ class AppQuickActionCard extends StatelessWidget {
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: text.titleLarge?.copyWith(
+                      style: text.titleMedium?.copyWith(
                         color: foreground,
                         fontWeight: FontWeight.w800,
                       ),
@@ -342,6 +335,10 @@ class AppMetricCard extends StatelessWidget {
     required this.surface,
     required this.foreground,
     this.onTap,
+    this.onInfoTap,
+    this.subtitle,
+    this.labelMaxLines = 1,
+    this.valueMaxLines = 1,
   });
 
   final String label;
@@ -350,47 +347,72 @@ class AppMetricCard extends StatelessWidget {
   final Color surface;
   final Color foreground;
   final VoidCallback? onTap;
+  final VoidCallback? onInfoTap;
+  final String? subtitle;
+  final int labelMaxLines;
+  final int valueMaxLines;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Material(
+    return AppSurface(
       color: surface,
-      borderRadius: BorderRadius.circular(AppRadii.lg),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, size: AppIconSize.sm, color: foreground),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: TrText(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.labelMedium?.copyWith(color: foreground),
+      backgroundIcon: icon,
+      iconColor: foreground,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 92),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TrText(
+                    label,
+                    maxLines: labelMaxLines,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelMedium?.copyWith(color: foreground),
+                  ),
+                ),
+                if (onInfoTap != null)
+                  IconButton(
+                    tooltip: 'How this metric is derived'.tx,
+                    onPressed: onInfoTap,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 44,
+                      height: 44,
+                    ),
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      Icons.info_outline_rounded,
+                      size: AppIconSize.sm,
+                      color: foreground,
                     ),
                   ),
-                ],
+              ],
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              value,
+              maxLines: valueMaxLines,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleLarge?.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w800,
               ),
+            ),
+            if (subtitle != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                value,
-                maxLines: 1,
+              TrText(
+                subtitle!,
+                style: text.bodySmall?.copyWith(color: foreground),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: text.titleMedium?.copyWith(
-                  color: foreground,
-                  fontWeight: FontWeight.w800,
-                ),
               ),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -425,84 +447,93 @@ class AppMaintenanceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = appPaletteOf(context);
     final text = Theme.of(context).textTheme;
-    return Material(
-      color: palette.surface,
-      borderRadius: BorderRadius.circular(AppRadii.lg),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: TrText(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.titleMedium?.copyWith(
-                        color: palette.primaryText,
-                        fontWeight: FontWeight.w700,
+    return AppSurface(
+      backgroundIcon: Icons.build_rounded,
+      iconColor: palette.maintenanceForeground,
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppRadii.md),
+            ),
+            child: Icon(statusIcon, color: statusColor, size: 21),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TrText(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleMedium?.copyWith(
+                          color: palette.primaryText,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
+                    if (trailing != null) trailing!,
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xxs,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  if (trailing != null) trailing!,
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: AppSpacing.xxs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(AppRadii.sm),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(statusIcon, size: 14, color: statusColor),
-                          const SizedBox(width: AppSpacing.xxs),
-                          Flexible(
-                            child: TrText(
-                              statusLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.labelSmall?.copyWith(
-                                color: statusColor,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(statusIcon, size: 14, color: statusColor),
+                      const SizedBox(width: AppSpacing.xxs),
+                      Flexible(
+                        child: TrText(
+                          statusLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.labelSmall?.copyWith(
+                            color: statusColor,
+                            fontWeight: FontWeight.w700,
                           ),
-                        ],
+                        ),
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                TrText(
+                  detail,
+                  style: text.bodySmall?.copyWith(color: palette.secondaryText),
+                ),
+                if (progress != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                    child: LinearProgressIndicator(
+                      value: progress!.clamp(0.0, 1.0),
+                      minHeight: 6,
+                      backgroundColor: palette.accentSurface,
+                      color: statusColor,
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: AppSpacing.xxs),
-              TrText(
-                detail,
-                style: text.bodySmall?.copyWith(color: palette.secondaryText),
-              ),
-              if (progress != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadii.pill),
-                  child: LinearProgressIndicator(
-                    value: progress!.clamp(0.0, 1.0),
-                    minHeight: 6,
-                    backgroundColor: palette.accentSurface,
-                    color: statusColor,
-                  ),
-                ),
               ],
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

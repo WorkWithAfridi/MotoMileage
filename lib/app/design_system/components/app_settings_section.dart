@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../localization/localized_text.dart';
 import '../theme/app_palette.dart';
 import '../tokens/app_metrics.dart';
+import 'app_surface.dart';
 
 /// A grouped settings section with an iconic header and consistent geometry.
 ///
@@ -31,55 +32,54 @@ class AppSettingsSection extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final accent = iconColor ?? palette.primaryAccent;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: accent.withValues(alpha: 0.14),
-                  child: Icon(icon, size: AppIconSize.sm, color: accent),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TrText(
-                        title,
-                        style: text.titleMedium?.copyWith(
-                          color: palette.primaryText,
-                          fontWeight: FontWeight.w800,
-                        ),
+    return AppSurface(
+      backgroundIcon: icon,
+      iconColor: accent,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              AppIconBadge(
+                icon: icon,
+                surface: iconColor == null
+                    ? palette.accentSurface
+                    : accent.withValues(alpha: 0.14),
+                foreground: iconColor == null
+                    ? palette.accentForeground
+                    : accent,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TrText(
+                      title,
+                      style: text.titleMedium?.copyWith(
+                        color: palette.primaryText,
+                        fontWeight: FontWeight.w800,
                       ),
-                      if (subtitle != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                          child: TrText(
-                            subtitle!,
-                            style: text.bodySmall?.copyWith(
-                              color: palette.secondaryText,
-                            ),
+                    ),
+                    if (subtitle != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                        child: TrText(
+                          subtitle!,
+                          style: text.bodySmall?.copyWith(
+                            color: palette.secondaryText,
                           ),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-                if (trailing != null) trailing!,
-              ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            ...children,
-          ],
-        ),
+              ),
+              if (trailing != null) trailing!,
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          ...children,
+        ],
       ),
     );
   }

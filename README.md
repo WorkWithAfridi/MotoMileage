@@ -27,7 +27,7 @@ The dashboard image was captured from a debug build in the iPhone 18 Pro simulat
 - **Refill reminders:** Set a preferred distance interval between refills.
 - **CSV export and JSON backup:** Export fuel records to CSV, or back up bikes, settings, fuel logs, and maintenance records to JSON for sharing or later restore.
 - **Demo data and tips:** Populate sample bikes and records to explore the app, and browse motorcycle care tips.
-- **Personalization:** Choose from 14 theme presets, set currency and decimal precision, and use English, Simplified Chinese, Hindi, Spanish, French, Bengali, Portuguese, Russian, or Indonesian.
+- **Personalization:** Choose from 17 theme presets (including Lavender Bloom, Lavender Night, and Mint Daybreak), set currency and decimal precision, and use English, Simplified Chinese, Hindi, Spanish, French, Bengali, Portuguese, Russian, or Indonesian.
 
 ## Calculation behavior
 

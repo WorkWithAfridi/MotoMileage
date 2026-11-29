@@ -115,6 +115,27 @@ abstract final class ThemeIdentities {
       secondaryAccent: Color(0xFFED4C00),
       brightness: Brightness.light,
     ),
+    ThemeIdentity(
+      preset: AppThemePreset.lavenderBloom,
+      label: 'Lavender Bloom',
+      accent: Color(0xFF7953BD),
+      secondaryAccent: Color(0xFF52358B),
+      brightness: Brightness.light,
+    ),
+    ThemeIdentity(
+      preset: AppThemePreset.lavenderNight,
+      label: 'Lavender Night',
+      accent: Color(0xFFB99AF5),
+      secondaryAccent: Color(0xFFBFE3CC),
+      brightness: Brightness.dark,
+    ),
+    ThemeIdentity(
+      preset: AppThemePreset.mintDaybreak,
+      label: 'Mint Daybreak',
+      accent: Color(0xFF276749),
+      secondaryAccent: Color(0xFF7953BD),
+      brightness: Brightness.light,
+    ),
   ];
 
   static ThemeIdentity of(AppThemePreset preset) =>
@@ -137,6 +158,8 @@ abstract final class ThemePalettes {
 
   static const _lavenderSurface = Color(0xFFF2EDFC);
   static const _lavenderForeground = Color(0xFF51338D);
+  static const _lavenderHero = Color(0xFFB99AF5);
+  static const _lavenderHeroForeground = Color(0xFF52358B);
   static const _yellowSurface = Color(0xFFFFF4D8);
   static const _yellowForeground = Color(0xFF78520B);
   static const _greenSurface = Color(0xFFEAF6ED);
@@ -153,7 +176,81 @@ abstract final class ThemePalettes {
 
   static AppPalette forPreset(AppThemePreset preset, {Brightness? brightness}) {
     final identity = ThemeIdentities.of(preset);
-    return _build(identity, brightness ?? identity.brightness);
+    final resolvedBrightness = brightness ?? identity.brightness;
+    final palette = _build(identity, resolvedBrightness);
+    final isDark = resolvedBrightness == Brightness.dark;
+    if (preset == AppThemePreset.lavenderBloom ||
+        preset == AppThemePreset.lavenderNight) {
+      // Exact reference swatches in light mode; deeper surfaces and pastel
+      // foregrounds preserve the same feature identities in dark mode.
+      return palette.copyWith(
+        background: isDark ? const Color(0xFF130B23) : _white,
+        surface: isDark ? const Color(0xFF241637) : _secondarySurface,
+        elevatedSurface: isDark ? const Color(0xFF302044) : _white,
+        primaryText: isDark ? const Color(0xFFF1EBFC) : const Color(0xFF19093D),
+        primaryAccent: isDark
+            ? const Color(0xFFB99AF5)
+            : const Color(0xFF7953BD),
+        accentSurface: isDark
+            ? const Color(0xFF40285F)
+            : const Color(0xFFF1EBFC),
+        accentForeground: isDark
+            ? const Color(0xFFDFCDFF)
+            : const Color(0xFF52358B),
+        heroBackground: const Color(0xFFB99AF5),
+        heroForeground: const Color(0xFF19093D),
+        fuelSurface: isDark ? const Color(0xFF463719) : const Color(0xFFF9CF65),
+        fuelForeground: isDark
+            ? const Color(0xFFF9CF65)
+            : const Color(0xFF624400),
+        maintenanceSurface: isDark
+            ? const Color(0xFF203C30)
+            : const Color(0xFFBFE3CC),
+        maintenanceForeground: isDark
+            ? const Color(0xFFBFE3CC)
+            : const Color(0xFF245239),
+        analyticsSurface: isDark
+            ? const Color(0xFF1D3648)
+            : const Color(0xFFBCE4F9),
+        analyticsForeground: isDark
+            ? const Color(0xFFBCE4F9)
+            : const Color(0xFF23516D),
+        expenseSurface: isDark
+            ? const Color(0xFF48263E)
+            : const Color(0xFFF5C5DF),
+        expenseForeground: isDark
+            ? const Color(0xFFF5C5DF)
+            : const Color(0xFF743457),
+        warningSurface: isDark
+            ? const Color(0xFF493021)
+            : const Color(0xFFF8D5B0),
+        warningForeground: isDark
+            ? const Color(0xFFF8D5B0)
+            : const Color(0xFF784315),
+        navigationBackground: const Color(0xFF19093D),
+        navigationInactive: const Color(0xFFB99AF5),
+        navigationActive: _white,
+      );
+    }
+    if (preset == AppThemePreset.mintDaybreak && isDark) {
+      return palette.copyWith(
+        warningSurface: const Color(0xFF493021),
+        warningForeground: const Color(0xFFF8D5B0),
+      );
+    }
+    if (preset == AppThemePreset.mintDaybreak && !isDark) {
+      return palette.copyWith(
+        background: const Color(0xFFFAFDFB),
+        accentSurface: const Color(0xFFE6F4EB),
+        heroBackground: const Color(0xFFBFE3CC),
+        heroForeground: const Color(0xFF245239),
+        expenseSurface: const Color(0xFFF5C5DF),
+        expenseForeground: const Color(0xFF743457),
+        navigationBackground: const Color(0xFF15382B),
+        navigationInactive: const Color(0xFFBFE3CC),
+      );
+    }
+    return palette;
   }
 
   static AppPalette _build(ThemeIdentity identity, Brightness brightness) {
@@ -188,12 +285,12 @@ abstract final class ThemePalettes {
     final heroBackground = isDark
         ? _blend(surface, accent, 0.38)
         : isLavender
-        ? _lavenderSurface
+        ? _lavenderHero
         : _blend(_lavenderSurface, accent, 0.2);
     final heroForeground = isDark
         ? _lighten(accent, 0.68)
         : isLavender
-        ? _lavenderForeground
+        ? _lavenderHeroForeground
         : _blend(_lavenderForeground, accent, 0.35);
 
     final fuelSurface = isDark
@@ -276,9 +373,14 @@ abstract final class ThemePalettes {
       navigationBackground: navigationBackground,
       navigationInactive: navigationInactive,
       navigationActive: navigationActive,
-      success: _success,
-      warning: _warning,
-      error: _error,
+      success: isDark ? const Color(0xFFA5D6A7) : _success,
+      warning: isDark ? const Color(0xFFFFCC80) : _warning,
+      warningSurface: Color.alphaBlend(
+        _error.withValues(alpha: 0.12),
+        elevatedSurface,
+      ),
+      warningForeground: isDark ? const Color(0xFFFFB4AB) : _error,
+      error: isDark ? const Color(0xFFFFB4AB) : _error,
       disabled: _disabled,
     );
   }

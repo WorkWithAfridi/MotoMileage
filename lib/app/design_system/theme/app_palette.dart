@@ -32,6 +32,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.navigationInactive,
     required this.navigationActive,
     required this.success,
+    required this.warningSurface,
+    required this.warningForeground,
     required this.warning,
     required this.error,
     required this.disabled,
@@ -61,6 +63,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color navigationInactive;
   final Color navigationActive;
   final Color success;
+  final Color warningSurface;
+  final Color warningForeground;
   final Color warning;
   final Color error;
   final Color disabled;
@@ -91,6 +95,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? navigationInactive,
     Color? navigationActive,
     Color? success,
+    Color? warningSurface,
+    Color? warningForeground,
     Color? warning,
     Color? error,
     Color? disabled,
@@ -121,6 +127,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       navigationInactive: navigationInactive ?? this.navigationInactive,
       navigationActive: navigationActive ?? this.navigationActive,
       success: success ?? this.success,
+      warningSurface: warningSurface ?? this.warningSurface,
+      warningForeground: warningForeground ?? this.warningForeground,
       warning: warning ?? this.warning,
       error: error ?? this.error,
       disabled: disabled ?? this.disabled,
@@ -162,6 +170,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       navigationInactive: mix(navigationInactive, other.navigationInactive),
       navigationActive: mix(navigationActive, other.navigationActive),
       success: mix(success, other.success),
+      warningSurface: mix(warningSurface, other.warningSurface),
+      warningForeground: mix(warningForeground, other.warningForeground),
       warning: mix(warning, other.warning),
       error: mix(error, other.error),
       disabled: mix(disabled, other.disabled),
@@ -207,6 +217,8 @@ const AppPalette _fallbackPalette = AppPalette(
   navigationActive: Color(0xFFFFFFFF),
   success: Color(0xFF2E7D32),
   warning: Color(0xFFB26A00),
+  warningSurface: Color(0xFFF9E5E5),
+  warningForeground: Color(0xFFC62828),
   error: Color(0xFFC62828),
   disabled: Color(0xFFBDB8C6),
 );

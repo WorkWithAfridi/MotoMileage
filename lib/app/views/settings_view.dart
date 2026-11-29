@@ -55,7 +55,7 @@ class SettingsView extends GetView<SettingsController> {
             AppSpacing.screenPadding,
             AppSpacing.md,
             AppSpacing.screenPadding,
-            AppSpacing.xxxl,
+            128,
           ),
           children: [
             AppSettingsSection(
@@ -495,6 +495,12 @@ class SettingsView extends GetView<SettingsController> {
         return 'Ember & Teal'.tx;
       case AppThemePreset.iconTealEmber:
         return 'Teal & Ember'.tx;
+      case AppThemePreset.lavenderBloom:
+        return 'Lavender Bloom'.tx;
+      case AppThemePreset.lavenderNight:
+        return 'Lavender Night'.tx;
+      case AppThemePreset.mintDaybreak:
+        return 'Mint Daybreak'.tx;
     }
   }
 

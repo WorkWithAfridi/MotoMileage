@@ -66,4 +66,7 @@ enum AppThemePreset {
   graphiteMono,
   iconEmberTeal,
   iconTealEmber,
+  lavenderBloom,
+  lavenderNight,
+  mintDaybreak,
 }

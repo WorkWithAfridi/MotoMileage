@@ -195,7 +195,7 @@ class _MiniScene extends StatelessWidget {
   }
 }
 
-/// Grid of all 14 presets with their persistent identifiers preserved.
+/// Grid of theme presets with their persistent identifiers preserved.
 class AppThemeGallery extends StatelessWidget {
   const AppThemeGallery({
     super.key,

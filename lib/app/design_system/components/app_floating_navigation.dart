@@ -56,25 +56,18 @@ class AppFloatingNavigation extends StatelessWidget {
         );
         final innerWidth = pillWidth - (AppSpacing.sm * 2);
         final gaps = gap * (count - 1);
-        final inactiveWidth = constraints.maxWidth < 360 ? 42.0 : 46.0;
+        final inactiveWidth = constraints.maxWidth < 360 ? 40.0 : 46.0;
         final activeWidth = (innerWidth - gaps - (inactiveWidth * (count - 1)))
-            .clamp(96.0, 158.0);
+            .clamp(80.0, 158.0);
 
         return Center(
           child: Container(
             width: pillWidth,
-            height: 68,
+            height: 64,
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             decoration: BoxDecoration(
               color: palette.navigationBackground,
               borderRadius: BorderRadius.circular(AppRadii.pill),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.22),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
-                ),
-              ],
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -87,7 +80,7 @@ class AppFloatingNavigation extends StatelessWidget {
                     duration: duration,
                     palette: palette,
                     labelStyle: text.labelSmall?.copyWith(
-                      color: palette.navigationActive,
+                      color: palette.primaryText,
                       fontWeight: FontWeight.w700,
                       fontSize: 11,
                     ),
@@ -137,9 +130,7 @@ class _NavTab extends StatelessWidget {
         width: width,
         height: 52,
         decoration: BoxDecoration(
-          color: selected
-              ? palette.accentSurface.withValues(alpha: 0.12)
-              : null,
+          color: selected ? palette.elevatedSurface : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadii.pill),
         ),
         child: Material(
@@ -147,47 +138,77 @@ class _NavTab extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(AppRadii.pill),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? palette.primaryAccent
-                          : Colors.transparent,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      icon,
-                      size: AppIconSize.md,
-                      color: selected
-                          ? palette.navigationActive
-                          : palette.navigationInactive,
-                    ),
-                  ),
-                  if (selected) ...[
-                    const SizedBox(width: AppSpacing.xs),
-                    Flexible(
-                      child: AnimatedSwitcher(
-                        duration: duration,
-                        child: Text(
-                          destination.label,
-                          key: ValueKey(destination.label),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: labelStyle,
+            child: selected
+                ? LayoutBuilder(
+                    builder: (context, constraints) {
+                      final leftInset = (constraints.maxWidth - 44).clamp(
+                        0.0,
+                        AppSpacing.sm,
+                      );
+                      return Padding(
+                        padding: EdgeInsets.only(left: leftInset),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 40,
+                              height: 52,
+                              child: Center(
+                                child: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: palette.accentSurface,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    icon,
+                                    size: AppIconSize.md,
+                                    color: palette.accentForeground,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.zero,
+                                child: AnimatedSwitcher(
+                                  duration: duration,
+                                  child: Text(
+                                    destination.label,
+                                    key: ValueKey(destination.label),
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: labelStyle,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
+                      );
+                    },
+                  )
+                : Center(
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: palette.navigationInactive,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        icon,
+                        size: AppIconSize.md,
+                        color:
+                            palette.navigationInactive.computeLuminance() >
+                                0.179
+                            ? Colors.black
+                            : Colors.white,
                       ),
                     ),
-                  ],
-                ],
-              ),
-            ),
+                  ),
           ),
         ),
       ),
