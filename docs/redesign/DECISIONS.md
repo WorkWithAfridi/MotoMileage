@@ -14,3 +14,4 @@
 | D10 | Historical comparison shown only with sufficient real data | Brief forbids invented comparisons | Guarded by entry-count/period checks |
 | D11 | No changes to backup payload or DB schema | Brief forbids format breaks | New UI only; no new persistent data |
 | D12 | SVG/CustomPainter illustrations only; no remote images | Offline requirement | Use simple themed vector shapes via `CustomPainter` |
+| D13 | New Home labels use `.tx` with English fallback until catalog entries land | All 9 catalogs share identical key sets; adding keys is a separate translation task | New labels read English in non-English locales until translations are added — tracked as a Phase 4 task |

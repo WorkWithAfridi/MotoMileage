@@ -10,12 +10,12 @@ be verified before COMPLETE.
 | A00-02 | A00 | Integration branch, preserve user changes | COMPLETE | A00-01 | git | Branch `redesign/motomileage-v2`; `.vscode/settings.json` untouched | `git status` | pending |
 | A01-01 | A01 | Tokens (spacing/radii/motion/icons) | COMPLETE | A00-01 | `design_system/tokens/app_metrics.dart` | Central values, const, documented | file | pending |
 | A01-02 | A01 | Semantic palette + 14 preset identities | COMPLETE | A01-01 | `design_system/theme/*` | All 28 roles; every preset; light/dark; fallback | file | pending |
-| A01-03 | A01 | Typography scale | IN_PROGRESS | A01-01 | `design_system/tokens/app_typography.dart` | Hero/page/section/body/label scale; tabular numerals | — | pending |
-| A01-04 | A01 | Rewrite `AppTheme` on tokens + palette | PENDING | A01-02/03 | `app/theme/app_theme.dart` | Preset IDs preserved; all 14 build; widget styles use palette | — | pending |
-| A01-05 | A01 | Theme tests | PENDING | A01-04 | `test/theme_test.dart` | Every preset produces palette + required brightness | — | pending |
-| A02-01 | A02 | Floating navigation component | PENDING | G1 | `design_system/components/app_floating_navigation.dart` | Pill, expanded active, SafeArea, semantics, 5 tabs | — | pending |
-| A02-02 | A02 | Approved Home screen | PENDING | A02-01 | `views/home_view.dart` | Header, hero, 2 quick actions, monthly, upcoming maintenance | — | pending |
-| A02-03 | A02 | Shell wiring (5 tabs, header, FABs, empty state) | PENDING | A02-02 | `views/home_shell_view.dart` | All controller calls preserved | — | pending |
+| A01-03 | A01 | Typography scale | COMPLETE | A01-01 | `design_system/tokens/app_typography.dart` | Hero/page/section/body/label scale; tabular numerals | file | pending |
+| A01-04 | A01 | Rewrite `AppTheme` on tokens + palette | COMPLETE | A01-02/03 | `app/theme/app_theme.dart` | Preset IDs preserved; all 14 build; widget styles use palette | `flutter analyze` clean | pending |
+| A01-05 | A01 | Theme tests | COMPLETE | A01-04 | `test/theme_test.dart` | Every preset produces palette + required brightness | 5 tests pass | pending |
+| A02-01 | A02 | Floating navigation component | COMPLETE | G1 | `design_system/components/app_floating_navigation.dart` | Pill, expanded active, SafeArea, semantics, 5 tabs | widget tests pass | pending |
+| A02-02 | A02 | Approved Home screen | COMPLETE | A02-01 | `views/home_view.dart` | Header, hero, 2 quick actions, monthly, upcoming maintenance | widget tests pass | pending |
+| A02-03 | A02 | Shell wiring (5 tabs, header, FABs, empty state) | COMPLETE | A02-02 | `views/home_shell_view.dart` | All controller calls preserved | analyze + 19 tests pass | pending |
 | A03-01 | A03 | Fuel history + forms redesign | PENDING | G2 | fuel views | Hierarchy, filters, empty states | — | pending |
 | A04-01 | A04 | Maintenance redesign | PENDING | G2 | maintenance views | Status not color-only, progress | — | pending |
 | A05-01 | A05 | Insights redesign | PENDING | G2 | `dashboard_view.dart` | No metric/chart removed; themed colors | — | pending |

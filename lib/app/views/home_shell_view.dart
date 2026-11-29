@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
-
-import '../localization/localized_text.dart';
 import 'package:get/get.dart';
 
 import '../controllers/bike_controller.dart';
 import '../controllers/fuel_controller.dart';
 import '../controllers/maintenance_controller.dart';
 import '../controllers/settings_controller.dart';
+import '../design_system/components/app_floating_navigation.dart';
+import '../design_system/theme/app_palette.dart';
+import '../design_system/tokens/app_metrics.dart';
+import '../localization/localized_text.dart';
 import '../services/demo_data_service.dart';
 import 'dashboard_view.dart';
 import 'fuel_logs_view.dart';
+import 'home_view.dart';
 import 'maintenance_view.dart';
 import 'settings_view.dart';
 import 'widgets/bike_form_sheet.dart';
+import 'widgets/bike_selector_menu.dart';
 import 'widgets/fuel_entry_form_sheet.dart';
 import 'widgets/maintenance_form_sheet.dart';
 
@@ -27,73 +31,52 @@ class _HomeShellViewState extends State<HomeShellView> {
   int _index = 0;
   final GlobalKey _bikeSelectorKey = GlobalKey();
 
-  static const _tabs = [
-    DashboardView(),
+  static final List<Widget> _tabs = [
+    HomeView(),
     FuelLogsView(),
     MaintenanceView(),
+    DashboardView(),
     SettingsView(),
   ];
+
+  static const _destinations = [
+    'Home',
+    'Fuel',
+    'Maintenance',
+    'Insights',
+    'Settings',
+  ];
+
+  static const _icons = [
+    Icons.home_outlined,
+    Icons.local_gas_station_outlined,
+    Icons.build_outlined,
+    Icons.insights_outlined,
+    Icons.settings_outlined,
+  ];
+
+  static const _activeIcons = [
+    Icons.home_rounded,
+    Icons.local_gas_station,
+    Icons.build,
+    Icons.insights_rounded,
+    Icons.settings,
+  ];
+
   Future<void> _showBikeSelectorMenu(
     BuildContext context, {
     required BikeController bikeController,
     required String? activeBikeId,
   }) async {
-    final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
-    final anchor =
-        _bikeSelectorKey.currentContext?.findRenderObject() as RenderBox?;
-    if (anchor == null) return;
-
-    final topLeft = anchor.localToGlobal(Offset.zero, ancestor: overlay);
-    final bottomRight = anchor.localToGlobal(
-      anchor.size.bottomRight(Offset.zero),
-      ancestor: overlay,
-    );
-    final position = RelativeRect.fromRect(
-      Rect.fromPoints(topLeft, bottomRight).translate(0, 4),
-      Offset.zero & overlay.size,
-    );
-
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-
-    final selectedBikeId = await showMenu<String>(
+    final selected = await showBikeSelectorMenu(
       context: context,
-      position: position,
-      elevation: isDark ? 6 : 10,
-      color: isDark
-          ? colorScheme.surfaceContainerHigh
-          : colorScheme.surfaceContainerLowest,
-      surfaceTintColor: Colors.transparent,
-      shadowColor: Colors.black.withValues(alpha: isDark ? 0.35 : 0.22),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      constraints: BoxConstraints(
-        minWidth: anchor.size.width,
-        maxWidth: anchor.size.width,
-        maxHeight: 340,
-      ),
-      items: bikeController.bikes
-          .map(
-            (bike) => PopupMenuItem<String>(
-              value: bike.id,
-              child: Row(
-                children: [
-                  Expanded(child: TrText('${bike.name} (${bike.model})')),
-                  if (bike.id == activeBikeId)
-                    Icon(
-                      Icons.check_rounded,
-                      size: 18,
-                      color: colorScheme.primary,
-                    ),
-                ],
-              ),
-            ),
-          )
-          .toList(),
+      anchorKey: _bikeSelectorKey,
+      bikeController: bikeController,
+      activeBikeId: activeBikeId,
     );
-
-    if (selectedBikeId == null) return;
-    await bikeController.setActiveBike(selectedBikeId);
+    if (selected != null) {
+      await bikeController.setActiveBike(selected);
+    }
   }
 
   @override
@@ -107,100 +90,109 @@ class _HomeShellViewState extends State<HomeShellView> {
     return Obx(() {
       final activeBike = bikeController.activeBike;
       final hasBikes = bikeController.bikes.isNotEmpty;
-      final theme = Theme.of(context);
-      final colorScheme = theme.colorScheme;
+      final palette = appPaletteOf(context);
 
       return Scaffold(
-        appBar: AppBar(
-          title: hasBikes
-              ? InkWell(
-                  key: _bikeSelectorKey,
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => _showBikeSelectorMenu(
-                    context,
-                    bikeController: bikeController,
-                    activeBikeId: activeBike?.id,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 8,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: TrText(
-                            activeBike == null
-                                ? 'Select Bike'
-                                : '${activeBike.name} (${activeBike.model})',
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: colorScheme.onSurface,
-                            ),
+        appBar: (!hasBikes || _index != 0)
+            ? AppBar(
+                title: hasBikes
+                    ? InkWell(
+                        key: _bikeSelectorKey,
+                        borderRadius: BorderRadius.circular(AppRadii.sm),
+                        onTap: () => _showBikeSelectorMenu(
+                          context,
+                          bikeController: bikeController,
+                          activeBikeId: activeBike?.id,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                            vertical: AppSpacing.sm,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: TrText(
+                                  activeBike == null
+                                      ? 'Select Bike'
+                                      : '${activeBike.name} (${activeBike.model})',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: palette.primaryText,
+                                      ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Icon(
+                                Icons.expand_more_rounded,
+                                color: palette.primaryAccent,
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.expand_more_rounded,
-                          color: colorScheme.primary,
+                      )
+                    : const TrText(
+                        'Moto Mileage',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                actions: [
+                  IconButton(
+                    tooltip: 'Add Bike'.tx,
+                    onPressed: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        showDragHandle: true,
+                        isScrollControlled: true,
+                        builder: (_) => const BikeFormSheet(),
+                      );
+                    },
+                    icon: const Icon(Icons.add_circle_outline),
+                  ),
+                  if (activeBike != null)
+                    PopupMenuButton<String>(
+                      position: PopupMenuPosition.under,
+                      offset: const Offset(0, AppSpacing.xs),
+                      onSelected: (value) async {
+                        if (value == 'edit') {
+                          await showModalBottomSheet<void>(
+                            context: context,
+                            showDragHandle: true,
+                            isScrollControlled: true,
+                            builder: (_) => BikeFormSheet(bike: activeBike),
+                          );
+                        }
+                        if (value == 'delete') {
+                          await bikeController.deleteBike(activeBike.id);
+                        }
+                      },
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: 'edit',
+                          child: TrText('Edit Bike'),
+                        ),
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: TrText('Delete Bike'),
                         ),
                       ],
                     ),
-                  ),
-                )
-              : const TrText(
-                  'Moto Mileage',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-          actions: [
-            IconButton(
-              tooltip: 'Add Bike'.tx,
-              onPressed: () {
-                showModalBottomSheet<void>(
-                  context: context,
-                  showDragHandle: true,
-                  isScrollControlled: true,
-                  builder: (_) => const BikeFormSheet(),
-                );
-              },
-              icon: const Icon(Icons.add_circle_outline),
-            ),
-            if (activeBike != null)
-              PopupMenuButton<String>(
-                position: PopupMenuPosition.under,
-                offset: const Offset(0, 4),
-                onSelected: (value) async {
-                  if (value == 'edit') {
-                    await showModalBottomSheet<void>(
-                      context: context,
-                      showDragHandle: true,
-                      isScrollControlled: true,
-                      builder: (_) => BikeFormSheet(bike: activeBike),
-                    );
-                  }
-
-                  if (value == 'delete') {
-                    await bikeController.deleteBike(activeBike.id);
-                  }
-                },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'edit', child: TrText('Edit Bike')),
-                  PopupMenuItem(value: 'delete', child: TrText('Delete Bike')),
                 ],
-              ),
-          ],
-        ),
+              )
+            : null,
         body: !hasBikes
             ? Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                    ),
                     child: Card(
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(AppSpacing.lg),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -208,13 +200,13 @@ class _HomeShellViewState extends State<HomeShellView> {
                               'No bikes added yet.',
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: AppSpacing.sm),
                             TrText(
                               'Start fresh with a new bike or load demo data to explore the app.',
                               style: Theme.of(context).textTheme.bodyMedium,
                               textAlign: TextAlign.center,
                             ),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: AppSpacing.md + 2),
                             SizedBox(
                               width: double.infinity,
                               child: FilledButton(
@@ -229,7 +221,7 @@ class _HomeShellViewState extends State<HomeShellView> {
                                 child: const TrText('Add Your First Bike'),
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: AppSpacing.sm),
                             SizedBox(
                               width: double.infinity,
                               child: OutlinedButton(
@@ -250,7 +242,6 @@ class _HomeShellViewState extends State<HomeShellView> {
                                 child: const TrText('Load Template'),
                               ),
                             ),
-                            const SizedBox(height: 8),
                           ],
                         ),
                       ),
@@ -259,8 +250,8 @@ class _HomeShellViewState extends State<HomeShellView> {
                 ),
               )
             : AnimatedSwitcher(
-                duration: const Duration(milliseconds: 260),
-                switchInCurve: Curves.easeOutCubic,
+                duration: AppMotion.standard,
+                switchInCurve: AppMotion.standardCurve,
                 switchOutCurve: Curves.easeInCubic,
                 transitionBuilder: (child, animation) {
                   final offset = Tween<Offset>(
@@ -277,11 +268,11 @@ class _HomeShellViewState extends State<HomeShellView> {
                   child: _tabs[_index],
                 ),
               ),
-        floatingActionButton: !hasBikes
+        floatingActionButton: !hasBikes || _index == 0
             ? null
             : AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                switchInCurve: Curves.easeOutBack,
+                duration: AppMotion.standard,
+                switchInCurve: AppMotion.enterCurve,
                 switchOutCurve: Curves.easeIn,
                 layoutBuilder: (currentChild, previousChildren) {
                   return Stack(
@@ -297,34 +288,33 @@ class _HomeShellViewState extends State<HomeShellView> {
                 },
                 child: _buildFabForIndex(context, index: _index),
               ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (value) {
-            setState(() => _index = value);
-          },
-          destinations: [
-            NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard),
-              label: 'Dashboard'.tx,
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.local_gas_station_outlined),
-              selectedIcon: Icon(Icons.local_gas_station),
-              label: 'Fuel'.tx,
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.build_outlined),
-              selectedIcon: Icon(Icons.build),
-              label: 'Maintenance'.tx,
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              selectedIcon: Icon(Icons.settings),
-              label: 'Settings'.tx,
-            ),
-          ],
-        ),
+        bottomNavigationBar: !hasBikes
+            ? null
+            : SafeArea(
+                minimum: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                  child: SizedBox(
+                    height: 68,
+                    child: AppFloatingNavigation(
+                      destinations: [
+                        for (var i = 0; i < _destinations.length; i++)
+                          AppNavDestination(
+                            icon: _icons[i],
+                            activeIcon: _activeIcons[i],
+                            label: _destinations[i].tx,
+                            semanticLabel: _destinations[i].tx,
+                          ),
+                      ],
+                      selectedIndex: _index,
+                      onDestinationSelected: (value) =>
+                          setState(() => _index = value),
+                    ),
+                  ),
+                ),
+              ),
       );
     });
   }

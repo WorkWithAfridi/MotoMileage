@@ -14,10 +14,14 @@ results below before marking a gate passed.
 
 | Check | Baseline | After Phase 1 | After Phase 2 |
 |---|---|---|---|
-| `flutter analyze` | 21 infos, 0 errors | pending | pending |
-| `flutter test` | 11 pass | pending | pending |
-| Theme matrix (14 presets build) | n/a | pending | pending |
-| Data/formula tests | no coverage | pending | pending |
+| `flutter analyze` | 21 infos, 0 errors | 0 errors/warnings | 0 errors/warnings |
+| `flutter test` | 11 pass | 16 pass | 19 pass |
+| Theme matrix (14 presets build) | n/a | unit test pass | widget test pass (all 14) |
+| Data/formula tests | no coverage | unchanged | unchanged |
+
+`dart format --output=none --set-exit-if-changed` reports 5 pre-existing files
+(dashboard_controller.dart, app_tips_database.dart, bike.dart,
+fuel_log_entry.dart, backup_service.dart); left untouched to avoid churn.
 
 ## Workflows to verify before release
 

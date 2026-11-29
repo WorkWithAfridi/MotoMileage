@@ -5,16 +5,32 @@
 - Branch: `redesign/motomileage-v2` (from `master`, commit `b6a11eb`).
 - Preserved user change: `.vscode/settings.json` (uncommitted, untouched).
 - Phase 0 COMPLETE: audits, inventories, baseline, plan, ownership, task board.
-- Phase 1 IN PROGRESS: tokens + semantic palette implemented; typography,
-  `AppTheme` rewrite, and theme tests still to land.
-- Phase 2+ PENDING.
+- Phase 1 COMPLETE: tokens, semantic palette, typography, all 14 themed
+  presets, theme tests.
+- Phase 2 COMPLETE (code + widget tests): approved Home, floating navigation,
+  5-tab shell. Screenshot-based visual gate still pending.
+- Phases 3–5 PENDING.
 
 ## Files created so far
 
 - `docs/redesign/*.md` (this document set).
-- `lib/app/design_system/tokens/app_metrics.dart`.
-- `lib/app/design_system/theme/app_palette.dart`.
-- `lib/app/design_system/theme/theme_palettes.dart`.
+- `lib/app/design_system/tokens/app_metrics.dart`, `app_typography.dart`.
+- `lib/app/design_system/theme/app_palette.dart`, `theme_palettes.dart`.
+- `lib/app/design_system/components/app_floating_navigation.dart`,
+  `app_home_widgets.dart`.
+- `lib/app/views/home_view.dart`, `widgets/bike_selector_menu.dart`.
+- Rewritten `lib/app/theme/app_theme.dart`, `lib/app/views/home_shell_view.dart`.
+- `test/theme_test.dart`, `test/home_components_test.dart`.
+
+## Verification so far
+
+- `flutter analyze`: no errors/warnings (only pre-existing `deprecated_member_use`
+  infos, now including new files importing `material.dart`).
+- `flutter test`: 19 pass.
+- `dart format --output=none --set-exit-if-changed lib test` flags 5 **pre-existing**
+  files (`dashboard_controller.dart`, `app_tips_database.dart`, `bike.dart`,
+  `fuel_log_entry.dart`, `backup_service.dart`); deliberately not reformatted
+  to avoid unrelated churn.
 
 ## Resume instructions for the next agent
 
