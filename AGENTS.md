@@ -70,9 +70,10 @@ When adding persistent data:
 
 - Match the existing Material 3/GetX style in `lib/app/views`.
 - Reuse existing widgets from `lib/app/views/widgets` before adding new UI primitives.
-- Keep forms in sheets when that matches the current flow.
+- Open bike, fuel, and maintenance add/edit flows with `AppFormPage`, using `AppFormIntro`, `AppFormSection`, and the persistent Save/Cancel bar. Use `AppDetailPage` for explanatory content. Both keep app-bar back navigation and keyboard-safe scrolling. Do not use modal bottom sheets for these flows.
 - Use app theme colors and text styles instead of hard-coded visual systems.
-- Use the homepage as the visual reference: semantic feature colors, rounded panels, oversized low-opacity background icons, generous card padding, clear section headings, and shared spacing tokens. Reuse `AppSurface`, `AppIconBadge`, `AppPageHeader`, `AppMetricCard`, and `AppSettingsSection` across pages and sheets.
+- Use semantic `AppSpacing` roles and `AppInsets`: page/card insets 20 px, card/form gaps 16 px, grid gaps 12 px, section gaps 32 px. Compact details and menu rows use their explicit compact insets. Let each card own its padding; do not add nested padding or trailing gaps that duplicate it.
+- Use the homepage as the visual reference: semantic feature colors, rounded panels, oversized low-opacity background icons, generous card padding, clear section headings, and shared spacing tokens. Reuse `AppSurface`, `AppIconBadge`, `AppPageHeader`, `AppMetricCard`, and `AppSettingsSection` across pages and forms.
 - Card grids must size every card to the tallest natural card in that entire grid, across all rows. Reuse `AppEqualHeightGrid`; do not use masonry layouts or fixed heights for card grids.
 - Keep every surface flat. Do not add elevation, drop shadows, or gradients to cards, navigation, buttons, menus, dialogs, sheets, or suggestions; use color and spacing to separate content.
 - Make mobile layouts dense, readable, and practical for repeated logging.

@@ -21,6 +21,7 @@ The dashboard image was captured from a debug build in the iPhone 18 Pro simulat
 - **Multiple bikes:** Store separate fuel and maintenance histories for each bike. Set the distance and fuel units for each bike.
 - **Fuel log:** Record the date, odometer, quantity, total cost, fuel type, station, and notes for each refill.
 - **Mileage and cost calculations:** Calculate trip distance, fuel economy, fuel price per unit, and cost per distance from refill data.
+- **Home overview:** See recent mileage with refill-to-refill change, six months of fuel spending, an editable last-refill summary, and maintenance progress based on the highest recorded odometer across fuel and service logs. Monthly cost per distance uses only refills with valid trips; missing mileage stays unknown until a baseline and valid trip exist.
 - **Dashboard analytics:** Review average and latest mileage, total distance, fuel consumed, refill count, spending, and mileage and expense trends.
 - **Fuel station report:** Compare refill activity and costs by station.
 - **Maintenance history:** Log services such as oil changes, chain lubrication, brakes, tires, and custom work. Set an odometer target for the next service and see due or overdue entries.
@@ -28,6 +29,10 @@ The dashboard image was captured from a debug build in the iPhone 18 Pro simulat
 - **CSV export and JSON backup:** Export fuel records to CSV, or back up bikes, settings, fuel logs, and maintenance records to JSON for sharing or later restore.
 - **Demo data and tips:** Populate sample bikes and records to explore the app, and browse motorcycle care tips.
 - **Personalization:** Choose from 17 theme presets (including Lavender Bloom, Lavender Night, and Mint Daybreak), set currency and decimal precision, and use English, Simplified Chinese, Hindi, Spanish, French, Bengali, Portuguese, Russian, or Indonesian.
+
+## First launch
+
+A four-step introduction covers bikes, fuel logging, insights, and getting started. Riders can skip the tour, add their first bike directly, or explore the empty garage first. Completion is saved locally. Replaying the introduction from Settings returns to Settings when closed and preserves existing records.
 
 ## Calculation behavior
 
@@ -46,6 +51,14 @@ The app is designed to work offline. SQLite stores values in a local key-value t
 - `sqflite` for local persistence, with `path` and `path_provider` for file paths
 - `fl_chart` and `flutter_staggered_grid_view` for dashboard charts and layouts
 - `intl` for date formatting, `uuid` for record IDs, and `share_plus` for exports
+
+## Chart design
+
+Charts share `AppChartCard`, `AppLinePlot`, `AppBarPlot`, `AppDonutPlot`, and `AppChartProgress` in `lib/app/design_system/components/app_chart.dart`. Use semantic palette pairs (analytics, expense, fuel, maintenance) for tinted panels and their matching foregrounds. Keep headings, numeric summaries, zero baselines, subtle horizontal grids, round markers, tooltips, and date ranges consistent. Cards grow naturally with text; only plot areas have bounded heights.
+
+## Typography
+
+Manrope headings pair with Inter for forms, labels, and numeric summaries. Both fonts are bundled for offline use. See [typography research and usage](docs/typography.md) for the rationale, type scale, sources, and language fallback behavior.
 
 ## Project structure
 

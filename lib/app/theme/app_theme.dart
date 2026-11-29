@@ -69,6 +69,7 @@ class AppTheme {
 
     final base = ThemeData(
       useMaterial3: true,
+      fontFamily: AppTypography.bodyFamily,
       shadowColor: Colors.transparent,
       applyElevationOverlayColor: false,
       brightness: brightness,
@@ -81,6 +82,7 @@ class AppTheme {
 
     return base.copyWith(
       textTheme: text,
+      primaryTextTheme: AppTypography.build(base.primaryTextTheme),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
@@ -92,6 +94,7 @@ class AppTheme {
         },
       ),
       appBarTheme: AppBarTheme(
+        titleSpacing: AppSpacing.screenPadding,
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -127,10 +130,7 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: palette.elevatedSurface,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
-        ),
+        contentPadding: AppInsets.control,
         hintStyle: TextStyle(color: palette.tertiaryText),
         border: _inputBorder(palette.outline),
         enabledBorder: _inputBorder(palette.outline),
@@ -142,11 +142,8 @@ class AppTheme {
         style: FilledButton.styleFrom(
           elevation: 0,
           shadowColor: Colors.transparent,
-          minimumSize: const Size.fromHeight(48),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
+          minimumSize: const Size.fromHeight(AppSpacing.controlHeight),
+          padding: AppInsets.control,
           backgroundColor: palette.primaryAccent,
           foregroundColor: onPrimary,
           disabledBackgroundColor: palette.disabled,
@@ -158,13 +155,10 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size.fromHeight(48),
+          minimumSize: const Size.fromHeight(AppSpacing.controlHeight),
           side: BorderSide(color: palette.outline),
           foregroundColor: palette.primaryAccent,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.md,
-          ),
+          padding: AppInsets.control,
           textStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.md),
@@ -218,6 +212,7 @@ class AppTheme {
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
+        menuPadding: AppInsets.menu,
         color: palette.elevatedSurface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -225,7 +220,6 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.lg),
         ),
-        menuPadding: const EdgeInsets.all(AppSpacing.xs),
         textStyle: text.bodyMedium?.copyWith(
           fontWeight: FontWeight.w600,
           color: palette.primaryText,
@@ -279,7 +273,7 @@ class AppTheme {
           shadowColor: Colors.transparent,
           backgroundColor: palette.accentSurface,
           foregroundColor: palette.accentForeground,
-          minimumSize: const Size.fromHeight(48),
+          minimumSize: const Size.fromHeight(AppSpacing.controlHeight),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadii.md),
           ),
@@ -344,6 +338,7 @@ class AppTheme {
         ),
       ),
       tooltipTheme: TooltipThemeData(
+        padding: AppInsets.control,
         decoration: BoxDecoration(
           color: palette.navigationBackground,
           borderRadius: BorderRadius.circular(AppRadii.sm),
