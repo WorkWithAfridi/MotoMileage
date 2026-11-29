@@ -6,7 +6,9 @@ import '../controllers/fuel_controller.dart';
 import '../controllers/maintenance_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../design_system/components/app_floating_navigation.dart';
+import '../design_system/components/app_surface.dart';
 import '../design_system/theme/app_palette.dart';
+import '../design_system/components/app_feedback.dart';
 import '../design_system/tokens/app_metrics.dart';
 import '../localization/localized_text.dart';
 import '../services/demo_data_service.dart';
@@ -93,6 +95,7 @@ class _HomeShellViewState extends State<HomeShellView> {
       final palette = appPaletteOf(context);
 
       return Scaffold(
+        extendBody: true,
         appBar: (!hasBikes || _index != 0)
             ? AppBar(
                 title: hasBikes
@@ -165,7 +168,13 @@ class _HomeShellViewState extends State<HomeShellView> {
                           );
                         }
                         if (value == 'delete') {
-                          await bikeController.deleteBike(activeBike.id);
+                          final confirmed = await confirmBikeDeletion(
+                            context,
+                            bikeName: activeBike.name,
+                          );
+                          if (confirmed) {
+                            await bikeController.deleteBike(activeBike.id);
+                          }
                         }
                       },
                       itemBuilder: (_) => const [
@@ -190,7 +199,8 @@ class _HomeShellViewState extends State<HomeShellView> {
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.lg,
                     ),
-                    child: Card(
+                    child: AppSurface(
+                      padding: EdgeInsets.zero,
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.lg),
                         child: Column(
@@ -233,7 +243,8 @@ class _HomeShellViewState extends State<HomeShellView> {
                                   await maintenanceController
                                       .reloadActiveBike();
                                   if (!context.mounted) return;
-                                  Get.snackbar(
+                                  showAppMessage(
+                                    context,
                                     'Demo Loaded'.tx,
                                     'Template dataset is ready. Explore the app.'
                                         .tx,
@@ -263,9 +274,13 @@ class _HomeShellViewState extends State<HomeShellView> {
                     child: SlideTransition(position: offset, child: child),
                   );
                 },
-                child: KeyedSubtree(
-                  key: ValueKey(_index),
-                  child: _tabs[_index],
+                child: SafeArea(
+                  top: _index == 0,
+                  bottom: false,
+                  child: KeyedSubtree(
+                    key: ValueKey(_index),
+                    child: _tabs[_index],
+                  ),
                 ),
               ),
         floatingActionButton: !hasBikes || _index == 0
@@ -291,10 +306,15 @@ class _HomeShellViewState extends State<HomeShellView> {
         bottomNavigationBar: !hasBikes
             ? null
             : SafeArea(
-                minimum: const EdgeInsets.only(bottom: AppSpacing.sm),
+                minimum: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
+                    horizontal: AppSpacing.xs,
                   ),
                   child: SizedBox(
                     height: 68,

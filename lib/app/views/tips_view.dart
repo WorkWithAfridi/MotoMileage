@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../localization/localized_text.dart';
-
 import '../data/app_tips_database.dart';
+import '../design_system/components/app_home_widgets.dart';
+import '../design_system/components/app_surface.dart';
+import '../design_system/theme/app_palette.dart';
+import '../design_system/tokens/app_metrics.dart';
+import '../localization/localized_text.dart';
 
 class TipsView extends StatefulWidget {
   const TipsView({super.key});
@@ -20,98 +23,103 @@ class _TipsViewState extends State<TipsView> {
         ? AppTipsDatabase.fuelTips
         : AppTipsDatabase.maintenanceTips;
     final label = _showFuel ? 'Fuel Tips' : 'Maintenance Tips';
+    final palette = appPaletteOf(context);
+    final text = Theme.of(context).textTheme;
+    final surface = _showFuel
+        ? palette.fuelSurface
+        : palette.maintenanceSurface;
+    final foreground = _showFuel
+        ? palette.fuelForeground
+        : palette.maintenanceForeground;
+    final icon = _showFuel
+        ? Icons.local_gas_station_rounded
+        : Icons.build_rounded;
 
     return Scaffold(
       appBar: AppBar(title: const TrText('Tips Library')),
       body: ListView(
-        padding: const EdgeInsets.all(12),
+        key: PageStorageKey('tips-$_showFuel'),
+        padding: const EdgeInsets.all(AppSpacing.screenPadding),
         children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TrText(
+          AppSurface(
+            color: palette.accentSurface,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppIconBadge(icon: Icons.menu_book_rounded),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: TrText(
                     'Local knowledge base with practical riding and upkeep guidance.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                  const SizedBox(height: 12),
-                  SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment<bool>(
-                        value: true,
-                        icon: Icon(Icons.local_gas_station_outlined),
-                        label: TrText('Fuel DB'),
-                      ),
-                      ButtonSegment<bool>(
-                        value: false,
-                        icon: Icon(Icons.build_outlined),
-                        label: TrText('Maintenance DB'),
-                      ),
-                    ],
-                    selected: {_showFuel},
-                    onSelectionChanged: (selected) {
-                      setState(() => _showFuel = selected.first);
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  TrText(
-                    '$label (${tips.length})',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                    style: text.bodyMedium?.copyWith(
+                      color: palette.accentForeground,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  MediaQuery.removePadding(
-                    context: context,
-                    removeTop: true,
-                    removeBottom: true,
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: tips.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 8),
-                      itemBuilder: (context, index) {
-                        final tip = tips[index];
-                        return Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.surfaceContainerLow,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .outlineVariant
-                                  .withValues(alpha: 0.35),
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              TrText(
-                                '${index + 1}. ${tip.title}',
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(fontWeight: FontWeight.w700),
-                              ),
-                              const SizedBox(height: 4),
-                              TrText(
-                                tip.description,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
+          const SizedBox(height: AppSpacing.xxl),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment<bool>(
+                value: true,
+                icon: Icon(Icons.local_gas_station_outlined),
+                label: TrText('Fuel DB'),
+              ),
+              ButtonSegment<bool>(
+                value: false,
+                icon: Icon(Icons.build_outlined),
+                label: TrText('Maintenance DB'),
+              ),
+            ],
+            selected: {_showFuel},
+            onSelectionChanged: (selected) =>
+                setState(() => _showFuel = selected.first),
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          AppSectionHeader(title: '$label (${tips.length})'),
+          const SizedBox(height: AppSpacing.md),
+          for (var index = 0; index < tips.length; index++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: AppSurface(
+                backgroundIcon: icon,
+                iconColor: foreground,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppIconBadge(
+                      icon: icon,
+                      surface: surface,
+                      foreground: foreground,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TrText(
+                            '${index + 1}. ${tips[index].title}',
+                            style: text.titleMedium?.copyWith(
+                              color: palette.primaryText,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TrText(
+                            tips[index].description,
+                            style: text.bodyMedium?.copyWith(
+                              color: palette.secondaryText,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

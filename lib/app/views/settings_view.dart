@@ -14,6 +14,7 @@ import '../data/app_tips_database.dart';
 import '../design_system/components/app_settings_section.dart';
 import '../design_system/components/app_theme_gallery.dart';
 import '../design_system/theme/app_palette.dart';
+import '../design_system/components/app_feedback.dart';
 import '../design_system/tokens/app_metrics.dart';
 import '../localization/localized_text.dart';
 import '../models/fuel_log_entry.dart';
@@ -350,7 +351,9 @@ class SettingsView extends GetView<SettingsController> {
                     await bikeController.reload();
                     await fuelController.reloadActiveBike();
                     await maintenanceController.reloadActiveBike();
-                    Get.snackbar(
+                    if (!context.mounted) return;
+                    showAppMessage(
+                      context,
                       'Demo Ready'.tx,
                       'Sample data loaded for testing.'.tx,
                     );
@@ -395,7 +398,9 @@ class SettingsView extends GetView<SettingsController> {
                     await bikeController.reload();
                     await fuelController.reloadActiveBike();
                     await maintenanceController.reloadActiveBike();
-                    Get.snackbar(
+                    if (!context.mounted) return;
+                    showAppMessage(
+                      context,
                       'Data Reset'.tx,
                       'All local app data has been removed.'.tx,
                     );
@@ -451,9 +456,15 @@ class SettingsView extends GetView<SettingsController> {
       await bikeController.reload();
       await fuelController.reloadActiveBike();
       await maintenanceController.reloadActiveBike();
-      Get.snackbar('Restored'.tx, 'Backup restored successfully.'.tx);
+      if (!context.mounted) return;
+      showAppMessage(
+        context,
+        'Restored'.tx,
+        'Backup restored successfully.'.tx,
+      );
     } catch (_) {
-      Get.snackbar('Error'.tx, 'Backup JSON is invalid.'.tx);
+      if (!context.mounted) return;
+      showAppMessage(context, 'Error'.tx, 'Backup JSON is invalid.'.tx);
     }
   }
 

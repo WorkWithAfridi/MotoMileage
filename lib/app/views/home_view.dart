@@ -95,170 +95,191 @@ class HomeView extends StatelessWidget {
           (availableWidth - (AppSpacing.sm * (metricColumns - 1))) /
           metricColumns;
 
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenPadding,
-          AppSpacing.md,
-          AppSpacing.screenPadding,
-          AppSpacing.xxxl,
-        ),
+      return Column(
         children: [
-          _buildHeader(
-            context: context,
-            bikeController: bikeController,
-            activeBike: activeBike,
-            palette: palette,
-            text: text,
-          ),
-          const SizedBox(height: AppSpacing.xxxl),
-          AppSectionHeader(title: 'My Garage'.tx),
-          const SizedBox(height: AppSpacing.xs),
-          TrText(
-            'Your ride at a glance',
-            style: text.bodyMedium?.copyWith(color: palette.secondaryText),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          if (fuelController.shouldShowRefillReminder)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-              child: _buildReminderBanner(context, palette, text),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenPadding,
+              AppSpacing.xs,
+              AppSpacing.screenPadding,
+              AppSpacing.sm,
             ),
-          AppHeroCard(
-            mileage: AppFormatters.number(
-              dashboardController.averageMileage,
-              precision: precision,
+            child: _buildHeader(
+              context: context,
+              bikeController: bikeController,
+              activeBike: activeBike,
+              palette: palette,
+              text: text,
             ),
-            mileageUnit: mileageUnit,
-            totalDistance: AppFormatters.number(
-              dashboardController.totalDistance,
-              precision: precision,
-            ),
-            distanceUnit: distanceUnit,
-            refills: dashboardController.totalRefills.toString(),
-            onInfoTap: () => _showMetricInfo(context),
           ),
-          const SizedBox(height: AppSpacing.xxxl),
-          AppSectionHeader(title: 'Quick Actions'.tx),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 168,
-                  child: AppQuickActionCard(
-                    title: 'Log Refuel'.tx,
-                    caption: 'Fuel'.tx,
-                    icon: Icons.local_gas_station_rounded,
-                    surface: palette.fuelSurface,
-                    foreground: palette.fuelForeground,
-                    onTap: () => showModalBottomSheet<void>(
-                      context: context,
-                      showDragHandle: true,
-                      isScrollControlled: true,
-                      builder: (_) => const FuelEntryFormSheet(),
-                    ),
-                  ),
-                ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screenPadding,
+                AppSpacing.md,
+                AppSpacing.screenPadding,
+                128,
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: SizedBox(
-                  height: 168,
-                  child: AppQuickActionCard(
-                    title: 'Record Service'.tx,
-                    caption: 'Maintenance'.tx,
-                    icon: Icons.build_rounded,
-                    surface: palette.maintenanceSurface,
-                    foreground: palette.maintenanceForeground,
-                    onTap: () => showModalBottomSheet<void>(
-                      context: context,
-                      showDragHandle: true,
-                      isScrollControlled: true,
-                      builder: (_) => const MaintenanceFormSheet(),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xxxl),
-          AppSectionHeader(title: 'This Month'.tx),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              _metric(
-                width: metricWidth,
-                label: 'Fuel Cost'.tx,
-                value:
-                    '$currency ${AppFormatters.number(monthCost, precision: precision)}',
-                icon: Icons.payments_rounded,
-                surface: palette.expenseSurface,
-                foreground: palette.expenseForeground,
-              ),
-              _metric(
-                width: metricWidth,
-                label: 'Distance'.tx,
-                value:
-                    '${AppFormatters.number(monthDistance, precision: precision)} $distanceUnit',
-                icon: Icons.route_rounded,
-                surface: palette.analyticsSurface,
-                foreground: palette.analyticsForeground,
-              ),
-              _metric(
-                width: metricWidth,
-                label: 'Fuel Consumed'.tx,
-                value:
-                    '${AppFormatters.number(monthFuel, precision: precision)} $fuelUnit',
-                icon: Icons.local_gas_station_outlined,
-                surface: palette.fuelSurface,
-                foreground: palette.fuelForeground,
-              ),
-              _metric(
-                width: metricWidth,
-                label: 'Cost per Distance'.tx,
-                value:
-                    '$currency/${distanceUnit.toLowerCase()} ${AppFormatters.number(monthCostPerDistance, precision: precision)}',
-                icon: Icons.savings_outlined,
-                surface: palette.accentSurface,
-                foreground: palette.accentForeground,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xxxl),
-          AppSectionHeader(title: 'Upcoming Maintenance'.tx),
-          const SizedBox(height: AppSpacing.md),
-          if (maintenanceItems.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: BorderRadius.circular(AppRadii.lg),
-              ),
-              child: TrText(
-                'No upcoming maintenance',
-                style: text.bodyMedium?.copyWith(color: palette.secondaryText),
-              ),
-            )
-          else
-            Column(
               children: [
-                for (final entry in maintenanceItems)
+                const SizedBox(height: AppSpacing.lg),
+                AppSectionHeader(title: 'My Garage'.tx),
+                const SizedBox(height: AppSpacing.xs),
+                TrText(
+                  'Your ride at a glance',
+                  style: text.bodyMedium?.copyWith(
+                    color: palette.secondaryText,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                if (fuelController.shouldShowRefillReminder)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: _maintenanceTile(
-                      context: context,
-                      entry: entry,
-                      currentOdometer: latestOdometer,
-                      isDue: dueIds.contains(entry.id),
-                      distanceUnit: distanceUnit,
-                      palette: palette,
-                      precision: precision,
+                    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                    child: _buildReminderBanner(context, palette, text),
+                  ),
+                AppHeroCard(
+                  mileage: AppFormatters.number(
+                    dashboardController.averageMileage,
+                    precision: precision,
+                  ),
+                  mileageUnit: mileageUnit,
+                  totalDistance: AppFormatters.number(
+                    dashboardController.totalDistance,
+                    precision: precision,
+                  ),
+                  distanceUnit: distanceUnit,
+                  refills: dashboardController.totalRefills.toString(),
+                  onInfoTap: () => _showMetricInfo(context),
+                ),
+                const SizedBox(height: AppSpacing.xxxl),
+                AppSectionHeader(title: 'Quick Actions'.tx),
+                const SizedBox(height: AppSpacing.md),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 140),
+                          child: AppQuickActionCard(
+                            title: 'Log Refuel'.tx,
+                            caption: 'Fuel'.tx,
+                            icon: Icons.local_gas_station_rounded,
+                            surface: palette.fuelSurface,
+                            foreground: palette.fuelForeground,
+                            onTap: () => showModalBottomSheet<void>(
+                              context: context,
+                              showDragHandle: true,
+                              isScrollControlled: true,
+                              builder: (_) => const FuelEntryFormSheet(),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 140),
+                          child: AppQuickActionCard(
+                            title: 'Record Service'.tx,
+                            caption: 'Maintenance'.tx,
+                            icon: Icons.build_rounded,
+                            surface: palette.maintenanceSurface,
+                            foreground: palette.maintenanceForeground,
+                            onTap: () => showModalBottomSheet<void>(
+                              context: context,
+                              showDragHandle: true,
+                              isScrollControlled: true,
+                              builder: (_) => const MaintenanceFormSheet(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xxxl),
+                AppSectionHeader(title: 'This Month'.tx),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    _metric(
+                      width: metricWidth,
+                      label: 'Fuel Cost'.tx,
+                      value:
+                          '$currency ${AppFormatters.number(monthCost, precision: precision)}',
+                      icon: Icons.payments_rounded,
+                      surface: palette.expenseSurface,
+                      foreground: palette.expenseForeground,
                     ),
+                    _metric(
+                      width: metricWidth,
+                      label: 'Distance'.tx,
+                      value:
+                          '${AppFormatters.number(monthDistance, precision: precision)} $distanceUnit',
+                      icon: Icons.route_rounded,
+                      surface: palette.analyticsSurface,
+                      foreground: palette.analyticsForeground,
+                    ),
+                    _metric(
+                      width: metricWidth,
+                      label: 'Fuel Consumed'.tx,
+                      value:
+                          '${AppFormatters.number(monthFuel, precision: precision)} $fuelUnit',
+                      icon: Icons.local_gas_station_outlined,
+                      surface: palette.fuelSurface,
+                      foreground: palette.fuelForeground,
+                    ),
+                    _metric(
+                      width: metricWidth,
+                      label: 'Cost per Distance'.tx,
+                      value:
+                          '$currency/${distanceUnit.toLowerCase()} ${AppFormatters.number(monthCostPerDistance, precision: precision)}',
+                      icon: Icons.savings_outlined,
+                      surface: palette.accentSurface,
+                      foreground: palette.accentForeground,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xxxl),
+                AppSectionHeader(title: 'Upcoming Maintenance'.tx),
+                const SizedBox(height: AppSpacing.md),
+                if (maintenanceItems.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    decoration: BoxDecoration(
+                      color: palette.surface,
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
+                    ),
+                    child: TrText(
+                      'No upcoming maintenance',
+                      style: text.bodyMedium?.copyWith(
+                        color: palette.secondaryText,
+                      ),
+                    ),
+                  )
+                else
+                  Column(
+                    children: [
+                      for (final entry in maintenanceItems)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          child: _maintenanceTile(
+                            context: context,
+                            entry: entry,
+                            currentOdometer: latestOdometer,
+                            isDue: dueIds.contains(entry.id),
+                            distanceUnit: distanceUnit,
+                            palette: palette,
+                            precision: precision,
+                          ),
+                        ),
+                    ],
                   ),
               ],
             ),
+          ),
         ],
       );
     });
@@ -369,7 +390,13 @@ class HomeView extends StatelessWidget {
                 );
               }
               if (value == 'delete') {
-                await bikeController.deleteBike(activeBike.id);
+                final confirmed = await confirmBikeDeletion(
+                  context,
+                  bikeName: activeBike.name,
+                );
+                if (confirmed) {
+                  await bikeController.deleteBike(activeBike.id);
+                }
               }
             },
             itemBuilder: (_) => const [

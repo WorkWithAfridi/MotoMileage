@@ -47,7 +47,7 @@ class MaintenanceView extends GetView<MaintenanceController> {
           AppSpacing.screenPadding,
           AppSpacing.md,
           AppSpacing.screenPadding,
-          AppSpacing.xxxl,
+          128,
         ),
         children: [
           if (due.isNotEmpty)
@@ -156,16 +156,16 @@ class MaintenanceView extends GetView<MaintenanceController> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: palette.error.withValues(alpha: 0.12),
+        color: palette.warningSurface,
         borderRadius: BorderRadius.circular(AppRadii.lg),
       ),
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: palette.error.withValues(alpha: 0.18),
+            backgroundColor: palette.warningForeground.withValues(alpha: 0.18),
             child: Icon(
               Icons.warning_amber_rounded,
-              color: palette.error,
+              color: palette.warningForeground,
               size: AppIconSize.md,
             ),
           ),
@@ -177,13 +177,15 @@ class MaintenanceView extends GetView<MaintenanceController> {
                 TrText(
                   '$count maintenance reminder(s)',
                   style: text.titleMedium?.copyWith(
-                    color: palette.error,
+                    color: palette.warningForeground,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 TrText(
                   'Your bike has crossed next due odometer.',
-                  style: text.bodySmall?.copyWith(color: palette.error),
+                  style: text.bodySmall?.copyWith(
+                    color: palette.warningForeground,
+                  ),
                 ),
               ],
             ),

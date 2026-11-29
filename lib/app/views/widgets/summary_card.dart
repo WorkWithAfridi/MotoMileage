@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../localization/localized_text.dart';
+import '../../design_system/theme/app_palette.dart';
+import '../../design_system/components/app_home_widgets.dart';
 
 class SummaryCard extends StatelessWidget {
   const SummaryCard({
@@ -18,72 +19,56 @@ class SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.96, end: 1),
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) =>
-          Transform.scale(scale: value, child: child),
-      child: Card(
-        child: Container(
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            // border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.35)),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: TrText(
-                        title,
-                        style: Theme.of(context).textTheme.labelMedium,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (onInfoTap != null)
-                      InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: onInfoTap,
-                        child: Padding(
-                          padding: const EdgeInsets.all(2),
-                          child: Icon(
-                            Icons.info_outline,
-                            size: 16,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                TrText(
-                  value,
-                  style: Theme.of(context).textTheme.titleLarge,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 4),
-                  TrText(
-                    subtitle!,
-                    style: Theme.of(context).textTheme.bodySmall,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
+    final palette = appPaletteOf(context);
+    final key = title.toLowerCase();
+    final isMileage = key.contains('mileage') || key.contains('best / worst');
+    final isExpense =
+        key.contains('cost') ||
+        key.contains('expense') ||
+        key.contains('month') ||
+        key.contains('days') ||
+        key.contains('change');
+    final isDistance =
+        !isExpense && (key.contains('distance') || key.contains('trip'));
+    final isFuel =
+        !isExpense && (key.contains('fuel') || key.contains('refill'));
+    final icon = isMileage
+        ? Icons.speed_rounded
+        : isExpense
+        ? Icons.payments_rounded
+        : isDistance
+        ? Icons.route_rounded
+        : isFuel
+        ? Icons.local_gas_station_rounded
+        : Icons.insights_rounded;
+    final surface = isMileage
+        ? palette.heroBackground
+        : isExpense
+        ? palette.expenseSurface
+        : isDistance
+        ? palette.analyticsSurface
+        : isFuel
+        ? palette.fuelSurface
+        : palette.maintenanceSurface;
+    final accent = isMileage
+        ? palette.heroForeground
+        : isExpense
+        ? palette.expenseForeground
+        : isDistance
+        ? palette.analyticsForeground
+        : isFuel
+        ? palette.fuelForeground
+        : palette.maintenanceForeground;
+    return AppMetricCard(
+      label: title,
+      value: value,
+      icon: icon,
+      surface: surface,
+      foreground: accent,
+      subtitle: subtitle,
+      onInfoTap: onInfoTap,
+      labelMaxLines: 2,
+      valueMaxLines: 3,
     );
   }
 }

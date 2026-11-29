@@ -9,6 +9,9 @@ import 'package:intl/intl.dart';
 import '../constants.dart';
 import '../controllers/bike_controller.dart';
 import '../design_system/theme/app_palette.dart';
+import '../design_system/components/app_home_widgets.dart';
+import '../design_system/components/app_surface.dart';
+import '../design_system/tokens/app_metrics.dart';
 import '../controllers/dashboard_controller.dart';
 import '../controllers/fuel_controller.dart';
 import '../controllers/settings_controller.dart';
@@ -19,11 +22,11 @@ import 'fuel_station_report_view.dart';
 import 'tips_view.dart';
 import 'widgets/summary_card.dart';
 
-const double _dashboardPagePadding = 12;
-const double _dashboardSectionSpacing = 12;
+const double _dashboardPagePadding = AppSpacing.screenPadding;
+const double _dashboardSectionSpacing = AppSpacing.xxl;
 const double _dashboardSubsectionSpacing = 12;
-const double _chartHeight = 340;
-const double _chartCardPadding = 12;
+const double _chartHeight = 280;
+const double _chartCardPadding = AppSpacing.lg;
 const double _chartXAxisReservedSize = 30;
 const double _chartAxisLabelSpace = 6;
 const double _chartXLabelTopPadding = 6;
@@ -37,8 +40,8 @@ const double _pieCenterSpaceRadius = 42;
 const double _pieSectionsSpace = 2;
 const double _pieAreaHorizontalPadding = 12;
 const double _pieAreaVerticalPadding = 6;
-const double _summaryGridSpacing = 4;
-const double _summarySingleColumnBreakpoint = 430;
+const double _summaryGridSpacing = AppSpacing.md;
+const double _summarySingleColumnBreakpoint = 320;
 const double _summaryTripleColumnBreakpoint = 900;
 
 class DashboardView extends GetView<DashboardController> {
@@ -51,7 +54,6 @@ class DashboardView extends GetView<DashboardController> {
     final settingsController = Get.find<SettingsController>();
 
     return Obx(() {
-      final colorScheme = Theme.of(context).colorScheme;
       final palette = appPaletteOf(context);
       final viewportWidth =
           MediaQuery.of(context).size.width - (_dashboardPagePadding * 2);
@@ -260,21 +262,27 @@ class DashboardView extends GetView<DashboardController> {
           ),
         ),
         child: ListView(
-          padding: const EdgeInsets.all(_dashboardPagePadding),
+          padding: const EdgeInsets.fromLTRB(
+            _dashboardPagePadding,
+            _dashboardPagePadding,
+            _dashboardPagePadding,
+            128,
+          ),
           children: [
             if (fuelController.shouldShowRefillReminder)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Card(
-                  color: colorScheme.tertiaryContainer,
+                child: AppSurface(
+                  padding: EdgeInsets.zero,
+                  color: palette.warningSurface,
                   child: ListTile(
                     title: TrText(
                       'Refill Reminder',
-                      style: TextStyle(color: colorScheme.onTertiaryContainer),
+                      style: TextStyle(color: palette.warningForeground),
                     ),
                     subtitle: TrText(
                       'Your refill interval threshold has been crossed.',
-                      style: TextStyle(color: colorScheme.onTertiaryContainer),
+                      style: TextStyle(color: palette.warningForeground),
                     ),
                   ),
                 ),
@@ -322,7 +330,10 @@ class DashboardView extends GetView<DashboardController> {
             const SizedBox(height: _dashboardSubsectionSpacing),
             SizedBox(
               height: _chartHeight,
-              child: Card(
+              child: AppSurface(
+                backgroundIcon: Icons.payments_rounded,
+                iconColor: palette.expenseForeground,
+                padding: EdgeInsets.zero,
                 child: expenseBars.isEmpty
                     ? const Center(child: TrText('Not enough data'))
                     : Padding(
@@ -405,11 +416,13 @@ class DashboardView extends GetView<DashboardController> {
                                                               expenseMonths[index],
                                                             )
                                                             .toUpperCase();
-                                                    return Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                            top:
-                                                                _chartXLabelTopPadding,
+                                                    return SideTitleWidget(
+                                                      meta: meta,
+                                                      space:
+                                                          _chartXLabelTopPadding,
+                                                      fitInside:
+                                                          SideTitleFitInsideData.fromTitleMeta(
+                                                            meta,
                                                           ),
                                                       child: TrText(
                                                         label,
@@ -501,8 +514,10 @@ class DashboardView extends GetView<DashboardController> {
             const SizedBox(height: _dashboardSubsectionSpacing),
             SizedBox(
               height: _chartHeight,
-              child: Card(
-                clipBehavior: Clip.hardEdge,
+              child: AppSurface(
+                backgroundIcon: Icons.local_gas_station_rounded,
+                iconColor: palette.fuelForeground,
+                padding: EdgeInsets.zero,
                 child: fuelTypeSections.isEmpty
                     ? const Center(child: TrText('Not enough data'))
                     : Padding(
@@ -559,13 +574,10 @@ class DashboardView extends GetView<DashboardController> {
               ),
             ),
             const SizedBox(height: _dashboardSectionSpacing),
-            TrText(
-              'Fuel Station Snapshot',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            const AppSectionHeader(title: 'Fuel Station Snapshot'),
             const SizedBox(height: _dashboardSubsectionSpacing),
             InkWell(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -573,9 +585,12 @@ class DashboardView extends GetView<DashboardController> {
                   ),
                 );
               },
-              child: Card(
+              child: AppSurface(
+                backgroundIcon: Icons.local_gas_station_rounded,
+                iconColor: palette.fuelForeground,
+                padding: EdgeInsets.zero,
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppSpacing.xl),
                   child: stationSnapshots.isEmpty
                       ? const TrText('No station-based entries yet.')
                       : Column(
@@ -633,21 +648,21 @@ class DashboardView extends GetView<DashboardController> {
               ),
             ),
             const SizedBox(height: _dashboardSectionSpacing),
-            TrText(
-              'Tip of the Day',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            const AppSectionHeader(title: 'Tip of the Day'),
             const SizedBox(height: _dashboardSubsectionSpacing),
             InkWell(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
               onTap: () {
                 Navigator.of(
                   context,
                 ).push(MaterialPageRoute(builder: (_) => const TipsView()));
               },
-              child: Card(
+              child: AppSurface(
+                backgroundIcon: Icons.lightbulb_outline_rounded,
+                iconColor: palette.maintenanceForeground,
+                padding: EdgeInsets.zero,
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppSpacing.xl),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -678,6 +693,7 @@ class DashboardView extends GetView<DashboardController> {
     required List<Widget> cards,
   }) {
     return MasonryGridView.builder(
+      padding: EdgeInsets.zero,
       gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: crossAxisCount,
       ),
@@ -701,33 +717,29 @@ class DashboardView extends GetView<DashboardController> {
       showDragHandle: true,
       builder: (context) => SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenPadding,
+            AppSpacing.sm,
+            AppSpacing.screenPadding,
+            AppSpacing.xxl,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: TrText(
-                      title,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
+              AppPageHeader(title: title, icon: Icons.insights_rounded),
+              const SizedBox(height: AppSpacing.lg),
               TrText(
                 description,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.lg),
               TrText(
                 'How this metric is derived',
                 style: Theme.of(context).textTheme.titleSmall,
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.sm),
               TrText(formula, style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
@@ -737,12 +749,7 @@ class DashboardView extends GetView<DashboardController> {
   }
 
   Widget _buildSegmentTitle(BuildContext context, String title) {
-    return TrText(
-      title,
-      style: Theme.of(
-        context,
-      ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-    );
+    return AppSectionHeader(title: title);
   }
 
   Widget _buildLineChartSection({
@@ -772,7 +779,10 @@ class DashboardView extends GetView<DashboardController> {
         const SizedBox(height: _dashboardSubsectionSpacing),
         SizedBox(
           height: _chartHeight,
-          child: Card(
+          child: AppSurface(
+            backgroundIcon: Icons.show_chart_rounded,
+            iconColor: color,
+            padding: EdgeInsets.zero,
             child: spots.isEmpty
                 ? const Center(child: TrText('Not enough data'))
                 : Padding(
@@ -843,10 +853,13 @@ class DashboardView extends GetView<DashboardController> {
                                                   value: value,
                                                   entries: sourceEntries,
                                                 );
-                                                return Padding(
-                                                  padding: const EdgeInsets.only(
-                                                    top: _chartXLabelTopPadding,
-                                                  ),
+                                                return SideTitleWidget(
+                                                  meta: meta,
+                                                  space: _chartXLabelTopPadding,
+                                                  fitInside:
+                                                      SideTitleFitInsideData.fromTitleMeta(
+                                                        meta,
+                                                      ),
                                                   child: TrText(
                                                     label,
                                                     style: Theme.of(
@@ -905,30 +918,25 @@ class DashboardView extends GetView<DashboardController> {
     required String title,
     required VoidCallback onInfoTap,
   }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
+    final palette = appPaletteOf(context);
+    return Row(
       children: [
-        TrText(title, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(width: 4),
-        InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: onInfoTap,
-          child: Container(
-            width: 18,
-            height: 18,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerHighest,
-              shape: BoxShape.circle,
+        Expanded(
+          child: TrText(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: palette.primaryText,
+              fontWeight: FontWeight.w800,
             ),
-            child: TrText(
-              '?',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+          ),
+        ),
+        IconButton(
+          tooltip: 'How this metric is derived'.tx,
+          onPressed: onInfoTap,
+          icon: Icon(
+            Icons.info_outline_rounded,
+            size: AppIconSize.sm,
+            color: palette.secondaryText,
           ),
         ),
       ],

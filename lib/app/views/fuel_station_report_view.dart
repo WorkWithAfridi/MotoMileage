@@ -8,6 +8,10 @@ import '../controllers/bike_controller.dart';
 import '../controllers/fuel_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../models/fuel_log_entry.dart';
+import '../design_system/components/app_home_widgets.dart';
+import '../design_system/components/app_surface.dart';
+import '../design_system/theme/app_palette.dart';
+import '../design_system/tokens/app_metrics.dart';
 import '../utils/formatters.dart';
 
 class FuelStationReportView extends GetView<FuelController> {
@@ -75,61 +79,124 @@ class FuelStationReportView extends GetView<FuelController> {
             .map((item) => item.totalCost)
             .reduce((a, b) => a > b ? a : b);
 
-        return ListView(
-          padding: const EdgeInsets.all(12),
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _summaryChip(
-                      context,
-                      'Stations',
-                      reportRows.length.toString(),
-                    ),
-                    _summaryChip(context, 'Most Used', mostUsed.station),
-                    _summaryChip(
-                      context,
-                      'Highest Spend',
-                      highestSpend.station,
-                    ),
-                    if (bestMileage != null)
-                      _summaryChip(
-                        context,
-                        'Best Avg Mileage',
-                        bestMileage.station,
-                      ),
-                  ],
-                ),
-              ),
+        final palette = appPaletteOf(context);
+        final text = Theme.of(context).textTheme;
+        final highlights = [
+          (
+            'Stations',
+            reportRows.length.toString(),
+            Icons.local_gas_station_rounded,
+            palette.fuelSurface,
+            palette.fuelForeground,
+          ),
+          (
+            'Most Used',
+            mostUsed.station,
+            Icons.repeat_rounded,
+            palette.analyticsSurface,
+            palette.analyticsForeground,
+          ),
+          (
+            'Highest Spend',
+            highestSpend.station,
+            Icons.payments_rounded,
+            palette.expenseSurface,
+            palette.expenseForeground,
+          ),
+          if (bestMileage != null)
+            (
+              'Best Avg Mileage',
+              bestMileage.station,
+              Icons.speed_rounded,
+              palette.heroBackground,
+              palette.heroForeground,
             ),
-            const SizedBox(height: 8),
-            ...reportRows.map((row) {
-              final spendRatio = maxCost <= 0 ? 0.0 : row.totalCost / maxCost;
-              return Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
+        ];
+
+        return ListView(
+          key: const PageStorageKey('station-report-scroll'),
+          padding: const EdgeInsets.all(AppSpacing.screenPadding),
+          children: [
+            const AppSectionHeader(title: 'Overview'),
+            const SizedBox(height: AppSpacing.xxl),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 600 ? 4 : 2;
+                final width = (constraints.maxWidth - AppSpacing.sm * (columns - 1)) / columns;
+                return Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final item in highlights)
+                      SizedBox(width: width, child: AppMetricCard(
+                        label: item.$1,
+                        value: item.$2,
+                        icon: item.$3,
+                        surface: item.$4,
+                        foreground: item.$5,
+                        labelMaxLines: 2,
+                        valueMaxLines: 3,
+                      )),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: AppSpacing.xxl),
+            const AppSectionHeader(title: 'Stations'),
+            const SizedBox(height: AppSpacing.md),
+            for (final row in reportRows)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: AppSurface(
+                  backgroundIcon: Icons.local_gas_station_rounded,
+                  iconColor: palette.fuelForeground,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TrText(
-                        row.station,
-                        style: Theme.of(context).textTheme.titleMedium,
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppIconBadge(
+                            icon: Icons.local_gas_station_rounded,
+                            surface: palette.fuelSurface,
+                            foreground: palette.fuelForeground,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  row.station,
+                                  style: text.titleMedium?.copyWith(
+                                    color: palette.primaryText,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                                TrText(
+                                  'Last refill: ${AppFormatters.date(row.lastRefill)}',
+                                  style: text.bodySmall?.copyWith(
+                                    color: palette.secondaryText,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 2),
-                      TrText(
-                        'Last refill: ${AppFormatters.date(row.lastRefill)}',
-                        style: Theme.of(context).textTheme.bodySmall,
+                      const SizedBox(height: AppSpacing.lg),
+                      LinearProgressIndicator(
+                        value: maxCost <= 0 ? 0 : row.totalCost / maxCost,
+                        minHeight: AppSpacing.sm,
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                        color: palette.expenseForeground,
+                        backgroundColor: palette.expenseSurface,
                       ),
-                      const SizedBox(height: 10),
-                      LinearProgressIndicator(value: spendRatio, minHeight: 7),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.lg),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
                         children: [
                           _metricChip(
                             context,
@@ -169,8 +236,7 @@ class FuelStationReportView extends GetView<FuelController> {
                     ],
                   ),
                 ),
-              );
-            }),
+              ),
           ],
         );
       }),
@@ -222,62 +288,30 @@ class FuelStationReportView extends GetView<FuelController> {
     return rows;
   }
 
-  Widget _summaryChip(BuildContext context, String label, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: RichText(
-        text: TextSpan(
-          style: Theme.of(context).textTheme.bodySmall,
-          children: [
-            TextSpan(
-              text: '${label.tx}: ',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            TextSpan(
-              text: value.tx,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _metricChip(BuildContext context, String label, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: RichText(
-        text: TextSpan(
-          style: Theme.of(context).textTheme.bodySmall,
-          children: [
-            TextSpan(
-              text: '${label.tx}: ',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+    final palette = appPaletteOf(context);
+    final text = Theme.of(context).textTheme;
+    return AppSurface(
+      color: palette.elevatedSurface,
+      radius: AppRadii.md,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TrText(
+            label,
+            style: text.labelMedium?.copyWith(color: palette.secondaryText),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            value,
+            style: text.titleSmall?.copyWith(
+              color: palette.primaryText,
+              fontWeight: FontWeight.w800,
             ),
-            TextSpan(
-              text: value.tx,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -296,58 +330,68 @@ class FuelStationReportView extends GetView<FuelController> {
       showDragHandle: true,
       builder: (context) => SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TrText(
-                'How Station Report Is Calculated',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 10),
-              TrText(
-                'Each station groups entries by Station Name from fuel logs of the active bike only.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 12),
-              TrText('Metrics', style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 6),
-              TrText(
-                'Refills: Number of entries for that station.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              TrText(
-                'Fuel: Sum of Fuel Quantity across that station.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              TrText(
-                'Cost: Sum of Total Cost across that station.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              TrText(
-                'Avg Price/Unit: Total Cost / Total Fuel.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              TrText(
-                'Distance: Sum of Trip Distance where available.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              TrText(
-                'Avg Mileage: Average of valid mileage values for that station.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              TrText(
-                'Last Refill: Latest date among entries for that station.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 10),
-              TrText(
-                'Stations are sorted by total spend (highest first).',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screenPadding,
+              AppSpacing.sm,
+              AppSpacing.screenPadding,
+              AppSpacing.xxl,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const AppPageHeader(
+                  title: 'How Station Report Is Calculated',
+                  icon: Icons.local_gas_station_rounded,
+                ),
+                const SizedBox(height: 10),
+                TrText(
+                  'Each station groups entries by Station Name from fuel logs of the active bike only.',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 12),
+                TrText(
+                  'Metrics',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 6),
+                TrText(
+                  'Refills: Number of entries for that station.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                TrText(
+                  'Fuel: Sum of Fuel Quantity across that station.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                TrText(
+                  'Cost: Sum of Total Cost across that station.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                TrText(
+                  'Avg Price/Unit: Total Cost / Total Fuel.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                TrText(
+                  'Distance: Sum of Trip Distance where available.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                TrText(
+                  'Avg Mileage: Average of valid mileage values for that station.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                TrText(
+                  'Last Refill: Latest date among entries for that station.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 10),
+                TrText(
+                  'Stations are sorted by total spend (highest first).',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -6,6 +6,10 @@ import 'package:get/get.dart';
 import '../../constants.dart';
 import '../../controllers/bike_controller.dart';
 import '../../models/bike.dart';
+import '../../design_system/components/app_settings_section.dart';
+import '../../design_system/components/app_surface.dart';
+import '../../design_system/theme/app_palette.dart';
+import '../../design_system/tokens/app_metrics.dart';
 import 'app_dropdown_form_field.dart';
 
 class BikeFormSheet extends StatefulWidget {
@@ -63,10 +67,10 @@ class _BikeFormSheetState extends State<BikeFormSheet> {
       },
       child: Padding(
         padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          left: AppSpacing.screenPadding,
+          right: AppSpacing.screenPadding,
+          top: AppSpacing.lg,
+          bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg,
         ),
         child: SingleChildScrollView(
           child: Form(
@@ -75,195 +79,163 @@ class _BikeFormSheetState extends State<BikeFormSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TrText(
-                  widget.bike == null ? 'Add Bike' : 'Edit Bike',
-                  style: Theme.of(context).textTheme.titleLarge,
+                AppPageHeader(
+                  title: widget.bike == null ? 'Add Bike' : 'Edit Bike',
+                  icon: Icons.two_wheeler_rounded,
+                  surface: appPaletteOf(context).accentSurface,
+                  foreground: appPaletteOf(context).accentForeground,
                 ),
-                const SizedBox(height: 14),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TrText(
-                          'Bike Details',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _nameController,
-                          decoration: InputDecoration(
-                            labelText: 'Bike Name'.tx,
-                          ),
-                          validator: (value) =>
-                              (value == null || value.trim().isEmpty)
-                              ? 'Required'.tx
-                              : null,
-                        ),
-                        const SizedBox(height: 18),
-                        TextFormField(
-                          controller: _manufacturerController,
-                          decoration: InputDecoration(
-                            labelText: 'Manufacturer'.tx,
-                          ),
-                          validator: (value) =>
-                              (value == null || value.trim().isEmpty)
-                              ? 'Required'.tx
-                              : null,
-                        ),
-                        const SizedBox(height: 18),
-                        TextFormField(
-                          controller: _modelController,
-                          decoration: InputDecoration(labelText: 'Model'.tx),
-                          validator: (value) =>
-                              (value == null || value.trim().isEmpty)
-                              ? 'Required'.tx
-                              : null,
-                        ),
-                        const SizedBox(height: 18),
-                        TextFormField(
-                          controller: _yearController,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText: 'Year (optional)'.tx,
-                          ),
-                        ),
-                      ],
+                const SizedBox(height: AppSpacing.lg),
+                AppSettingsSection(
+                  title: 'Bike Details',
+                  icon: Icons.two_wheeler_rounded,
+                  children: [
+                    TextFormField(
+                      controller: _nameController,
+                      decoration: InputDecoration(labelText: 'Bike Name'.tx),
+                      validator: (value) =>
+                          (value == null || value.trim().isEmpty)
+                          ? 'Required'.tx
+                          : null,
                     ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TrText(
-                          'Unit Preferences',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: AppDropdownFormField<DistanceUnit>(
-                                initialValue: _distanceUnit,
-                                decoration: InputDecoration(
-                                  labelText: 'Distance'.tx,
-                                ),
-                                items: DistanceUnit.values
-                                    .map(
-                                      (unit) => DropdownMenuItem(
-                                        value: unit,
-                                        child: TrText(unit.name.toUpperCase()),
-                                      ),
-                                    )
-                                    .toList(),
-                                onChanged: (value) {
-                                  if (value == null) return;
-                                  setState(() => _distanceUnit = value);
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: AppDropdownFormField<FuelUnit>(
-                                initialValue: _fuelUnit,
-                                decoration: InputDecoration(
-                                  labelText: 'Fuel'.tx,
-                                ),
-                                items: FuelUnit.values
-                                    .map(
-                                      (unit) => DropdownMenuItem(
-                                        value: unit,
-                                        child: TrText(unit.name.toUpperCase()),
-                                      ),
-                                    )
-                                    .toList(),
-                                onChanged: (value) {
-                                  if (value == null) return;
-                                  setState(() => _fuelUnit = value);
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _manufacturerController,
+                      decoration: InputDecoration(labelText: 'Manufacturer'.tx),
+                      validator: (value) =>
+                          (value == null || value.trim().isEmpty)
+                          ? 'Required'.tx
+                          : null,
                     ),
-                  ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _modelController,
+                      decoration: InputDecoration(labelText: 'Model'.tx),
+                      validator: (value) =>
+                          (value == null || value.trim().isEmpty)
+                          ? 'Required'.tx
+                          : null,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _yearController,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: 'Year (optional)'.tx,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: AppSpacing.sm),
+                AppSettingsSection(
+                  title: 'Unit Preferences',
+                  icon: Icons.straighten_rounded,
+                  children: [
+                    Row(
                       children: [
-                        TrText(
-                          'Actions',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: () async {
-                              if (!_formKey.currentState!.validate()) {
-                                return;
-                              }
-
-                              final year = int.tryParse(
-                                _yearController.text.trim(),
-                              );
-
-                              if (widget.bike == null) {
-                                await bikeController.addBike(
-                                  name: _nameController.text.trim(),
-                                  manufacturer: _manufacturerController.text
-                                      .trim(),
-                                  model: _modelController.text.trim(),
-                                  year: year,
-                                  distanceUnit: _distanceUnit,
-                                  fuelUnit: _fuelUnit,
-                                );
-                              } else {
-                                await bikeController.updateBike(
-                                  widget.bike!.copyWith(
-                                    name: _nameController.text.trim(),
-                                    manufacturer: _manufacturerController.text
-                                        .trim(),
-                                    model: _modelController.text.trim(),
-                                    year: year,
-                                    clearYear: year == null,
-                                    distanceUnit: _distanceUnit,
-                                    fuelUnit: _fuelUnit,
+                        Expanded(
+                          child: AppDropdownFormField<DistanceUnit>(
+                            initialValue: _distanceUnit,
+                            decoration: InputDecoration(
+                              labelText: 'Distance'.tx,
+                            ),
+                            items: DistanceUnit.values
+                                .map(
+                                  (unit) => DropdownMenuItem(
+                                    value: unit,
+                                    child: TrText(unit.name.toUpperCase()),
                                   ),
-                                );
-                              }
-
-                              if (!context.mounted) return;
-                              Navigator.of(context).pop();
+                                )
+                                .toList(),
+                            onChanged: (value) {
+                              if (value == null) return;
+                              setState(() => _distanceUnit = value);
                             },
-                            child: TrText(
-                              widget.bike == null ? 'Save Bike' : 'Update Bike',
-                            ),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            child: const TrText('Close'),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: AppDropdownFormField<FuelUnit>(
+                            initialValue: _fuelUnit,
+                            decoration: InputDecoration(labelText: 'Fuel'.tx),
+                            items: FuelUnit.values
+                                .map(
+                                  (unit) => DropdownMenuItem(
+                                    value: unit,
+                                    child: TrText(unit.name.toUpperCase()),
+                                  ),
+                                )
+                                .toList(),
+                            onChanged: (value) {
+                              if (value == null) return;
+                              setState(() => _fuelUnit = value);
+                            },
                           ),
                         ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
+                AppSettingsSection(
+                  title: 'Actions',
+                  icon: Icons.check_rounded,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: () async {
+                          if (!_formKey.currentState!.validate()) {
+                            return;
+                          }
+
+                          final year = int.tryParse(
+                            _yearController.text.trim(),
+                          );
+
+                          if (widget.bike == null) {
+                            await bikeController.addBike(
+                              name: _nameController.text.trim(),
+                              manufacturer: _manufacturerController.text.trim(),
+                              model: _modelController.text.trim(),
+                              year: year,
+                              distanceUnit: _distanceUnit,
+                              fuelUnit: _fuelUnit,
+                            );
+                          } else {
+                            await bikeController.updateBike(
+                              widget.bike!.copyWith(
+                                name: _nameController.text.trim(),
+                                manufacturer: _manufacturerController.text
+                                    .trim(),
+                                model: _modelController.text.trim(),
+                                year: year,
+                                clearYear: year == null,
+                                distanceUnit: _distanceUnit,
+                                fuelUnit: _fuelUnit,
+                              ),
+                            );
+                          }
+
+                          if (!context.mounted) return;
+                          Navigator.of(context).pop();
+                        },
+                        child: TrText(
+                          widget.bike == null ? 'Save Bike' : 'Update Bike',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const TrText('Close'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
               ],
             ),
           ),

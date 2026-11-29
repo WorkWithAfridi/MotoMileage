@@ -58,20 +58,19 @@ class _AppDropdownFormFieldState<T> extends State<AppDropdownFormField<T>> {
     final selectedIndex = widget.items.indexWhere(
       (item) => item.value == field.value,
     );
-    final theme = Theme.of(context);
     final palette = appPaletteOf(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     final resultIndex = await showMenu<int>(
       context: context,
       position: position,
-      elevation: isDark ? 6 : 10,
+      elevation: 0,
       color: palette.elevatedSurface,
       surfaceTintColor: Colors.transparent,
-      shadowColor: Colors.black.withValues(alpha: isDark ? 0.35 : 0.16),
+      shadowColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
       ),
+      menuPadding: const EdgeInsets.all(AppSpacing.xs),
       constraints: BoxConstraints(
         minWidth: fieldBox.size.width,
         maxWidth: fieldBox.size.width,

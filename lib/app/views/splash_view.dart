@@ -53,13 +53,13 @@ class _SplashViewState extends State<SplashView> {
                   builder: (context, scale, child) =>
                       Transform.scale(scale: scale, child: child),
                   child: Container(
-                    padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
-                      color: palette.accentSurface,
-                      shape: BoxShape.circle,
+                      color: palette.heroBackground,
+                      borderRadius: BorderRadius.circular(AppRadii.hero),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                      borderRadius: BorderRadius.circular(AppRadii.lg),
                       child: Image.asset(
                         AppAssets.playstoreIcon,
                         width: 76,

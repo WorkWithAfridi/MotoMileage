@@ -7,6 +7,7 @@ import '../controllers/bike_controller.dart';
 import '../controllers/fuel_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../design_system/theme/app_palette.dart';
+import '../design_system/components/app_surface.dart';
 import '../design_system/tokens/app_metrics.dart';
 import '../localization/localized_text.dart';
 import '../models/fuel_log_entry.dart';
@@ -47,7 +48,7 @@ class FuelLogsView extends GetView<FuelController> {
           AppSpacing.screenPadding,
           AppSpacing.md,
           AppSpacing.screenPadding,
-          AppSpacing.xxxl,
+          128,
         ),
         itemCount: rows.length,
         separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
@@ -84,30 +85,23 @@ class FuelLogsView extends GetView<FuelController> {
 
   List<Object> _buildRows(List<FuelLogEntry> entries) {
     final rows = <Object>[];
-    DateTime? currentMonth;
-    List<FuelLogEntry> monthEntries = [];
-
-    void flushMonth() {
-      if (monthEntries.isEmpty) return;
-      rows.add(
-        _MonthHeaderRow(
-          date: monthEntries.first.date,
-          entries: List<FuelLogEntry>.from(monthEntries),
-        ),
+    var start = 0;
+    while (start < entries.length) {
+      final month = DateTime(
+        entries[start].date.year,
+        entries[start].date.month,
       );
-      monthEntries = [];
-    }
-
-    for (final entry in entries) {
-      final month = DateTime(entry.date.year, entry.date.month);
-      if (currentMonth == null || currentMonth != month) {
-        flushMonth();
-        currentMonth = month;
+      var end = start + 1;
+      while (end < entries.length &&
+          entries[end].date.year == month.year &&
+          entries[end].date.month == month.month) {
+        end++;
       }
-      monthEntries.add(entry);
-      rows.add(_EntryRow(entry));
+      final group = entries.sublist(start, end);
+      rows.add(_MonthHeaderRow(date: group.first.date, entries: group));
+      rows.addAll(group.map(_EntryRow.new));
+      start = end;
     }
-    flushMonth();
     return rows;
   }
 
@@ -135,7 +129,7 @@ class FuelLogsView extends GetView<FuelController> {
         ),
         decoration: BoxDecoration(
           color: palette.accentSurface,
-          borderRadius: BorderRadius.circular(AppRadii.md),
+          borderRadius: BorderRadius.circular(AppRadii.lg),
         ),
         child: Row(
           children: [
@@ -183,150 +177,140 @@ class FuelLogsView extends GetView<FuelController> {
     required AppPalette palette,
     required TextTheme text,
   }) {
-    return Material(
-      color: palette.surface,
-      borderRadius: BorderRadius.circular(AppRadii.lg),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        onTap: () => _edit(context, entry),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
+    return AppSurface(
+      backgroundIcon: Icons.local_gas_station_rounded,
+      iconColor: palette.fuelForeground,
+      onTap: () => _edit(context, entry),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$currency ${AppFormatters.number(entry.totalCost, precision: precision)}',
-                          style: text.headlineSmall?.copyWith(
-                            color: palette.primaryText,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        TrText(
-                          entry.mileage == null
-                              ? 'Mileage N/A'
-                              : '${AppFormatters.number(entry.mileage!, precision: precision)} $mileageUnit',
-                          style: text.bodyMedium?.copyWith(
-                            color: palette.primaryAccent,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$currency ${AppFormatters.number(entry.totalCost, precision: precision)}',
+                      style: text.headlineSmall?.copyWith(
+                        color: palette.primaryText,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  PopupMenuButton<String>(
-                    position: PopupMenuPosition.under,
-                    onSelected: (value) async {
-                      if (value == 'edit') {
-                        await _edit(context, entry);
-                      } else if (value == 'delete') {
-                        await controller.deleteEntry(entry.id);
-                      }
-                    },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'edit', child: TrText('Edit')),
-                      PopupMenuItem(value: 'delete', child: TrText('Delete')),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                children: [
-                  Icon(
-                    Icons.local_gas_station_outlined,
-                    size: AppIconSize.sm,
-                    color: palette.fuelForeground,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    '${AppFormatters.number(entry.fuelQuantity, precision: precision)} $fuelUnit',
-                    style: text.bodyMedium?.copyWith(
-                      color: palette.primaryText,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.lg),
-                  Icon(
-                    Icons.speed_rounded,
-                    size: AppIconSize.sm,
-                    color: palette.secondaryText,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Flexible(
-                    child: Text(
-                      '${AppFormatters.number(entry.odometer, precision: precision)} $distanceUnit',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    const SizedBox(height: AppSpacing.xxs),
+                    TrText(
+                      entry.mileage == null
+                          ? 'Mileage N/A'
+                          : '${AppFormatters.number(entry.mileage!, precision: precision)} $mileageUnit',
                       style: text.bodyMedium?.copyWith(
-                        color: palette.secondaryText,
+                        color: palette.primaryAccent,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
+                  ],
+                ),
+              ),
+              PopupMenuButton<String>(
+                position: PopupMenuPosition.under,
+                onSelected: (value) async {
+                  if (value == 'edit') {
+                    await _edit(context, entry);
+                  } else if (value == 'delete') {
+                    await controller.deleteEntry(entry.id);
+                  }
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'edit', child: TrText('Edit')),
+                  PopupMenuItem(value: 'delete', child: TrText('Delete')),
                 ],
               ),
-              const SizedBox(height: AppSpacing.sm),
-              TrText(
-                AppFormatters.date(entry.date),
-                style: text.labelMedium?.copyWith(color: palette.tertiaryText),
-              ),
-              if (entry.fuelType != null ||
-                  (entry.stationName?.isNotEmpty ?? false) ||
-                  (entry.notes?.isNotEmpty ?? false)) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Divider(height: 1, color: palette.outline),
-                const SizedBox(height: AppSpacing.sm),
-                if (entry.fuelType != null ||
-                    (entry.stationName?.isNotEmpty ?? false))
-                  TrText(
-                    [
-                      if (entry.fuelType != null)
-                        'Type: ${entry.fuelType!.name.toUpperCase()}',
-                      if (entry.stationName?.isNotEmpty ?? false)
-                        'Station: ${entry.stationName}',
-                    ].join('  |  '),
-                    style: text.bodySmall?.copyWith(
-                      color: palette.secondaryText,
-                    ),
-                  ),
-                if (entry.notes?.isNotEmpty ?? false)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                    child: TrText(
-                      'Note: ${entry.notes}',
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(
-                        color: palette.tertiaryText,
-                      ),
-                    ),
-                  ),
-                if (entry.pricePerUnit != null || entry.costPerDistance != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
-                    child: TrText(
-                      [
-                        if (entry.pricePerUnit != null)
-                          'Price/$fuelUnit: $currency ${AppFormatters.number(entry.pricePerUnit!, precision: precision)}',
-                        if (entry.costPerDistance != null)
-                          'Cost/$distanceUnit: $currency ${AppFormatters.number(entry.costPerDistance!, precision: precision)}',
-                      ].join('  |  '),
-                      style: text.labelMedium?.copyWith(
-                        color: palette.secondaryText,
-                      ),
-                    ),
-                  ),
-              ],
             ],
           ),
-        ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Icon(
+                Icons.local_gas_station_outlined,
+                size: AppIconSize.sm,
+                color: palette.fuelForeground,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                '${AppFormatters.number(entry.fuelQuantity, precision: precision)} $fuelUnit',
+                style: text.bodyMedium?.copyWith(
+                  color: palette.primaryText,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.lg),
+              Icon(
+                Icons.speed_rounded,
+                size: AppIconSize.sm,
+                color: palette.secondaryText,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Flexible(
+                child: Text(
+                  '${AppFormatters.number(entry.odometer, precision: precision)} $distanceUnit',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodyMedium?.copyWith(
+                    color: palette.secondaryText,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TrText(
+            AppFormatters.date(entry.date),
+            style: text.labelMedium?.copyWith(color: palette.tertiaryText),
+          ),
+          if (entry.fuelType != null ||
+              (entry.stationName?.isNotEmpty ?? false) ||
+              (entry.notes?.isNotEmpty ?? false)) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Divider(height: 1, color: palette.outline),
+            const SizedBox(height: AppSpacing.sm),
+            if (entry.fuelType != null ||
+                (entry.stationName?.isNotEmpty ?? false))
+              TrText(
+                [
+                  if (entry.fuelType != null)
+                    'Type: ${entry.fuelType!.name.toUpperCase()}',
+                  if (entry.stationName?.isNotEmpty ?? false)
+                    'Station: ${entry.stationName}',
+                ].join('  |  '),
+                style: text.bodySmall?.copyWith(color: palette.secondaryText),
+              ),
+            if (entry.notes?.isNotEmpty ?? false)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                child: TrText(
+                  'Note: ${entry.notes}',
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(color: palette.tertiaryText),
+                ),
+              ),
+            if (entry.pricePerUnit != null || entry.costPerDistance != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: TrText(
+                  [
+                    if (entry.pricePerUnit != null)
+                      'Price/$fuelUnit: $currency ${AppFormatters.number(entry.pricePerUnit!, precision: precision)}',
+                    if (entry.costPerDistance != null)
+                      'Cost/$distanceUnit: $currency ${AppFormatters.number(entry.costPerDistance!, precision: precision)}',
+                  ].join('  |  '),
+                  style: text.labelMedium?.copyWith(
+                    color: palette.secondaryText,
+                  ),
+                ),
+              ),
+          ],
+        ],
       ),
     );
   }

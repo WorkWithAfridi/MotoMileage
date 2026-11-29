@@ -7,6 +7,10 @@ import '../../constants.dart';
 import '../../controllers/bike_controller.dart';
 import '../../controllers/maintenance_controller.dart';
 import '../../models/maintenance_entry.dart';
+import '../../design_system/components/app_settings_section.dart';
+import '../../design_system/components/app_surface.dart';
+import '../../design_system/theme/app_palette.dart';
+import '../../design_system/tokens/app_metrics.dart';
 import 'app_dropdown_form_field.dart';
 
 class MaintenanceFormSheet extends StatefulWidget {
@@ -69,10 +73,10 @@ class _MaintenanceFormSheetState extends State<MaintenanceFormSheet> {
       },
       child: Padding(
         padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          left: AppSpacing.screenPadding,
+          right: AppSpacing.screenPadding,
+          top: AppSpacing.lg,
+          bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.lg,
         ),
         child: SingleChildScrollView(
           child: Form(
@@ -81,222 +85,199 @@ class _MaintenanceFormSheetState extends State<MaintenanceFormSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TrText(
-                  widget.entry == null ? 'Add Maintenance' : 'Edit Maintenance',
-                  style: Theme.of(context).textTheme.titleLarge,
+                AppPageHeader(
+                  title: widget.entry == null
+                      ? 'Add Maintenance'
+                      : 'Edit Maintenance',
+                  icon: Icons.build_rounded,
+                  surface: appPaletteOf(context).maintenanceSurface,
+                  foreground: appPaletteOf(context).maintenanceForeground,
                 ),
-                const SizedBox(height: 14),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TrText(
-                          'Service Details',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 12),
-                        AppDropdownFormField<MaintenanceType>(
-                          initialValue: _type,
-                          decoration: InputDecoration(labelText: 'Type'.tx),
-                          items: MaintenanceType.values
-                              .map(
-                                (type) => DropdownMenuItem(
-                                  value: type,
-                                  child: TrText(type.label),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (value) {
-                            if (value == null) return;
-                            setState(() => _type = value);
-                          },
-                        ),
-                        if (_type == MaintenanceType.custom) ...[
-                          const SizedBox(height: 18),
-                          TextFormField(
-                            controller: _customTypeController,
-                            decoration: InputDecoration(
-                              labelText: 'Custom Type'.tx,
+                const SizedBox(height: AppSpacing.lg),
+                AppSettingsSection(
+                  title: 'Service Details',
+                  icon: Icons.build_rounded,
+                  children: [
+                    AppDropdownFormField<MaintenanceType>(
+                      initialValue: _type,
+                      decoration: InputDecoration(labelText: 'Type'.tx),
+                      items: MaintenanceType.values
+                          .map(
+                            (type) => DropdownMenuItem(
+                              value: type,
+                              child: TrText(type.label),
                             ),
-                            validator: (value) {
-                              if (_type != MaintenanceType.custom) {
-                                return null;
-                              }
-                              return value == null || value.trim().isEmpty
-                                  ? 'Required'.tx
-                                  : null;
-                            },
-                          ),
-                        ],
-                      ],
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value == null) return;
+                        setState(() => _type = value);
+                      },
                     ),
-                  ),
+                    if (_type == MaintenanceType.custom) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      TextFormField(
+                        controller: _customTypeController,
+                        decoration: InputDecoration(
+                          labelText: 'Custom Type'.tx,
+                        ),
+                        validator: (value) {
+                          if (_type != MaintenanceType.custom) {
+                            return null;
+                          }
+                          return value == null || value.trim().isEmpty
+                              ? 'Required'.tx
+                              : null;
+                        },
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 8),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: AppSpacing.sm),
+                AppSettingsSection(
+                  title: 'Schedule & Notes',
+                  icon: Icons.event_note_rounded,
+                  children: [
+                    TextFormField(
+                      controller: _odometerController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: 'Odometer'.tx,
+                        suffixText: distanceUnit,
+                      ),
+                      validator: (value) =>
+                          (double.tryParse(value ?? '') == null)
+                          ? 'Invalid'.tx
+                          : null,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _nextDueController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: 'Next Due Odometer'.tx,
+                        suffixText: distanceUnit,
+                      ),
+                      validator: (value) {
+                        final text = value?.trim() ?? '';
+                        if (text.isEmpty) {
+                          return null;
+                        }
+                        return double.tryParse(text) == null
+                            ? 'Invalid'.tx
+                            : null;
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    TextFormField(
+                      controller: _notesController,
+                      minLines: 2,
+                      maxLines: 4,
+                      decoration: InputDecoration(labelText: 'Notes'.tx),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppSettingsSection(
+                  title: 'Date & Actions',
+                  icon: Icons.event_rounded,
+                  children: [
+                    Row(
                       children: [
-                        TrText(
-                          'Schedule & Notes',
-                          style: Theme.of(context).textTheme.titleMedium,
+                        const TrText('Date:'),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: TrText(
+                            MaterialLocalizations.of(
+                              context,
+                            ).formatMediumDate(_date),
+                          ),
                         ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _odometerController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: 'Odometer'.tx,
-                            suffixText: distanceUnit,
-                          ),
-                          validator: (value) =>
-                              (double.tryParse(value ?? '') == null)
-                              ? 'Invalid'.tx
-                              : null,
-                        ),
-                        const SizedBox(height: 18),
-                        TextFormField(
-                          controller: _nextDueController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: 'Next Due Odometer'.tx,
-                            suffixText: distanceUnit,
-                          ),
-                          validator: (value) {
-                            final text = value?.trim() ?? '';
-                            if (text.isEmpty) {
-                              return null;
+                        TextButton(
+                          onPressed: () async {
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: _date,
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime.now().add(
+                                const Duration(days: 1),
+                              ),
+                            );
+                            if (picked != null) {
+                              setState(() => _date = picked);
                             }
-                            return double.tryParse(text) == null
-                                ? 'Invalid'.tx
-                                : null;
                           },
-                        ),
-                        const SizedBox(height: 18),
-                        TextFormField(
-                          controller: _notesController,
-                          minLines: 2,
-                          maxLines: 4,
-                          decoration: InputDecoration(labelText: 'Notes'.tx),
+                          child: const TrText('Pick Date'),
                         ),
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TrText(
-                          'Date & Actions',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            const TrText('Date:'),
-                            const SizedBox(width: 8),
-                            TrText(
-                              MaterialLocalizations.of(
-                                context,
-                              ).formatMediumDate(_date),
-                            ),
-                            const Spacer(),
-                            TextButton(
-                              onPressed: () async {
-                                final picked = await showDatePicker(
-                                  context: context,
-                                  initialDate: _date,
-                                  firstDate: DateTime(2000),
-                                  lastDate: DateTime.now().add(
-                                    const Duration(days: 1),
-                                  ),
-                                );
-                                if (picked != null) {
-                                  setState(() => _date = picked);
-                                }
-                              },
-                              child: const TrText('Pick Date'),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: () async {
-                              if (!_formKey.currentState!.validate()) {
-                                return;
-                              }
+                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: () async {
+                          if (!_formKey.currentState!.validate()) {
+                            return;
+                          }
 
-                              final customType = _type == MaintenanceType.custom
-                                  ? _customTypeController.text.trim()
-                                  : null;
-                              final odometer = double.parse(
-                                _odometerController.text.trim(),
-                              );
-                              final notes = _notesController.text.trim();
-                              final nextDueText = _nextDueController.text
-                                  .trim();
-                              final nextDueOdometer = nextDueText.isEmpty
-                                  ? null
-                                  : double.parse(nextDueText);
+                          final customType = _type == MaintenanceType.custom
+                              ? _customTypeController.text.trim()
+                              : null;
+                          final odometer = double.parse(
+                            _odometerController.text.trim(),
+                          );
+                          final notes = _notesController.text.trim();
+                          final nextDueText = _nextDueController.text.trim();
+                          final nextDueOdometer = nextDueText.isEmpty
+                              ? null
+                              : double.parse(nextDueText);
 
-                              if (widget.entry == null) {
-                                await controller.addEntry(
-                                  type: _type,
-                                  customType: customType,
-                                  odometer: odometer,
-                                  date: _date,
-                                  notes: notes,
-                                  nextDueOdometer: nextDueOdometer,
-                                );
-                              } else {
-                                await controller.updateEntry(
-                                  id: widget.entry!.id,
-                                  type: _type,
-                                  customType: customType,
-                                  odometer: odometer,
-                                  date: _date,
-                                  notes: notes,
-                                  nextDueOdometer: nextDueOdometer,
-                                );
-                              }
+                          if (widget.entry == null) {
+                            await controller.addEntry(
+                              type: _type,
+                              customType: customType,
+                              odometer: odometer,
+                              date: _date,
+                              notes: notes,
+                              nextDueOdometer: nextDueOdometer,
+                            );
+                          } else {
+                            await controller.updateEntry(
+                              id: widget.entry!.id,
+                              type: _type,
+                              customType: customType,
+                              odometer: odometer,
+                              date: _date,
+                              notes: notes,
+                              nextDueOdometer: nextDueOdometer,
+                            );
+                          }
 
-                              if (!context.mounted) return;
-                              Navigator.of(context).pop();
-                            },
-                            child: TrText(
-                              widget.entry == null
-                                  ? 'Save Maintenance'
-                                  : 'Update Maintenance',
-                            ),
-                          ),
+                          if (!context.mounted) return;
+                          Navigator.of(context).pop();
+                        },
+                        child: TrText(
+                          widget.entry == null
+                              ? 'Save Maintenance'
+                              : 'Update Maintenance',
                         ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            child: const TrText('Close'),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const TrText('Close'),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
               ],
             ),
           ),

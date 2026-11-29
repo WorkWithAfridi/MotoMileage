@@ -110,7 +110,7 @@ class _OnboardingViewState extends State<OnboardingView> {
   }
 
   List<Color> _accents(AppPalette palette) => [
-    palette.primaryAccent,
+    palette.heroForeground,
     palette.fuelForeground,
     palette.maintenanceForeground,
     palette.analyticsForeground,
@@ -118,11 +118,21 @@ class _OnboardingViewState extends State<OnboardingView> {
     palette.accentForeground,
   ];
 
+  List<Color> _surfaces(AppPalette palette) => [
+    palette.heroBackground,
+    palette.fuelSurface,
+    palette.analyticsSurface,
+    palette.fuelSurface,
+    palette.maintenanceSurface,
+    palette.accentSurface,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final palette = appPaletteOf(context);
     final text = Theme.of(context).textTheme;
     final accents = _accents(palette);
+    final surfaces = _surfaces(palette);
     final isLastPage = _pageIndex == _pages.length - 1;
     final disabledAnimations = MediaQuery.disableAnimationsOf(context);
     final pageDuration = disabledAnimations
@@ -132,8 +142,6 @@ class _OnboardingViewState extends State<OnboardingView> {
     return Scaffold(
       backgroundColor: palette.background,
       floatingActionButton: FloatingActionButton(
-        backgroundColor: palette.primaryAccent,
-        foregroundColor: palette.navigationActive,
         onPressed: () {
           if (isLastPage) {
             _finishOnboarding();
@@ -193,6 +201,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                   itemBuilder: (context, index) {
                     final item = _pages[index];
                     final color = accents[index % accents.length];
+                    final surface = surfaces[index % surfaces.length];
                     return SingleChildScrollView(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -207,30 +216,31 @@ class _OnboardingViewState extends State<OnboardingView> {
                                 vertical: AppSpacing.xs,
                               ),
                               decoration: BoxDecoration(
-                                color: color.withValues(alpha: 0.14),
+                                color: surface,
                                 borderRadius: BorderRadius.circular(
                                   AppRadii.pill,
                                 ),
                               ),
                               child: TrText(
-                                item.kicker.toUpperCase(),
+                                item.kicker,
                                 style: text.labelSmall?.copyWith(
                                   color: color,
                                   fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.6,
                                 ),
                               ),
                             ),
                             const SizedBox(height: AppSpacing.xxl),
                             Center(
                               child: Container(
-                                width: 160,
-                                height: 160,
+                                width: 136,
+                                height: 136,
                                 decoration: BoxDecoration(
-                                  color: color.withValues(alpha: 0.14),
-                                  shape: BoxShape.circle,
+                                  color: surface,
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.hero,
+                                  ),
                                 ),
-                                child: Icon(item.icon, size: 72, color: color),
+                                child: Icon(item.icon, size: 60, color: color),
                               ),
                             ),
                             const SizedBox(height: AppSpacing.xxl),
