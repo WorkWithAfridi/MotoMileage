@@ -1,2 +1,5 @@
 {
+  "dart.env": {
+    "GIT_CONFIG_COUNT": "0"
+  }
 }
