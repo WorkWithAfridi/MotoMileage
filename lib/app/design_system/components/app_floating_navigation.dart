@@ -142,6 +142,7 @@ class _NavTab extends StatelessWidget {
                         0.0,
                         AppSpacing.sm,
                       );
+                      final showLabel = constraints.maxWidth - leftInset >= 44;
                       return Padding(
                         padding: EdgeInsets.only(left: leftInset),
                         child: Row(
@@ -165,23 +166,25 @@ class _NavTab extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(width: AppSpacing.xs),
-                            Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.zero,
-                                child: AnimatedSwitcher(
-                                  duration: duration,
-                                  child: Text(
-                                    destination.label,
-                                    key: ValueKey(destination.label),
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: labelStyle,
+                            if (showLabel) ...[
+                              const SizedBox(width: AppSpacing.xs),
+                              Expanded(
+                                child: Padding(
+                                  padding: EdgeInsets.zero,
+                                  child: AnimatedSwitcher(
+                                    duration: duration,
+                                    child: Text(
+                                      destination.label,
+                                      key: ValueKey(destination.label),
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: labelStyle,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       );
