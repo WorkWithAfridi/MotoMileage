@@ -10,11 +10,15 @@ Moto Mileage helps riders keep a clear record of each bike’s running costs and
 
 ## App screenshots
 
-Captured from the iPhone 18 Pro simulator with the app’s sample records.
+Captured on the Pixel 10 Pro Android emulator using the app’s local demo data.
 
 | Home dashboard | Fuel history | Maintenance |
 | --- | --- | --- |
-| ![Moto Mileage home dashboard](assets/readme/screenshots/dashboard.png) | ![Moto Mileage fuel history](assets/readme/screenshots/fuel-log.png) | ![Moto Mileage maintenance history](assets/readme/screenshots/maintenance.png) |
+| ![Moto Mileage home dashboard](assets/readme/screenshots/dashboard-android.png) | ![Moto Mileage fuel history](assets/readme/screenshots/fuel-history-android.png) | ![Moto Mileage maintenance history](assets/readme/screenshots/maintenance-android.png) |
+
+| Insights and mileage trends | Fuel station report | Appearance themes |
+| --- | --- | --- |
+| ![Moto Mileage insights and mileage trend](assets/readme/screenshots/insights-android.png) | ![Moto Mileage fuel station report](assets/readme/screenshots/station-report-android.png) | ![Moto Mileage appearance theme gallery](assets/readme/screenshots/appearance-android.png) |
 
 ## Features
 
@@ -78,7 +82,7 @@ lib/
     views/                  Screens, sheets, and reusable widgets
     utils/                  Formatting and asset helpers
 assets/
-  readme/                   README cover and dashboard screenshot
+  readme/                   README cover and app screenshots
   MotoMileage - Promotional Images/  Store and product screenshots
 test/                        Flutter tests
 ```
