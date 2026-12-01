@@ -12,13 +12,28 @@ Moto Mileage helps riders keep a clear record of each bike’s running costs and
 
 Captured on the Pixel 10 Pro Android emulator using the app’s local demo data.
 
-| Home dashboard | Fuel history | Maintenance |
-| --- | --- | --- |
-| ![Moto Mileage home dashboard](assets/readme/screenshots/dashboard-android.png) | ![Moto Mileage fuel history](assets/readme/screenshots/fuel-history-android.png) | ![Moto Mileage maintenance history](assets/readme/screenshots/maintenance-android.png) |
-
-| Insights and mileage trends | Fuel station report | Appearance themes |
-| --- | --- | --- |
-| ![Moto Mileage insights and mileage trend](assets/readme/screenshots/insights-android.png) | ![Moto Mileage fuel station report](assets/readme/screenshots/station-report-android.png) | ![Moto Mileage appearance theme gallery](assets/readme/screenshots/appearance-android.png) |
+<table>
+  <tr>
+    <th>Home dashboard</th>
+    <th>Fuel history</th>
+    <th>Maintenance</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/readme/screenshots/dashboard-android.png" width="224" height="500" alt="Moto Mileage home dashboard" /></td>
+    <td align="center"><img src="assets/readme/screenshots/fuel-history-android.png" width="224" height="500" alt="Moto Mileage fuel history" /></td>
+    <td align="center"><img src="assets/readme/screenshots/maintenance-android.png" width="224" height="500" alt="Moto Mileage maintenance history" /></td>
+  </tr>
+  <tr>
+    <th>Insights and mileage trends</th>
+    <th>Fuel station report</th>
+    <th>Appearance themes</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/readme/screenshots/insights-android.png" width="224" height="500" alt="Moto Mileage insights and mileage trend" /></td>
+    <td align="center"><img src="assets/readme/screenshots/station-report-android.png" width="224" height="500" alt="Moto Mileage fuel station report" /></td>
+    <td align="center"><img src="assets/readme/screenshots/appearance-android.png" width="224" height="500" alt="Moto Mileage appearance theme gallery" /></td>
+  </tr>
+</table>
 
 ## Features
 
