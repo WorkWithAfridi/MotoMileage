@@ -88,12 +88,13 @@ class _OnboardingViewState extends State<OnboardingView> {
     if (index < 0 || index >= _pages.length || !_pageController.hasClients) {
       return;
     }
-    if (MediaQuery.disableAnimationsOf(context)) {
+    final duration = AppMotion.durationFor(context, AppMotion.standard);
+    if (duration == Duration.zero) {
       _pageController.jumpToPage(index);
     } else {
       _pageController.animateToPage(
         index,
-        duration: AppMotion.standard,
+        duration: duration,
         curve: AppMotion.standardCurve,
       );
     }
@@ -278,10 +279,10 @@ class _OnboardingViewState extends State<OnboardingView> {
                                   horizontal: AppSpacing.xs,
                                 ),
                                 child: AnimatedContainer(
-                                  duration:
-                                      MediaQuery.disableAnimationsOf(context)
-                                      ? Duration.zero
-                                      : AppMotion.press,
+                                  duration: AppMotion.durationFor(
+                                    context,
+                                    AppMotion.press,
+                                  ),
                                   width: index == _pageIndex ? 24 : 8,
                                   height: 8,
                                   decoration: BoxDecoration(

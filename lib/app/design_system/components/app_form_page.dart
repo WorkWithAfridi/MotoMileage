@@ -44,7 +44,7 @@ class _AppFormPageState extends State<AppFormPage> {
       await Scrollable.ensureVisible(
         invalid.first.context,
         alignment: 0.15,
-        duration: AppMotion.standard,
+        duration: AppMotion.durationFor(context, AppMotion.standard),
       );
       return;
     }
@@ -122,18 +122,34 @@ class _AppFormPageState extends State<AppFormPage> {
                                 backgroundColor: widget.actionColor,
                                 foregroundColor: widget.onActionColor,
                               ),
-                              icon: _saving
-                                  ? SizedBox.square(
-                                      dimension: AppIconSize.sm,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: widget.onActionColor,
+                              icon: SizedBox.square(
+                                dimension: AppIconSize.sm,
+                                child: AnimatedSwitcher(
+                                  duration: AppMotion.durationFor(
+                                    context,
+                                    AppMotion.press,
+                                  ),
+                                  transitionBuilder: (child, animation) =>
+                                      FadeTransition(
+                                        opacity: animation,
+                                        child: ScaleTransition(
+                                          scale: animation,
+                                          child: child,
+                                        ),
                                       ),
-                                    )
-                                  : const Icon(
-                                      Icons.check_rounded,
-                                      size: AppIconSize.sm,
-                                    ),
+                                  child: _saving
+                                      ? CircularProgressIndicator(
+                                          key: const ValueKey('saving'),
+                                          strokeWidth: 2,
+                                          color: widget.onActionColor,
+                                        )
+                                      : Icon(
+                                          Icons.check_rounded,
+                                          key: const ValueKey('ready'),
+                                          size: AppIconSize.sm,
+                                        ),
+                                ),
+                              ),
                               label: TrText(widget.saveLabel),
                             ),
                           ),

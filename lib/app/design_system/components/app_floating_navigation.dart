@@ -40,8 +40,7 @@ class AppFloatingNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = appPaletteOf(context);
-    final animationsDisabled = MediaQuery.disableAnimationsOf(context);
-    final duration = animationsDisabled ? Duration.zero : AppMotion.navigation;
+    final duration = AppMotion.durationFor(context, AppMotion.navigation);
     final text = Theme.of(context).textTheme;
 
     return LayoutBuilder(

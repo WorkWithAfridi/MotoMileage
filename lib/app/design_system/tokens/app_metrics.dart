@@ -118,6 +118,10 @@ abstract final class AppMotion {
   static const Curve emphasized = Curves.easeOutCubic;
   static const Curve standardCurve = Curves.easeOutCubic;
   static const Curve enterCurve = Curves.easeOutBack;
+
+  static Duration durationFor(BuildContext context, Duration duration) {
+    return MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+  }
 }
 
 /// Icon sizes used across the redesign.

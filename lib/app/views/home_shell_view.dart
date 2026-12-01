@@ -108,6 +108,10 @@ class _HomeShellViewState extends State<HomeShellView> {
       final activeBike = bikeController.activeBike;
       final hasBikes = bikeController.bikes.isNotEmpty;
       final palette = appPaletteOf(context);
+      final transitionDuration = AppMotion.durationFor(
+        context,
+        AppMotion.standard,
+      );
 
       return Scaffold(
         extendBody: true,
@@ -266,7 +270,7 @@ class _HomeShellViewState extends State<HomeShellView> {
                 ),
               )
             : AnimatedSwitcher(
-                duration: AppMotion.standard,
+                duration: transitionDuration,
                 switchInCurve: AppMotion.standardCurve,
                 switchOutCurve: Curves.easeInCubic,
                 transitionBuilder: (child, animation) {
@@ -291,7 +295,7 @@ class _HomeShellViewState extends State<HomeShellView> {
         floatingActionButton: !hasBikes || _index == 0
             ? null
             : AnimatedSwitcher(
-                duration: AppMotion.standard,
+                duration: transitionDuration,
                 switchInCurve: AppMotion.enterCurve,
                 switchOutCurve: Curves.easeIn,
                 layoutBuilder: (currentChild, previousChildren) {

@@ -127,9 +127,7 @@ class _AppDropdownFormFieldState<T> extends State<AppDropdownFormField<T>> {
                 padding: AppInsets.accessory,
                 child: AnimatedRotation(
                   turns: _isOpen ? 0.5 : 0,
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : AppMotion.press,
+                  duration: AppMotion.durationFor(context, AppMotion.press),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: _enabled ? palette.accentSurface : palette.surface,
