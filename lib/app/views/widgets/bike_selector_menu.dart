@@ -155,7 +155,7 @@ Future<bool> confirmBikeDeletion(
           ),
           title: const TrText('Delete Bike'),
           content: Text(
-            'Delete $bikeName and all of its fuel and maintenance records?',
+            'Delete $bikeName and all of its fuel and maintenance records?'.tx,
           ),
           actions: [
             TextButton(

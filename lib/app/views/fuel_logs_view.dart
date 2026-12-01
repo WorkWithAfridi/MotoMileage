@@ -114,8 +114,6 @@ class FuelLogsView extends GetView<FuelController> {
     final cost = entries.fold<double>(0, (sum, e) => sum + e.totalCost);
     final fuel = entries.fold<double>(0, (sum, e) => sum + e.fuelQuantity);
     final label = DateFormat.MMMM(Get.locale?.toLanguageTag()).format(month);
-    final refillWord = 'refills'.tx;
-
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Container(
@@ -138,7 +136,7 @@ class FuelLogsView extends GetView<FuelController> {
                     ),
                   ),
                   TrText(
-                    '${entries.length} $refillWord  |  ${AppFormatters.number(fuel, precision: precision)} $fuelUnit',
+                    '${entries.length} refills  |  ${AppFormatters.number(fuel, precision: precision)} $fuelUnit',
                     style: text.labelMedium?.copyWith(
                       color: palette.accentForeground.withValues(alpha: 0.8),
                     ),
