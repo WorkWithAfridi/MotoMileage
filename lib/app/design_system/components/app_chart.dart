@@ -148,7 +148,7 @@ class AppLinePlot extends StatelessWidget {
               Widget plot(double width) => SizedBox(
                 width: width,
                 child: LineChart(
-                  duration: Duration.zero,
+                  duration: AppMotion.durationFor(context, AppMotion.standard),
                   LineChartData(
                     minX: 0,
                     maxX: math.max(1, points.length - 1).toDouble(),
@@ -244,7 +244,7 @@ class AppBarPlot extends StatelessWidget {
             builder: (width) => SizedBox(
               width: width,
               child: BarChart(
-                duration: Duration.zero,
+                duration: AppMotion.durationFor(context, AppMotion.standard),
                 BarChartData(
                   minY: 0,
                   maxY: AppChartStyle.limit(maxY),
@@ -489,7 +489,7 @@ class AppDonutPlot extends StatelessWidget {
             height: 180,
             child: LayoutBuilder(
               builder: (context, constraints) => PieChart(
-                duration: Duration.zero,
+                duration: AppMotion.durationFor(context, AppMotion.standard),
                 PieChartData(
                   centerSpaceRadius: math.min(46, constraints.maxWidth * 0.18),
                   sectionsSpace: 3,

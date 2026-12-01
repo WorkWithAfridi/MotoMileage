@@ -48,24 +48,40 @@ class MaintenanceView extends GetView<MaintenanceController> {
         children: [
           if (due.isNotEmpty)
             _HealthBanner(count: due.length, palette: palette, text: text),
-          if (entries.isEmpty)
-            _EmptyState(palette: palette, text: text)
-          else
-            const SizedBox(height: AppSpacing.cardGap),
-          for (final entry in entries)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
-              child: _serviceCard(
-                context: context,
-                entry: entry,
-                isDue: dueIds.contains(entry.id),
-                currentOdometer: latestOdometer,
-                distanceUnit: distanceUnit,
-                precision: precision,
-                palette: palette,
-                text: text,
-              ),
-            ),
+          AnimatedSwitcher(
+            duration: AppMotion.durationFor(context, AppMotion.standard),
+            switchInCurve: AppMotion.standardCurve,
+            switchOutCurve: Curves.easeInCubic,
+            child: entries.isEmpty
+                ? KeyedSubtree(
+                    key: const ValueKey('maintenance-empty'),
+                    child: _EmptyState(palette: palette, text: text),
+                  )
+                : KeyedSubtree(
+                    key: const ValueKey('maintenance-entries'),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: AppSpacing.cardGap),
+                        for (final entry in entries)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.cardGap,
+                            ),
+                            child: _serviceCard(
+                              context: context,
+                              entry: entry,
+                              isDue: dueIds.contains(entry.id),
+                              currentOdometer: latestOdometer,
+                              distanceUnit: distanceUnit,
+                              precision: precision,
+                              palette: palette,
+                              text: text,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+          ),
         ],
       );
     });

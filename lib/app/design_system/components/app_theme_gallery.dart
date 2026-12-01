@@ -45,7 +45,9 @@ class AppThemePreview extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadii.lg),
-          child: Container(
+          child: AnimatedContainer(
+            duration: AppMotion.durationFor(context, AppMotion.standard),
+            curve: AppMotion.standardCurve,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadii.lg),
               border: Border.all(
@@ -75,12 +77,33 @@ class AppThemePreview extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (selected)
-                        Icon(
-                          Icons.check_circle_rounded,
-                          size: AppIconSize.md,
-                          color: palette.primaryAccent,
+                      SizedBox.square(
+                        dimension: AppIconSize.md,
+                        child: AnimatedSwitcher(
+                          duration: AppMotion.durationFor(
+                            context,
+                            AppMotion.press,
+                          ),
+                          transitionBuilder: (child, animation) =>
+                              FadeTransition(
+                                opacity: animation,
+                                child: ScaleTransition(
+                                  scale: animation,
+                                  child: child,
+                                ),
+                              ),
+                          child: selected
+                              ? Icon(
+                                  Icons.check_circle_rounded,
+                                  key: const ValueKey('selected'),
+                                  size: AppIconSize.md,
+                                  color: palette.primaryAccent,
+                                )
+                              : const SizedBox.shrink(
+                                  key: ValueKey('unselected'),
+                                ),
                         ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xxs),

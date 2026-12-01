@@ -38,43 +38,53 @@ class FuelLogsView extends GetView<FuelController> {
       final fuelUnit = _fuelUnitLabel(bike?.fuelUnit);
       final mileageUnit = '$distanceUnit/$fuelUnit';
 
-      if (entries.isEmpty) {
-        return _EmptyState(palette: palette, text: text);
-      }
-
       final rows = _buildRows(entries);
-      return ListView.separated(
-        key: const PageStorageKey('fuel-scroll'),
-        padding: AppInsets.tabPage,
-        itemCount: rows.length,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.cardGap),
-        itemBuilder: (context, index) {
-          final row = rows[index];
-          return switch (row) {
-            _MonthHeaderRow() => _monthHeader(
-              context: context,
-              month: row.date,
-              entries: row.entries,
-              currency: currency,
-              precision: precision,
-              fuelUnit: fuelUnit,
-              palette: palette,
-              text: text,
-            ),
-            _EntryRow() => _entryCard(
-              context: context,
-              entry: row.entry,
-              currency: currency,
-              precision: precision,
-              distanceUnit: distanceUnit,
-              fuelUnit: fuelUnit,
-              mileageUnit: mileageUnit,
-              palette: palette,
-              text: text,
-            ),
-            _ => const SizedBox.shrink(),
-          };
-        },
+      return AnimatedSwitcher(
+        duration: AppMotion.durationFor(context, AppMotion.standard),
+        switchInCurve: AppMotion.standardCurve,
+        switchOutCurve: Curves.easeInCubic,
+        child: entries.isEmpty
+            ? KeyedSubtree(
+                key: const ValueKey('fuel-empty'),
+                child: _EmptyState(palette: palette, text: text),
+              )
+            : KeyedSubtree(
+                key: const ValueKey('fuel-entries'),
+                child: ListView.separated(
+                  key: const PageStorageKey('fuel-scroll'),
+                  padding: AppInsets.tabPage,
+                  itemCount: rows.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.cardGap),
+                  itemBuilder: (context, index) {
+                    final row = rows[index];
+                    return switch (row) {
+                      _MonthHeaderRow() => _monthHeader(
+                        context: context,
+                        month: row.date,
+                        entries: row.entries,
+                        currency: currency,
+                        precision: precision,
+                        fuelUnit: fuelUnit,
+                        palette: palette,
+                        text: text,
+                      ),
+                      _EntryRow() => _entryCard(
+                        context: context,
+                        entry: row.entry,
+                        currency: currency,
+                        precision: precision,
+                        distanceUnit: distanceUnit,
+                        fuelUnit: fuelUnit,
+                        mileageUnit: mileageUnit,
+                        palette: palette,
+                        text: text,
+                      ),
+                      _ => const SizedBox.shrink(),
+                    };
+                  },
+                ),
+              ),
       );
     });
   }

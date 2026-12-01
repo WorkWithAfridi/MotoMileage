@@ -220,7 +220,7 @@ class DashboardView extends GetView<DashboardController> {
 
       return TweenAnimationBuilder<double>(
         tween: Tween(begin: 0.0, end: 1.0),
-        duration: const Duration(milliseconds: 320),
+        duration: AppMotion.durationFor(context, AppMotion.large),
         curve: Curves.easeOutCubic,
         builder: (context, value, child) => Opacity(
           opacity: value,

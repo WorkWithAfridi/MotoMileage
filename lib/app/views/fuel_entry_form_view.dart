@@ -198,134 +198,159 @@ class _FuelEntryFormViewState extends State<FuelEntryFormView> {
           trailing: IconButton(
             tooltip: (_showOptional ? 'Hide Optional' : 'Show Optional').tx,
             onPressed: () => setState(() => _showOptional = !_showOptional),
-            icon: Icon(
-              _showOptional
-                  ? Icons.expand_less_rounded
-                  : Icons.expand_more_rounded,
-              color: foreground,
+            icon: AnimatedRotation(
+              turns: _showOptional ? 0.5 : 0,
+              duration: AppMotion.durationFor(context, AppMotion.press),
+              curve: AppMotion.standardCurve,
+              child: Icon(Icons.expand_more_rounded, color: foreground),
             ),
           ),
           icon: Icons.notes_rounded,
           foreground: foreground,
           children: [
-            if (_showOptional) ...[
-              AppDropdownFormField<FuelType?>(
-                initialValue: _fuelType,
-                decoration: InputDecoration(labelText: 'Fuel Type'.tx),
-                items: [
-                  const DropdownMenuItem<FuelType?>(
-                    value: null,
-                    child: TrText('None'),
+            AnimatedCrossFade(
+              alignment: Alignment.topCenter,
+              duration: AppMotion.durationFor(context, AppMotion.standard),
+              reverseDuration: AppMotion.durationFor(
+                context,
+                AppMotion.standard,
+              ),
+              sizeCurve: AppMotion.standardCurve,
+              firstCurve: Curves.easeOut,
+              secondCurve: Curves.easeIn,
+              crossFadeState: _showOptional
+                  ? CrossFadeState.showSecond
+                  : CrossFadeState.showFirst,
+              firstChild: const SizedBox(width: double.infinity),
+              secondChild: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppDropdownFormField<FuelType?>(
+                    initialValue: _fuelType,
+                    decoration: InputDecoration(labelText: 'Fuel Type'.tx),
+                    items: [
+                      const DropdownMenuItem<FuelType?>(
+                        value: null,
+                        child: TrText('None'),
+                      ),
+                      ...FuelType.values.map(
+                        (type) => DropdownMenuItem<FuelType?>(
+                          value: type,
+                          child: TrText(type.name.toUpperCase()),
+                        ),
+                      ),
+                    ],
+                    onChanged: (value) => setState(() => _fuelType = value),
                   ),
-                  ...FuelType.values.map(
-                    (type) => DropdownMenuItem<FuelType?>(
-                      value: type,
-                      child: TrText(type.name.toUpperCase()),
+                  const SizedBox(height: AppSpacing.fieldGap),
+                  LayoutBuilder(
+                    builder: (context, fieldConstraints) =>
+                        RawAutocomplete<String>(
+                          textEditingController: _stationController,
+                          focusNode: _stationFocusNode,
+                          optionsBuilder: (textEditingValue) {
+                            final query = textEditingValue.text
+                                .trim()
+                                .toLowerCase();
+                            if (query.isEmpty) {
+                              return stationHistory.take(6);
+                            }
+
+                            final startsWith = stationHistory.where(
+                              (item) => item.toLowerCase().startsWith(query),
+                            );
+                            final contains = stationHistory.where(
+                              (item) =>
+                                  !item.toLowerCase().startsWith(query) &&
+                                  item.toLowerCase().contains(query),
+                            );
+                            return [...startsWith, ...contains].take(6);
+                          },
+                          onSelected: (selection) =>
+                              _stationController.text = selection,
+                          fieldViewBuilder:
+                              (
+                                context,
+                                textEditingController,
+                                focusNode,
+                                onFieldSubmitted,
+                              ) {
+                                return TextFormField(
+                                  controller: textEditingController,
+                                  focusNode: focusNode,
+                                  decoration: InputDecoration(
+                                    labelText: 'Station Name'.tx,
+                                    prefixIcon: const Icon(Icons.search),
+                                    helperText: stationHistory.isEmpty
+                                        ? null
+                                        : 'Suggestions from past entries',
+                                  ),
+                                );
+                              },
+                          optionsViewBuilder: (context, onSelected, options) {
+                            if (options.isEmpty) {
+                              return const SizedBox.shrink();
+                            }
+                            return Align(
+                              alignment: Alignment.topLeft,
+                              child: Material(
+                                elevation: 0,
+                                color: Color.alphaBlend(
+                                  palette.primaryAccent.withValues(alpha: 0.06),
+                                  palette.elevatedSurface,
+                                ),
+                                shadowColor: Colors.transparent,
+                                surfaceTintColor: Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppRadii.md,
+                                  ),
+                                  side: BorderSide(
+                                    color: palette.primaryAccent.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                  ),
+                                ),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxHeight: 220,
+                                    maxWidth: fieldConstraints.maxWidth,
+                                  ),
+                                  child: ListView.builder(
+                                    padding: AppInsets.menu,
+                                    itemCount: options.length,
+                                    itemBuilder: (context, index) {
+                                      final option = options.elementAt(index);
+                                      return ListTile(
+                                        dense: true,
+                                        leading: const Icon(
+                                          Icons.local_gas_station_outlined,
+                                          size: 18,
+                                        ),
+                                        title: TrText(option),
+                                        onTap: () => onSelected(option),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                  ),
+                  const SizedBox(height: AppSpacing.fieldGap),
+                  TextFormField(
+                    controller: _notesController,
+                    minLines: 2,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      labelText: 'Notes'.tx,
+                      prefixIcon: Icon(Icons.notes_rounded, color: foreground),
                     ),
                   ),
                 ],
-                onChanged: (value) => setState(() => _fuelType = value),
               ),
-              const SizedBox(height: AppSpacing.fieldGap),
-              LayoutBuilder(
-                builder: (context, fieldConstraints) => RawAutocomplete<String>(
-                  textEditingController: _stationController,
-                  focusNode: _stationFocusNode,
-                  optionsBuilder: (textEditingValue) {
-                    final query = textEditingValue.text.trim().toLowerCase();
-                    if (query.isEmpty) {
-                      return stationHistory.take(6);
-                    }
-
-                    final startsWith = stationHistory.where(
-                      (item) => item.toLowerCase().startsWith(query),
-                    );
-                    final contains = stationHistory.where(
-                      (item) =>
-                          !item.toLowerCase().startsWith(query) &&
-                          item.toLowerCase().contains(query),
-                    );
-                    return [...startsWith, ...contains].take(6);
-                  },
-                  onSelected: (selection) =>
-                      _stationController.text = selection,
-                  fieldViewBuilder:
-                      (
-                        context,
-                        textEditingController,
-                        focusNode,
-                        onFieldSubmitted,
-                      ) {
-                        return TextFormField(
-                          controller: textEditingController,
-                          focusNode: focusNode,
-                          decoration: InputDecoration(
-                            labelText: 'Station Name'.tx,
-                            prefixIcon: const Icon(Icons.search),
-                            helperText: stationHistory.isEmpty
-                                ? null
-                                : 'Suggestions from past entries',
-                          ),
-                        );
-                      },
-                  optionsViewBuilder: (context, onSelected, options) {
-                    if (options.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-                    return Align(
-                      alignment: Alignment.topLeft,
-                      child: Material(
-                        elevation: 0,
-                        color: Color.alphaBlend(
-                          palette.primaryAccent.withValues(alpha: 0.06),
-                          palette.elevatedSurface,
-                        ),
-                        shadowColor: Colors.transparent,
-                        surfaceTintColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadii.md),
-                          side: BorderSide(
-                            color: palette.primaryAccent.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxHeight: 220,
-                            maxWidth: fieldConstraints.maxWidth,
-                          ),
-                          child: ListView.builder(
-                            padding: AppInsets.menu,
-                            itemCount: options.length,
-                            itemBuilder: (context, index) {
-                              final option = options.elementAt(index);
-                              return ListTile(
-                                dense: true,
-                                leading: const Icon(
-                                  Icons.local_gas_station_outlined,
-                                  size: 18,
-                                ),
-                                title: TrText(option),
-                                onTap: () => onSelected(option),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: AppSpacing.fieldGap),
-              TextFormField(
-                controller: _notesController,
-                minLines: 2,
-                maxLines: 4,
-                decoration: InputDecoration(
-                  labelText: 'Notes'.tx,
-                  prefixIcon: Icon(Icons.notes_rounded, color: foreground),
-                ),
-              ),
-            ],
+            ),
           ],
         ),
       ],
