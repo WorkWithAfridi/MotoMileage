@@ -203,11 +203,13 @@ class AppThemeGallery extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     required this.labelFor,
+    this.identities,
   });
 
   final AppThemePreset selected;
   final ValueChanged<AppThemePreset> onSelected;
   final String Function(AppThemePreset preset) labelFor;
+  final List<ThemeIdentity>? identities;
 
   @override
   Widget build(BuildContext context) {
@@ -219,11 +221,12 @@ class AppThemeGallery extends StatelessWidget {
       spacing: AppSpacing.gridGap,
       runSpacing: AppSpacing.gridGap,
       children: [
-        for (final identity in ThemeIdentities.all)
+        for (final identity in identities ?? ThemeIdentities.all)
           AppThemePreview(
             identity: identity,
             label: labelFor(identity.preset),
-            selected: identity.preset == selected,
+            selected:
+                identity.preset == ThemeIdentities.canonicalPreset(selected),
             onTap: () => onSelected(identity.preset),
           ),
       ],

@@ -34,10 +34,8 @@ class AppTheme {
       brightness: brightness,
     );
     final isDark = brightness == Brightness.dark;
-    final onAccent = identity.accent.computeLuminance() > 0.42
-        ? Colors.black
-        : Colors.white;
-    final onPrimary = isDark ? Colors.black : onAccent;
+    final secondary = identity.secondaryAccent ?? palette.primaryAccent;
+    final onPrimary = _onColor(palette.primaryAccent);
 
     final colorScheme =
         ColorScheme.fromSeed(
@@ -46,7 +44,8 @@ class AppTheme {
         ).copyWith(
           primary: palette.primaryAccent,
           onPrimary: onPrimary,
-          secondary: identity.secondaryAccent ?? palette.primaryAccent,
+          secondary: secondary,
+          onSecondary: _onColor(secondary),
           primaryContainer: palette.accentSurface,
           onPrimaryContainer: palette.accentForeground,
           secondaryContainer: palette.maintenanceSurface,
@@ -72,6 +71,11 @@ class AppTheme {
       fontFamily: AppTypography.bodyFamily,
       shadowColor: Colors.transparent,
       applyElevationOverlayColor: false,
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      focusColor: Colors.transparent,
       brightness: brightness,
       colorScheme: colorScheme,
       visualDensity: VisualDensity.adaptivePlatformDensity,
@@ -116,6 +120,11 @@ class AppTheme {
         ),
       ),
       iconTheme: IconThemeData(color: palette.primaryText),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+        ),
+      ),
       cardTheme: CardThemeData(
         margin: EdgeInsets.zero,
         elevation: 0,
@@ -142,6 +151,7 @@ class AppTheme {
         style: FilledButton.styleFrom(
           elevation: 0,
           shadowColor: Colors.transparent,
+          overlayColor: Colors.transparent,
           minimumSize: const Size.fromHeight(AppSpacing.controlHeight),
           padding: AppInsets.control,
           backgroundColor: palette.primaryAccent,
@@ -155,6 +165,7 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          overlayColor: Colors.transparent,
           minimumSize: const Size.fromHeight(AppSpacing.controlHeight),
           side: BorderSide(color: palette.outline),
           foregroundColor: palette.primaryAccent,
@@ -167,6 +178,7 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          overlayColor: Colors.transparent,
           foregroundColor: palette.primaryAccent,
           textStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(
@@ -179,6 +191,7 @@ class AppTheme {
         elevation: 0,
         backgroundColor: palette.navigationBackground,
         surfaceTintColor: Colors.transparent,
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         indicatorColor: palette.accentSurface,
         iconTheme: WidgetStatePropertyAll(
           IconThemeData(color: palette.navigationInactive),
@@ -271,6 +284,7 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           elevation: 0,
           shadowColor: Colors.transparent,
+          overlayColor: Colors.transparent,
           backgroundColor: palette.accentSurface,
           foregroundColor: palette.accentForeground,
           minimumSize: const Size.fromHeight(AppSpacing.controlHeight),
@@ -313,6 +327,7 @@ class AppTheme {
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           elevation: const WidgetStatePropertyAll(0),
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           side: const WidgetStatePropertyAll(BorderSide.none),
           backgroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
@@ -369,5 +384,23 @@ class AppTheme {
       borderRadius: BorderRadius.circular(AppRadii.md),
       borderSide: BorderSide(color: color, width: width),
     );
+  }
+
+  static Color _onColor(Color background) {
+    double contrast(Color foreground) {
+      final foregroundLuminance = foreground.computeLuminance();
+      final backgroundLuminance = background.computeLuminance();
+      final lighter = foregroundLuminance > backgroundLuminance
+          ? foregroundLuminance
+          : backgroundLuminance;
+      final darker = foregroundLuminance > backgroundLuminance
+          ? backgroundLuminance
+          : foregroundLuminance;
+      return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    return contrast(Colors.black) >= contrast(Colors.white)
+        ? Colors.black
+        : Colors.white;
   }
 }

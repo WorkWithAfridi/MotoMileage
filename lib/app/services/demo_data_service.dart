@@ -72,7 +72,7 @@ class DemoDataService {
       defaultDistanceUnit: DistanceUnit.km,
       defaultFuelUnit: FuelUnit.liters,
       refillReminderInterval: 250,
-      themePreset: AppThemePreset.arcticBlue,
+      themePreset: AppThemePreset.volcanicAsh,
     );
 
     final bike1Fuel = _buildFuelSeries(

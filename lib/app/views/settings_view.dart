@@ -12,8 +12,9 @@ import '../controllers/maintenance_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../data/app_tips_database.dart';
 import '../design_system/components/app_settings_section.dart';
-import '../design_system/components/app_theme_gallery.dart';
+import '../design_system/components/app_surface.dart';
 import '../design_system/theme/app_palette.dart';
+import '../design_system/theme/theme_palettes.dart';
 import '../design_system/components/app_feedback.dart';
 import '../design_system/tokens/app_metrics.dart';
 import '../localization/localized_text.dart';
@@ -22,6 +23,7 @@ import '../services/backup_service.dart';
 import '../services/csv_export_service.dart';
 import '../services/demo_data_service.dart';
 import '../services/local_storage_service.dart';
+import 'appearance_view.dart';
 import 'fuel_station_report_view.dart';
 import 'onboarding_view.dart';
 import 'tips_view.dart';
@@ -195,17 +197,42 @@ class SettingsView extends GetView<SettingsController> {
               ],
             ),
             const SizedBox(height: AppSpacing.cardGap),
-            AppSettingsSection(
-              title: 'Appearance',
-              icon: Icons.palette_outlined,
-              subtitle: 'Choose the look that suits your ride.',
-              children: [
-                AppThemeGallery(
-                  selected: current.themePreset,
-                  labelFor: _themePresetLabel,
-                  onSelected: controller.updateThemePreset,
-                ),
-              ],
+            AppSurface(
+              backgroundIcon: Icons.palette_outlined,
+              onTap: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const AppearanceView())),
+              child: Row(
+                children: [
+                  AppIconBadge(icon: Icons.palette_outlined),
+                  const SizedBox(width: AppSpacing.iconGap),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TrText(
+                          'Appearance',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: palette.primaryText,
+                                fontWeight: FontWeight.w800,
+                              ),
+                        ),
+                        const SizedBox(height: AppSpacing.xxs),
+                        TrText(
+                          ThemeIdentities.of(current.themePreset).label,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: palette.secondaryText),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: palette.secondaryText,
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.cardGap),
             AppSettingsSection(
@@ -491,45 +518,6 @@ class SettingsView extends GetView<SettingsController> {
         .where((name) => name.isNotEmpty)
         .toSet()
         .length;
-  }
-
-  String _themePresetLabel(AppThemePreset preset) {
-    switch (preset) {
-      case AppThemePreset.midnightTeal:
-        return 'Midnight Teal (Dark)'.tx;
-      case AppThemePreset.oceanLight:
-        return 'Ocean Light'.tx;
-      case AppThemePreset.forestMist:
-        return 'Forest Mist'.tx;
-      case AppThemePreset.sunsetSand:
-        return 'Sunset Sand'.tx;
-      case AppThemePreset.royalIndigo:
-        return 'Royal Indigo (Dark)'.tx;
-      case AppThemePreset.roseBlush:
-        return 'Rose Blush'.tx;
-      case AppThemePreset.volcanicAsh:
-        return 'Volcanic Ash (Dark)'.tx;
-      case AppThemePreset.arcticBlue:
-        return 'Arctic Blue'.tx;
-      case AppThemePreset.emeraldNight:
-        return 'Emerald Night (Dark)'.tx;
-      case AppThemePreset.citrusPop:
-        return 'Citrus Pop'.tx;
-      case AppThemePreset.lavenderHaze:
-        return 'Lavender Haze'.tx;
-      case AppThemePreset.graphiteMono:
-        return 'Graphite Mono (Dark)'.tx;
-      case AppThemePreset.iconEmberTeal:
-        return 'Ember & Teal'.tx;
-      case AppThemePreset.iconTealEmber:
-        return 'Teal & Ember'.tx;
-      case AppThemePreset.lavenderBloom:
-        return 'Lavender Bloom'.tx;
-      case AppThemePreset.lavenderNight:
-        return 'Lavender Night'.tx;
-      case AppThemePreset.mintDaybreak:
-        return 'Mint Daybreak'.tx;
-    }
   }
 
   String _distanceUnitLabel(DistanceUnit unit) =>
