@@ -3,118 +3,116 @@ import 'package:flutter/material.dart';
 import '../../constants.dart';
 import '../../localization/localized_text.dart';
 import '../theme/app_palette.dart';
-import '../theme/theme_palettes.dart';
+import '../theme/studio_palettes.dart';
 import '../tokens/app_metrics.dart';
 import 'app_equal_height_grid.dart';
 
-/// Miniature appearance preview for a theme preset.
+/// Display label for an appearance mode (translation key).
+String appThemeModeLabel(AppThemeMode mode) => switch (mode) {
+  AppThemeMode.system => 'System',
+  AppThemeMode.light => 'Light',
+  AppThemeMode.dark => 'Dark',
+};
+
+/// A selectable appearance mode with a miniature of the app in that mode.
 ///
-/// The preview uses the preset's own palette (not the currently active theme),
-/// so users can see its hero, quick-action and navigation treatment before
-/// selecting it.
+/// The system option shows its light and dark halves side by side. Selection
+/// is shown with a 2 dp ink outline plus a check icon, not by colour alone.
 class AppThemePreview extends StatelessWidget {
   const AppThemePreview({
     super.key,
-    required this.identity,
-    required this.label,
+    required this.mode,
     required this.selected,
     required this.onTap,
   });
 
-  final ThemeIdentity identity;
-  final String label;
+  final AppThemeMode mode;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final palette = ThemePalettes.forPreset(
-      identity.preset,
-      brightness: identity.brightness,
-    );
+    final palette = appPaletteOf(context);
     final text = Theme.of(context).textTheme;
-    final brightnessLabel = identity.isDark ? 'Dark'.tx : 'Light'.tx;
+    final label = appThemeModeLabel(mode).tx;
+    final radius = BorderRadius.circular(AppRadii.card);
 
     return Semantics(
       selected: selected,
       button: true,
+      inMutuallyExclusiveGroup: true,
       label: label,
+      excludeSemantics: true,
       child: Material(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
+        borderRadius: radius,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadii.lg),
+          borderRadius: radius,
           child: AnimatedContainer(
             duration: AppMotion.durationFor(context, AppMotion.standard),
             curve: AppMotion.standardCurve,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadii.lg),
+              borderRadius: radius,
               border: Border.all(
-                color: selected
-                    ? palette.primaryAccent
-                    : palette.outline.withValues(alpha: 0.5),
-                width: selected ? 2 : 1,
+                color: selected ? palette.primaryText : palette.outline,
+                width: selected ? AppSpacing.focusOutline : 1,
               ),
             ),
-            child: Padding(
-              padding: AppInsets.compact,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _MiniScene(palette: palette),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TrText(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.titleSmall?.copyWith(
-                            color: palette.primaryText,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+            padding: AppInsets.compact,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadii.compact),
+                  child: SizedBox(
+                    height: 88,
+                    child: switch (mode) {
+                      AppThemeMode.light => _MiniScene(
+                        palette: StudioPalettes.light,
                       ),
-                      SizedBox.square(
-                        dimension: AppIconSize.md,
-                        child: AnimatedSwitcher(
-                          duration: AppMotion.durationFor(
-                            context,
-                            AppMotion.press,
-                          ),
-                          transitionBuilder: (child, animation) =>
-                              FadeTransition(
-                                opacity: animation,
-                                child: ScaleTransition(
-                                  scale: animation,
-                                  child: child,
-                                ),
-                              ),
-                          child: selected
-                              ? Icon(
-                                  Icons.check_circle_rounded,
-                                  key: const ValueKey('selected'),
-                                  size: AppIconSize.md,
-                                  color: palette.primaryAccent,
-                                )
-                              : const SizedBox.shrink(
-                                  key: ValueKey('unselected'),
-                                ),
-                        ),
+                      AppThemeMode.dark => _MiniScene(
+                        palette: StudioPalettes.dark,
                       ),
-                    ],
+                      AppThemeMode.system => Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: _MiniScene(palette: StudioPalettes.light),
+                          ),
+                          Expanded(
+                            child: _MiniScene(palette: StudioPalettes.dark),
+                          ),
+                        ],
+                      ),
+                    },
                   ),
-                  const SizedBox(height: AppSpacing.xxs),
-                  TrText(
-                    brightnessLabel,
-                    style: text.labelSmall?.copyWith(
-                      color: palette.secondaryText,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleSmall?.copyWith(
+                          color: palette.primaryText,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                    Icon(
+                      selected
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      size: AppIconSize.md,
+                      color: selected
+                          ? palette.primaryText
+                          : palette.borderStrong,
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),
@@ -130,127 +128,89 @@ class _MiniScene extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadii.md),
-      child: Container(
-        height: 76,
-        color: palette.background,
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Column(
-          children: [
-            Expanded(
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: AppSpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: palette.heroBackground,
-                        borderRadius: BorderRadius.circular(AppRadii.sm),
-                      ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Aa',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                color: palette.heroForeground,
-                                fontWeight: FontWeight.w800,
-                              ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: palette.fuelSurface,
-                        borderRadius: BorderRadius.circular(AppRadii.xs),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: palette.maintenanceSurface,
-                        borderRadius: BorderRadius.circular(AppRadii.xs),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Container(
-              height: 12,
+    Widget bar(Color color, {double width = 24, double height = 4}) =>
+        Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+          ),
+        );
+
+    return Container(
+      color: palette.background,
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            flex: 3,
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
-                color: palette.navigationBackground,
-                borderRadius: BorderRadius.circular(AppRadii.pill),
+                color: palette.heroBackground,
+                borderRadius: BorderRadius.circular(AppRadii.compact),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 4,
-                    backgroundColor: palette.primaryAccent,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Container(
-                    width: 18,
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: palette.navigationInactive,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
+              alignment: Alignment.bottomLeft,
+              child: bar(palette.heroForeground, width: 28, height: 6),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Expanded(
+            flex: 2,
+            child: Row(
+              children: [
+                for (var i = 0; i < 2; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.all(AppSpacing.xs),
+                      decoration: BoxDecoration(
+                        color: palette.surface,
+                        borderRadius: BorderRadius.circular(AppRadii.compact),
+                      ),
+                      alignment: Alignment.centerLeft,
+                      child: bar(palette.secondaryText, width: 16, height: 3),
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Grid of theme presets with their persistent identifiers preserved.
+/// System / Light / Dark appearance picker.
 class AppThemeGallery extends StatelessWidget {
   const AppThemeGallery({
     super.key,
     required this.selected,
     required this.onSelected,
-    required this.labelFor,
-    this.identities,
   });
 
-  final AppThemePreset selected;
-  final ValueChanged<AppThemePreset> onSelected;
-  final String Function(AppThemePreset preset) labelFor;
-  final List<ThemeIdentity>? identities;
+  final AppThemeMode selected;
+  final ValueChanged<AppThemeMode> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final crossAxisCount = width >= 600 ? 3 : 2;
+    final width = MediaQuery.sizeOf(context).width;
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 21;
+    final crossAxisCount = largeText ? 1 : (width >= 360 ? 3 : 2);
 
     return AppEqualHeightGrid(
       crossAxisCount: crossAxisCount,
       spacing: AppSpacing.gridGap,
       runSpacing: AppSpacing.gridGap,
       children: [
-        for (final identity in identities ?? ThemeIdentities.all)
+        for (final mode in AppThemeMode.values)
           AppThemePreview(
-            identity: identity,
-            label: labelFor(identity.preset),
-            selected:
-                identity.preset == ThemeIdentities.canonicalPreset(selected),
-            onTap: () => onSelected(identity.preset),
+            mode: mode,
+            selected: mode == selected,
+            onTap: () => onSelected(mode),
           ),
       ],
     );

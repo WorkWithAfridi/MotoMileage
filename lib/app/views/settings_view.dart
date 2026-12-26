@@ -14,7 +14,7 @@ import '../data/app_tips_database.dart';
 import '../design_system/components/app_settings_section.dart';
 import '../design_system/components/app_surface.dart';
 import '../design_system/theme/app_palette.dart';
-import '../design_system/theme/theme_palettes.dart';
+import '../design_system/components/app_theme_gallery.dart';
 import '../design_system/components/app_feedback.dart';
 import '../design_system/tokens/app_metrics.dart';
 import '../localization/localized_text.dart';
@@ -198,13 +198,12 @@ class SettingsView extends GetView<SettingsController> {
             ),
             const SizedBox(height: AppSpacing.cardGap),
             AppSurface(
-              backgroundIcon: Icons.palette_outlined,
               onTap: () => Navigator.of(
                 context,
               ).push(MaterialPageRoute(builder: (_) => const AppearanceView())),
               child: Row(
                 children: [
-                  AppIconBadge(icon: Icons.palette_outlined),
+                  AppIconBadge(icon: Icons.contrast_rounded),
                   const SizedBox(width: AppSpacing.iconGap),
                   Expanded(
                     child: Column(
@@ -215,12 +214,12 @@ class SettingsView extends GetView<SettingsController> {
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
                                 color: palette.primaryText,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         TrText(
-                          ThemeIdentities.of(current.themePreset).label,
+                          appThemeModeLabel(current.themeMode),
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: palette.secondaryText),
                         ),

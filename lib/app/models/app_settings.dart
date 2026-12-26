@@ -1,4 +1,5 @@
 import '../constants.dart';
+import '../design_system/theme/theme_palettes.dart';
 
 class AppSettings {
   const AppSettings({
@@ -8,6 +9,7 @@ class AppSettings {
     required this.defaultFuelUnit,
     required this.refillReminderInterval,
     required this.themePreset,
+    this.themeMode = AppThemeMode.system,
     this.languageCode,
   });
 
@@ -17,6 +19,7 @@ class AppSettings {
   final FuelUnit defaultFuelUnit;
   final double refillReminderInterval;
   final AppThemePreset themePreset;
+  final AppThemeMode themeMode;
   final String? languageCode;
 
   static const defaults = AppSettings(
@@ -26,6 +29,7 @@ class AppSettings {
     defaultFuelUnit: FuelUnit.liters,
     refillReminderInterval: 250,
     themePreset: AppThemePreset.volcanicAsh,
+    themeMode: AppThemeMode.system,
     languageCode: null,
   );
 
@@ -36,6 +40,7 @@ class AppSettings {
     FuelUnit? defaultFuelUnit,
     double? refillReminderInterval,
     AppThemePreset? themePreset,
+    AppThemeMode? themeMode,
     String? languageCode,
     bool clearLanguageCode = false,
   }) {
@@ -47,6 +52,7 @@ class AppSettings {
       refillReminderInterval:
           refillReminderInterval ?? this.refillReminderInterval,
       themePreset: themePreset ?? this.themePreset,
+      themeMode: themeMode ?? this.themeMode,
       languageCode: clearLanguageCode
           ? null
           : languageCode ?? this.languageCode,
@@ -61,12 +67,17 @@ class AppSettings {
       'defaultFuelUnit': defaultFuelUnit.name,
       'refillReminderInterval': refillReminderInterval,
       'themePreset': themePreset.name,
+      'themeMode': themeMode.name,
       'languageCode': languageCode,
     };
   }
 
   factory AppSettings.fromMap(Map<String, dynamic> map) {
     final legacyDarkMode = map['darkMode'] as bool?;
+    final themePreset = _parseThemePreset(
+      map['themePreset'] as String?,
+      legacyDarkMode: legacyDarkMode,
+    );
 
     return AppSettings(
       currencySymbol:
@@ -85,8 +96,10 @@ class AppSettings {
       refillReminderInterval:
           (map['refillReminderInterval'] as num?)?.toDouble() ??
           defaults.refillReminderInterval,
-      themePreset: _parseThemePreset(
-        map['themePreset'] as String?,
+      themePreset: themePreset,
+      themeMode: _parseThemeMode(
+        map['themeMode'] as String?,
+        legacyPreset: map['themePreset'] == null ? null : themePreset,
         legacyDarkMode: legacyDarkMode,
       ),
       languageCode: map['languageCode'] as String?,
@@ -111,5 +124,30 @@ class AppSettings {
     }
 
     return defaults.themePreset;
+  }
+
+  /// Settings saved before the Studio redesign have no mode. Keep the
+  /// brightness of the rider's old preset so the app doesn't flip on update;
+  /// fresh installs (no preset either) follow the system.
+  static AppThemeMode _parseThemeMode(
+    String? value, {
+    required AppThemePreset? legacyPreset,
+    required bool? legacyDarkMode,
+  }) {
+    if (value != null) {
+      return AppThemeMode.values.firstWhere(
+        (item) => item.name == value,
+        orElse: () => defaults.themeMode,
+      );
+    }
+    if (legacyPreset != null) {
+      return ThemeIdentities.of(legacyPreset).isDark
+          ? AppThemeMode.dark
+          : AppThemeMode.light;
+    }
+    if (legacyDarkMode != null) {
+      return legacyDarkMode ? AppThemeMode.dark : AppThemeMode.light;
+    }
+    return defaults.themeMode;
   }
 }

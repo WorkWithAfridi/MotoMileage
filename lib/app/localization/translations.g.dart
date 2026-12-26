@@ -663,6 +663,8 @@ const Map<String, Map<String, String>> appTranslationKeys = {
         'Template dataset is ready. Explore the app.',
     'Test battery voltage periodically': 'Test battery voltage periodically',
     'Theme': 'Theme',
+    'System': 'System',
+    'Black and white, tuned separately for day and night riding.': 'Black and white, tuned separately for day and night riding.',
     'themePreset': 'themePreset',
     'This Month': 'This Month',
     'This will permanently delete all bikes, fuel logs, maintenance logs, and settings from this device.':
@@ -1440,6 +1442,8 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'Template dataset is ready. Explore the app.': '模板数据集已准备就绪。探索该应用程序。',
     'Test battery voltage periodically': '定期测试电池电压',
     'Theme': '主题',
+    'System': '跟随系统',
+    'Black and white, tuned separately for day and night riding.': '黑白配色，分别为白天和夜间骑行调校。',
     'themePreset': '主题预设',
     'This Month': '本月',
     'This will permanently delete all bikes, fuel logs, maintenance logs, and settings from this device.':
@@ -2264,6 +2268,8 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'Test battery voltage periodically':
         'समय-समय पर बैटरी वोल्टेज का परीक्षण करें',
     'Theme': 'थीम',
+    'System': 'सिस्टम',
+    'Black and white, tuned separately for day and night riding.': 'काला और सफ़ेद, दिन और रात की सवारी के लिए अलग से ट्यून किया गया।',
     'themePreset': 'थीमपूर्व निर्धारित',
     'This Month': 'इस महीने',
     'This will permanently delete all bikes, fuel logs, maintenance logs, and settings from this device.':
@@ -3127,6 +3133,8 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'Test battery voltage periodically':
         'Pruebe el voltaje de la batería periódicamente',
     'Theme': 'Tema',
+    'System': 'Sistema',
+    'Black and white, tuned separately for day and night riding.': 'Blanco y negro, ajustado por separado para conducir de día y de noche.',
     'themePreset': 'temaPreestablecido',
     'This Month': 'este mes',
     'This will permanently delete all bikes, fuel logs, maintenance logs, and settings from this device.':
@@ -3993,6 +4001,8 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'Test battery voltage periodically':
         'Testez périodiquement la tension de la batterie',
     'Theme': 'Thème',
+    'System': 'Système',
+    'Black and white, tuned separately for day and night riding.': 'Noir et blanc, réglé séparément pour rouler de jour et de nuit.',
     'themePreset': 'thèmePreset',
     'This Month': 'Ce mois-ci',
     'This will permanently delete all bikes, fuel logs, maintenance logs, and settings from this device.':
@@ -4825,6 +4835,8 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'Test battery voltage periodically':
         'পর্যায়ক্রমে ব্যাটারি ভোল্টেজ পরীক্ষা করুন',
     'Theme': 'থিম',
+    'System': 'সিস্টেম',
+    'Black and white, tuned separately for day and night riding.': 'সাদা-কালো, দিনে ও রাতে চালানোর জন্য আলাদাভাবে সাজানো।',
     'themePreset': 'থিমপ্রিসেট',
     'This Month': 'এই মাসে',
     'This will permanently delete all bikes, fuel logs, maintenance logs, and settings from this device.':
@@ -5676,6 +5688,8 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'Test battery voltage periodically':
         'Teste a tensão da bateria periodicamente',
     'Theme': 'Tema',
+    'System': 'Sistema',
+    'Black and white, tuned separately for day and night riding.': 'Preto e branco, ajustado separadamente para pilotar de dia e de noite.',
     'themePreset': 'temaPreset',
     'This Month': 'Este mês',
     'This will permanently delete all bikes, fuel logs, maintenance logs, and settings from this device.':
@@ -6527,6 +6541,8 @@ const Map<String, Map<String, String>> appTranslationKeys = {
     'Test battery voltage periodically':
         'Периодически проверяйте напряжение аккумулятора',
     'Theme': 'Тема',
+    'System': 'Системная',
+    'Black and white, tuned separately for day and night riding.': 'Чёрно-белая тема, отдельно настроенная для дневных и ночных поездок.',
     'themePreset': 'темаПресет',
     'This Month': 'В этом месяце',
     'This will permanently delete all bikes, fuel logs, maintenance logs, and settings from this device.':
@@ -7362,6 +7378,8 @@ const Map<String, Map<String, String>> appTranslationKeys = {
         'Kumpulan data templat sudah siap. Jelajahi aplikasinya.',
     'Test battery voltage periodically': 'Uji tegangan baterai secara berkala',
     'Theme': 'Tema',
+    'System': 'Sistem',
+    'Black and white, tuned separately for day and night riding.': 'Hitam putih, disetel terpisah untuk berkendara siang dan malam.',
     'themePreset': 'temaPreset',
     'This Month': 'Bulan ini',
     'This will permanently delete all bikes, fuel logs, maintenance logs, and settings from this device.':
