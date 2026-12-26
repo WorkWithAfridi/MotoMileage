@@ -42,7 +42,7 @@ class FuelLogsView extends GetView<FuelController> {
       return AnimatedSwitcher(
         duration: AppMotion.durationFor(context, AppMotion.standard),
         switchInCurve: AppMotion.standardCurve,
-        switchOutCurve: Curves.easeInCubic,
+        switchOutCurve: AppMotion.exitCurve,
         child: entries.isEmpty
             ? KeyedSubtree(
                 key: const ValueKey('fuel-empty'),
@@ -142,7 +142,7 @@ class FuelLogsView extends GetView<FuelController> {
                     label,
                     style: text.titleMedium?.copyWith(
                       color: palette.accentForeground,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   TrText(
@@ -158,7 +158,7 @@ class FuelLogsView extends GetView<FuelController> {
               '$currency ${AppFormatters.number(cost, precision: precision)}',
               style: text.titleMedium?.copyWith(
                 color: palette.accentForeground,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -179,8 +179,6 @@ class FuelLogsView extends GetView<FuelController> {
     required TextTheme text,
   }) {
     return AppSurface(
-      backgroundIcon: Icons.local_gas_station_rounded,
-      iconColor: palette.fuelForeground,
       onTap: () => _edit(context, entry),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,7 +194,7 @@ class FuelLogsView extends GetView<FuelController> {
                       '$currency ${AppFormatters.number(entry.totalCost, precision: precision)}',
                       style: text.headlineSmall?.copyWith(
                         color: palette.primaryText,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xxs),

@@ -124,7 +124,7 @@ Future<T?> showAppAnchoredPopup<T>({
                                         .titleMedium
                                         ?.copyWith(
                                           color: palette.primaryText,
-                                          fontWeight: FontWeight.w800,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                   ),
                                 ),

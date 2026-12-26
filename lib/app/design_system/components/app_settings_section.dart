@@ -30,11 +30,8 @@ class AppSettingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = appPaletteOf(context);
     final text = Theme.of(context).textTheme;
-    final accent = iconColor ?? palette.primaryAccent;
 
     return AppSurface(
-      backgroundIcon: icon,
-      iconColor: accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -42,12 +39,7 @@ class AppSettingsSection extends StatelessWidget {
             children: [
               AppIconBadge(
                 icon: icon,
-                surface: iconColor == null
-                    ? palette.accentSurface
-                    : accent.withValues(alpha: 0.14),
-                foreground: iconColor == null
-                    ? palette.accentForeground
-                    : accent,
+                foreground: iconColor ?? palette.primaryText,
               ),
               const SizedBox(width: AppSpacing.iconGap),
               Expanded(
@@ -56,9 +48,8 @@ class AppSettingsSection extends StatelessWidget {
                   children: [
                     TrText(
                       title,
-                      style: text.titleMedium?.copyWith(
+                      style: text.titleLarge?.copyWith(
                         color: palette.primaryText,
-                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     if (subtitle != null)
@@ -86,6 +77,9 @@ class AppSettingsSection extends StatelessWidget {
 }
 
 /// A full-width action row used inside [AppSettingsSection].
+///
+/// Neutral tonal fill; pass [color] (e.g. the error role) for destructive
+/// actions. [background] is kept for API compatibility and ignored.
 class AppSettingsAction extends StatelessWidget {
   const AppSettingsAction({
     super.key,
@@ -110,16 +104,11 @@ class AppSettingsAction extends StatelessWidget {
       child: FilledButton.tonalIcon(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: background ?? palette.accentSurface,
-          foregroundColor: color ?? palette.accentForeground,
+          backgroundColor: palette.surfaceSubtle,
+          foregroundColor: color ?? palette.primaryText,
         ),
         icon: Icon(icon, size: AppIconSize.md),
-        label: TrText(
-          label,
-          style: Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-        ),
+        label: TrText(label, style: Theme.of(context).textTheme.labelLarge),
       ),
     );
   }

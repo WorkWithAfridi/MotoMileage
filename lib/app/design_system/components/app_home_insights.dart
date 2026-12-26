@@ -175,8 +175,6 @@ class HomeLatestRefillCard extends StatelessWidget {
     String number(double value) =>
         AppFormatters.number(value, precision: precision);
     return AppSurface(
-      backgroundIcon: Icons.local_gas_station_rounded,
-      iconColor: palette.fuelForeground,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

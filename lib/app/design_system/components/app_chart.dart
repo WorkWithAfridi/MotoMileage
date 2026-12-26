@@ -7,11 +7,30 @@ import 'package:intl/intl.dart';
 
 import '../../localization/localized_text.dart';
 import '../../utils/formatters.dart';
+import '../theme/app_palette.dart';
 import '../tokens/app_metrics.dart';
 import '../tokens/app_typography.dart';
 import 'app_surface.dart';
 
-/// Feature colors come from AppPalette; geometry and emphasis are shared.
+/// Monochrome series colours: ink stepping toward the subtle surface.
+///
+/// Studio monochrome has no hues, so categorical charts separate series by
+/// lightness, segment gaps and their always-visible text legend.
+abstract final class AppChartColors {
+  static List<Color> monoRamp(AppPalette palette, int count) {
+    const steps = [0.0, 0.32, 0.52, 0.68, 0.8, 0.9];
+    return [
+      for (var i = 0; i < count; i++)
+        Color.lerp(
+          palette.primaryText,
+          palette.surfaceSubtle,
+          steps[i % steps.length],
+        )!,
+    ];
+  }
+}
+
+/// Chart card on the neutral surface; plots draw in ink.
 class AppChartCard extends StatelessWidget {
   const AppChartCard({
     super.key,
@@ -39,8 +58,8 @@ class AppChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final palette = appPaletteOf(context);
     return AppSurface(
-      color: surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -48,21 +67,16 @@ class AppChartCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: AppPageHeader(
-                  title: title,
-                  icon: icon,
-                  surface: foreground.withValues(alpha: 0.1),
-                  foreground: foreground,
-                ),
+                child: AppPageHeader(title: title, icon: icon),
               ),
               if (onInfoTap != null)
                 IconButton(
                   tooltip: 'How this metric is derived'.tx,
                   onPressed: onInfoTap,
-                  color: foreground,
+                  color: palette.secondaryText,
                   icon: const Icon(
                     Icons.info_outline_rounded,
-                    size: AppIconSize.sm,
+                    size: AppIconSize.md,
                   ),
                 ),
             ],
@@ -73,14 +87,14 @@ class AppChartCard extends StatelessWidget {
               value!,
               style: AppTypography.metric(
                 text.headlineMedium,
-              )?.copyWith(color: foreground),
+              )?.copyWith(color: palette.primaryText),
             ),
           ],
           if (subtitle != null) ...[
             const SizedBox(height: AppSpacing.labelGap),
             TrText(
               subtitle!,
-              style: text.bodySmall?.copyWith(color: foreground),
+              style: text.bodySmall?.copyWith(color: palette.secondaryText),
             ),
           ],
           const SizedBox(height: AppSpacing.contentGap),
@@ -88,7 +102,7 @@ class AppChartCard extends StatelessWidget {
           if (footer != null) ...[
             const SizedBox(height: AppSpacing.sm),
             DefaultTextStyle(
-              style: text.bodySmall!.copyWith(color: foreground),
+              style: text.bodySmall!.copyWith(color: palette.secondaryText),
               child: footer!,
             ),
           ],
@@ -518,10 +532,14 @@ class AppDonutPlot extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.xs),
-                  child: Icon(
-                    Icons.circle,
-                    size: 10,
-                    color: colors[i % colors.length],
+                  child: Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: colors[i % colors.length],
+                      shape: BoxShape.circle,
+                      border: Border.all(color: foreground, width: 1),
+                    ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),

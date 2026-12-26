@@ -23,10 +23,7 @@ class AppSectionHeader extends StatelessWidget {
         Expanded(
           child: TrText(
             title,
-            style: text.headlineSmall?.copyWith(
-              color: palette.primaryText,
-              fontWeight: FontWeight.w800,
-            ),
+            style: text.headlineSmall?.copyWith(color: palette.primaryText),
           ),
         ),
         if (action != null) action!,
@@ -35,8 +32,8 @@ class AppSectionHeader extends StatelessWidget {
   }
 }
 
-/// The primary mileage hero. The decorative arc is intentionally non-numeric:
-/// it frames the metric without implying an efficiency rating.
+/// The primary mileage hero: the one inverse (ink) panel on Home. Manrope
+/// tabular figures carry the reading; there is no decorative artwork.
 class AppHeroCard extends StatelessWidget {
   const AppHeroCard({
     super.key,
@@ -65,101 +62,82 @@ class AppHeroCard extends StatelessWidget {
         color: palette.heroBackground,
         borderRadius: BorderRadius.circular(AppRadii.hero),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadii.hero),
-        child: Stack(
+      child: Padding(
+        padding: AppInsets.card,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Positioned(
-              right: -44,
-              top: -52,
-              child: SizedBox(
-                width: 190,
-                height: 190,
-                child: CustomPaint(
-                  painter: _HeroArcPainter(
-                    color: palette.primaryAccent.withValues(alpha: 0.16),
+            Row(
+              children: [
+                Icon(
+                  Icons.speed_rounded,
+                  size: AppIconSize.md,
+                  color: palette.heroForeground,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: TrText(
+                    'Average Mileage',
+                    style: text.titleMedium?.copyWith(
+                      color: palette.heroForeground,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
+                if (onInfoTap != null)
+                  _HeroInfoButton(
+                    color: palette.heroForeground,
+                    onTap: onInfoTap!,
+                  ),
+              ],
             ),
-            Padding(
-              padding: AppInsets.card,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.speed_rounded,
-                        size: AppIconSize.md,
-                        color: palette.heroForeground,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: TrText(
-                          'Average Mileage',
-                          style: text.titleMedium?.copyWith(
-                            color: palette.heroForeground,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      if (onInfoTap != null)
-                        _HeroInfoButton(
-                          color: palette.heroForeground,
-                          onTap: onInfoTap!,
-                        ),
-                    ],
+            const SizedBox(height: AppSpacing.md),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              children: [
+                Text(
+                  mileage,
+                  style: text.displayMedium?.copyWith(
+                    color: palette.heroForeground,
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: AppSpacing.sm,
-                    children: [
-                      Text(
-                        mileage,
-                        style: text.displayMedium?.copyWith(
-                          color: palette.heroForeground,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      TrText(
-                        mileageUnit,
-                        style: text.labelLarge?.copyWith(
-                          color: palette.heroForeground.withValues(alpha: 0.8),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                ),
+                TrText(
+                  mileageUnit,
+                  style: text.labelLarge?.copyWith(
+                    color: palette.heroForeground.withValues(alpha: 0.8),
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _HeroStat(
-                          label: 'Total Distance',
-                          value: totalDistance,
-                          unit: distanceUnit,
-                          color: palette.heroForeground,
-                        ),
-                      ),
-                      Container(
-                        width: 1,
-                        height: 34,
-                        color: palette.heroForeground.withValues(alpha: 0.18),
-                      ),
-                      Expanded(
-                        child: _HeroStat(
-                          label: 'Total Refills',
-                          value: refills,
-                          unit: '',
-                          color: palette.heroForeground,
-                        ),
-                      ),
-                    ],
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            Row(
+              children: [
+                Expanded(
+                  child: _HeroStat(
+                    label: 'Total Distance',
+                    value: totalDistance,
+                    unit: distanceUnit,
+                    color: palette.heroForeground,
                   ),
-                ],
-              ),
+                ),
+                Container(
+                  width: 1,
+                  height: 34,
+                  color: palette.heroForeground.withValues(alpha: 0.18),
+                ),
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(
+                  child: _HeroStat(
+                    label: 'Total Refills',
+                    value: refills,
+                    unit: '',
+                    color: palette.heroForeground,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -181,12 +159,12 @@ class _HeroInfoButton extends StatelessWidget {
       label: 'How this metric is derived'.tx,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.sm),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xs),
+        customBorder: const CircleBorder(),
+        child: SizedBox.square(
+          dimension: AppSpacing.minTouchTarget,
           child: Icon(
             Icons.info_outline_rounded,
-            size: AppIconSize.sm,
+            size: AppIconSize.md,
             color: color,
           ),
         ),
@@ -217,7 +195,7 @@ class _HeroStat extends StatelessWidget {
         TrText(
           label,
           style: text.labelMedium?.copyWith(
-            color: color.withValues(alpha: 0.78),
+            color: color.withValues(alpha: 0.8),
           ),
         ),
         const SizedBox(height: AppSpacing.xxs),
@@ -246,7 +224,10 @@ class _HeroStat extends StatelessWidget {
   }
 }
 
-/// Warm yellow / sage green quick action card.
+/// Quick-add action: neutral surface, ink icon disc, title and caption.
+///
+/// [surface] and [foreground] are kept for API compatibility; the Studio
+/// monochrome palette resolves both to neutral roles.
 class AppQuickActionCard extends StatelessWidget {
   const AppQuickActionCard({
     super.key,
@@ -268,57 +249,63 @@ class AppQuickActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final palette = appPaletteOf(context);
+    final radius = BorderRadius.circular(AppRadii.card);
     return Semantics(
       button: true,
       label: title,
+      excludeSemantics: true,
       child: Material(
-        color: surface,
+        color: palette.surface,
         clipBehavior: Clip.antiAlias,
-        borderRadius: BorderRadius.circular(AppRadii.xl),
+        borderRadius: radius,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadii.xl),
-          child: Stack(
-            children: [
-              AppCardWatermark(icon: icon, color: foreground),
-              Padding(
-                padding: AppInsets.card,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          borderRadius: radius,
+          child: Padding(
+            padding: AppInsets.card,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
                     Container(
-                      width: 44,
-                      height: 44,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
-                        color: foreground.withValues(alpha: 0.16),
+                        color: palette.primaryAccent,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.add_rounded, color: foreground),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    TrText(
-                      caption,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.labelMedium?.copyWith(
-                        color: foreground.withValues(alpha: 0.82),
-                        fontWeight: FontWeight.w600,
+                      child: Icon(
+                        icon,
+                        size: AppIconSize.md,
+                        color: palette.onPrimaryAccent,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    TrText(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.titleMedium?.copyWith(
-                        color: foreground,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    const Spacer(),
+                    Icon(
+                      Icons.add_rounded,
+                      size: AppIconSize.lg,
+                      color: palette.secondaryText,
                     ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: AppSpacing.lg),
+                TrText(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleMedium?.copyWith(color: palette.primaryText),
+                ),
+                const SizedBox(height: AppSpacing.xxs),
+                TrText(
+                  caption,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(color: palette.secondaryText),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -326,7 +313,10 @@ class AppQuickActionCard extends StatelessWidget {
   }
 }
 
-/// Compact metric used by the monthly overview.
+/// Compact metric: label, tabular value and optional context line.
+///
+/// [surface] and [foreground] are retained for API compatibility; Studio
+/// monochrome renders every metric on the neutral surface with ink text.
 class AppMetricCard extends StatelessWidget {
   const AppMetricCard({
     super.key,
@@ -356,10 +346,8 @@ class AppMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final palette = appPaletteOf(context);
     return AppSurface(
-      color: surface,
-      backgroundIcon: icon,
-      iconColor: foreground,
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 92),
@@ -384,7 +372,9 @@ class AppMetricCard extends StatelessWidget {
                       label,
                       maxLines: labelMaxLines,
                       overflow: TextOverflow.ellipsis,
-                      style: text.labelMedium?.copyWith(color: foreground),
+                      style: text.labelMedium?.copyWith(
+                        color: palette.secondaryText,
+                      ),
                     ),
                   ),
                   if (onInfoTap != null)
@@ -392,14 +382,14 @@ class AppMetricCard extends StatelessWidget {
                       tooltip: 'How this metric is derived'.tx,
                       onPressed: onInfoTap,
                       constraints: const BoxConstraints.tightFor(
-                        width: 44,
-                        height: 44,
+                        width: AppSpacing.minTouchTarget,
+                        height: AppSpacing.minTouchTarget,
                       ),
                       padding: EdgeInsets.zero,
                       icon: Icon(
                         Icons.info_outline_rounded,
-                        size: AppIconSize.sm,
-                        color: foreground,
+                        size: AppIconSize.md,
+                        color: palette.secondaryText,
                       ),
                     ),
                 ],
@@ -412,13 +402,13 @@ class AppMetricCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTypography.metric(
                 text.titleLarge,
-              )?.copyWith(color: foreground),
+              )?.copyWith(color: palette.primaryText),
             ),
             if (subtitle != null) ...[
               const SizedBox(height: AppSpacing.sm),
               TrText(
                 subtitle!,
-                style: text.bodySmall?.copyWith(color: foreground),
+                style: text.bodySmall?.copyWith(color: palette.secondaryText),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -430,8 +420,8 @@ class AppMetricCard extends StatelessWidget {
   }
 }
 
-/// Status-bearing maintenance row. Status is communicated by icon and text as
-/// well as color.
+/// Status-bearing maintenance row. Status is carried by icon and label; the
+/// chip is outlined in [statusColor] so it never relies on hue alone.
 class AppMaintenanceTile extends StatelessWidget {
   const AppMaintenanceTile({
     super.key,
@@ -459,20 +449,18 @@ class AppMaintenanceTile extends StatelessWidget {
     final palette = appPaletteOf(context);
     final text = Theme.of(context).textTheme;
     return AppSurface(
-      backgroundIcon: Icons.build_rounded,
-      iconColor: palette.maintenanceForeground,
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppRadii.md),
+              color: palette.surfaceSubtle,
+              borderRadius: BorderRadius.circular(AppRadii.control),
             ),
-            child: Icon(statusIcon, color: statusColor, size: 21),
+            child: Icon(statusIcon, color: statusColor, size: AppIconSize.md),
           ),
           const SizedBox(width: AppSpacing.iconGap),
           Expanded(
@@ -488,7 +476,6 @@ class AppMaintenanceTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: text.titleMedium?.copyWith(
                           color: palette.primaryText,
-                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -502,23 +489,24 @@ class AppMaintenanceTile extends StatelessWidget {
                     vertical: AppSpacing.xxs,
                   ),
                   decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: 0.12),
+                    border: Border.all(color: statusColor),
                     borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(statusIcon, size: 14, color: statusColor),
+                      Icon(
+                        statusIcon,
+                        size: AppIconSize.sm,
+                        color: statusColor,
+                      ),
                       const SizedBox(width: AppSpacing.xxs),
                       Flexible(
                         child: TrText(
                           statusLabel,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: text.labelSmall?.copyWith(
-                            color: statusColor,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: text.labelMedium?.copyWith(color: statusColor),
                         ),
                       ),
                     ],
@@ -540,25 +528,4 @@ class AppMaintenanceTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _HeroArcPainter extends CustomPainter {
-  const _HeroArcPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 22
-      ..strokeCap = StrokeCap.round;
-    canvas.drawArc(rect, 0.7, 4.5, false, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _HeroArcPainter oldDelegate) =>
-      oldDelegate.color != color;
 }

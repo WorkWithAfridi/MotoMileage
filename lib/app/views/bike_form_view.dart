@@ -98,7 +98,7 @@ class _BikeFormViewState extends State<BikeFormView> {
       saveLabel: widget.bike == null ? 'Save Bike' : 'Update Bike',
       onSave: _save,
       actionColor: palette.primaryAccent,
-      onActionColor: Theme.of(context).colorScheme.onPrimary,
+      onActionColor: palette.onPrimaryAccent,
       children: [
         AppFormIntro(
           title: widget.bike?.name ?? 'Your next ride'.tx,

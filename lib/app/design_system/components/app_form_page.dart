@@ -167,7 +167,8 @@ class _AppFormPageState extends State<AppFormPage> {
   }
 }
 
-/// A feature-colored introduction using the homepage's large faded artwork.
+/// Form introduction: neutral surface, icon badge, Manrope heading.
+/// [surface] and [foreground] are kept for API compatibility.
 class AppFormIntro extends StatelessWidget {
   const AppFormIntro({
     super.key,
@@ -189,27 +190,21 @@ class AppFormIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final palette = appPaletteOf(context);
     return AppSurface(
-      color: surface,
-      iconColor: foreground,
-      backgroundIcon: icon,
-      radius: AppRadii.hero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: foreground, size: AppIconSize.lg),
+          AppIconBadge(icon: icon),
           const SizedBox(height: AppSpacing.contentGap),
           Text(
             title,
-            style: text.headlineSmall?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w800,
-            ),
+            style: text.headlineSmall?.copyWith(color: palette.primaryText),
           ),
           const SizedBox(height: AppSpacing.labelGap),
           TrText(
             description,
-            style: text.bodyMedium?.copyWith(color: foreground),
+            style: text.bodyMedium?.copyWith(color: palette.secondaryText),
           ),
           if (child != null) ...[
             const SizedBox(height: AppSpacing.contentGap),
@@ -242,22 +237,19 @@ class AppFormSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = appPaletteOf(context);
     return AppSurface(
-      backgroundIcon: icon,
-      iconColor: foreground,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(icon, size: AppIconSize.md, color: foreground),
+              Icon(icon, size: AppIconSize.md, color: palette.secondaryText),
               const SizedBox(width: AppSpacing.iconGap),
               Expanded(
                 child: TrText(
                   title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: palette.primaryText,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(color: palette.primaryText),
                 ),
               ),
               if (trailing != null) trailing!,
@@ -290,8 +282,8 @@ class AppFormDateField extends StatelessWidget {
     return Tooltip(
       message: 'Pick Date'.tx,
       child: Material(
-        color: foreground.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        color: appPaletteOf(context).surfaceSubtle,
+        borderRadius: BorderRadius.circular(AppRadii.control),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadii.md),
           onTap: () async {

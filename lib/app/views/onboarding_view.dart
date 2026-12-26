@@ -140,7 +140,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                       'Moto Mileage',
                       style: text.titleMedium?.copyWith(
                         color: palette.primaryText,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -184,8 +184,6 @@ class _OnboardingViewState extends State<OnboardingView> {
                           AppSurface(
                             color: surface,
                             radius: AppRadii.hero,
-                            backgroundIcon: item.icon,
-                            iconColor: foreground,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -209,7 +207,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                                     item.title,
                                     style: text.headlineLarge?.copyWith(
                                       color: foreground,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),

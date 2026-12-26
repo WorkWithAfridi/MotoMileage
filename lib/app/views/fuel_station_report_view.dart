@@ -280,7 +280,7 @@ class FuelStationReportView extends GetView<FuelController> {
             value,
             style: text.titleSmall?.copyWith(
               color: palette.primaryText,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -302,7 +302,6 @@ class FuelStationReportView extends GetView<FuelController> {
         builder: (context) => AppDetailPage(
           title: 'How Station Report Is Calculated',
           child: AppSurface(
-            backgroundIcon: Icons.local_gas_station_rounded,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

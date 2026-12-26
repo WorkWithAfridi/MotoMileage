@@ -10,6 +10,7 @@ import '../controllers/bike_controller.dart';
 import '../design_system/theme/app_palette.dart';
 import '../design_system/components/app_home_widgets.dart';
 import '../design_system/components/app_chart.dart';
+import '../design_system/components/app_notice.dart';
 import '../design_system/components/app_surface.dart';
 import '../design_system/components/app_detail_page.dart';
 import '../design_system/components/app_equal_height_grid.dart';
@@ -236,28 +237,10 @@ class DashboardView extends GetView<DashboardController> {
             if (fuelController.shouldShowRefillReminder)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
-                child: AppSurface(
-                  padding: AppInsets.notice,
-                  color: palette.warningSurface,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TrText(
-                        'Refill Reminder',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: palette.warningForeground,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.labelGap),
-                      TrText(
-                        'Your refill interval threshold has been crossed.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: palette.warningForeground,
-                        ),
-                      ),
-                    ],
-                  ),
+                child: const AppNotice(
+                  icon: Icons.local_gas_station_outlined,
+                  title: 'Refill Reminder',
+                  message: 'Your refill interval threshold has been crossed.',
                 ),
               ),
             _buildSegmentTitle(context, 'Performance'),
@@ -385,14 +368,7 @@ class DashboardView extends GetView<DashboardController> {
                           ..sort((a, b) => b.value.compareTo(a.value)))
                         .map((entry) => AppChartPoint(entry.key, entry.value))
                         .toList(),
-                colors: [
-                  palette.fuelForeground,
-                  palette.analyticsForeground,
-                  palette.expenseForeground,
-                  palette.maintenanceForeground,
-                  palette.accentForeground,
-                  palette.warning,
-                ],
+                colors: AppChartColors.monoRamp(palette, 6),
                 foreground: palette.fuelForeground,
                 unit: currency,
                 precision: precision,
@@ -411,9 +387,6 @@ class DashboardView extends GetView<DashboardController> {
                 );
               },
               child: AppSurface(
-                backgroundIcon: Icons.local_gas_station_rounded,
-                iconColor: palette.fuelForeground,
-
                 child: stationSnapshots.isEmpty
                     ? const TrText('No station-based entries yet.')
                     : Column(
@@ -482,9 +455,6 @@ class DashboardView extends GetView<DashboardController> {
                 ).push(MaterialPageRoute(builder: (_) => const TipsView()));
               },
               child: AppSurface(
-                backgroundIcon: Icons.lightbulb_outline_rounded,
-                iconColor: palette.maintenanceForeground,
-
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -532,7 +502,6 @@ class DashboardView extends GetView<DashboardController> {
         builder: (context) => AppDetailPage(
           title: title,
           child: AppSurface(
-            backgroundIcon: Icons.insights_rounded,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
