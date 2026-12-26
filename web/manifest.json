@@ -3,9 +3,9 @@
     "short_name": "Moto Mileage",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#15191B",
-    "theme_color": "#FF7A32",
-    "description": "A new Flutter project.",
+    "background_color": "#161616",
+    "theme_color": "#161616",
+    "description": "Offline fuel, mileage, and service log for motorcycles.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
