@@ -4,7 +4,10 @@ import '../../localization/localized_text.dart';
 import '../theme/app_palette.dart';
 import '../tokens/app_metrics.dart';
 
-/// A flat, rounded panel. Separation comes from color and spacing, never depth.
+/// A flat Studio panel: surface colour, 16 dp radius, no depth.
+///
+/// Separation comes from the canvas/surface contrast and spacing. Set
+/// [outlined] where a panel sits on a surface rather than the canvas.
 class AppSurface extends StatelessWidget {
   const AppSurface({
     super.key,
@@ -12,9 +15,8 @@ class AppSurface extends StatelessWidget {
     this.color,
     this.padding = AppInsets.card,
     this.onTap,
-    this.radius = AppRadii.lg,
-    this.backgroundIcon,
-    this.iconColor,
+    this.radius = AppRadii.card,
+    this.outlined = false,
   });
 
   final Widget child;
@@ -22,57 +24,31 @@ class AppSurface extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   final double radius;
-  final IconData? backgroundIcon;
-  final Color? iconColor;
+  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
+    final palette = appPaletteOf(context);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radius),
+      side: outlined ? BorderSide(color: palette.outline) : BorderSide.none,
+    );
+    final content = Padding(padding: padding, child: child);
     return Material(
-      color: color ?? appPaletteOf(context).surface,
+      color: color ?? palette.surface,
       elevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
-      borderRadius: BorderRadius.circular(radius),
+      shape: shape,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Stack(
-          children: [
-            if (backgroundIcon != null)
-              AppCardWatermark(
-                icon: backgroundIcon!,
-                color: iconColor ?? appPaletteOf(context).primaryAccent,
-              ),
-            Padding(padding: padding, child: child),
-          ],
-        ),
-      ),
+      child: onTap == null
+          ? content
+          : InkWell(onTap: onTap, customBorder: shape, child: content),
     );
   }
 }
 
-/// Decorative background artwork, excluded from reading order and hit testing.
-class AppCardWatermark extends StatelessWidget {
-  const AppCardWatermark({super.key, required this.icon, required this.color});
-
-  final IconData icon;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Positioned(
-      right: -12,
-      bottom: -16,
-      child: IgnorePointer(
-        child: ExcludeSemantics(
-          child: Icon(icon, size: 112, color: color.withValues(alpha: 0.07)),
-        ),
-      ),
-    );
-  }
-}
-
-/// The same soft icon treatment used by home actions and maintenance rows.
+/// Neutral icon tile used by headers, settings rows and list items.
 class AppIconBadge extends StatelessWidget {
   const AppIconBadge({
     super.key,
@@ -89,11 +65,11 @@ class AppIconBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = appPaletteOf(context);
     return Container(
-      width: AppSpacing.minTouchTarget,
-      height: AppSpacing.minTouchTarget,
+      width: 40,
+      height: 40,
       decoration: BoxDecoration(
-        color: surface ?? palette.accentSurface,
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        color: surface ?? palette.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AppRadii.control),
       ),
       child: Icon(
         icon,
@@ -136,10 +112,7 @@ class AppPageHeader extends StatelessWidget {
             children: [
               TrText(
                 title,
-                style: text.headlineSmall?.copyWith(
-                  color: palette.primaryText,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: text.titleLarge?.copyWith(color: palette.primaryText),
               ),
               if (description != null) ...[
                 const SizedBox(height: AppSpacing.labelGap),

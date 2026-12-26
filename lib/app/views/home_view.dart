@@ -10,6 +10,7 @@ import '../controllers/maintenance_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../design_system/components/app_home_widgets.dart';
 import '../design_system/components/app_home_insights.dart';
+import '../design_system/components/app_notice.dart';
 import '../design_system/components/app_surface.dart';
 import '../design_system/components/app_detail_page.dart';
 import '../design_system/components/app_equal_height_grid.dart';
@@ -99,49 +100,20 @@ class HomeView extends StatelessWidget {
                 if (overview.dueCount > 0)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
-                    child: AppSurface(
+                    child: AppNotice(
                       key: const ValueKey('home-maintenance-alert'),
-                      padding: AppInsets.notice,
-                      color: palette.warningSurface,
+                      icon: Icons.warning_amber_rounded,
+                      title:
+                          '${'Maintenance'.tx} · ${'Due'.tx}: ${overview.dueCount}',
+                      message:
+                          maintenanceItems.first.customType ??
+                          maintenanceItems.first.type.label,
                       onTap: () => Navigator.of(context).push<void>(
                         MaterialPageRoute(
                           builder: (_) => MaintenanceFormView(
                             entry: maintenanceItems.first,
                           ),
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.warning_amber_rounded,
-                            color: palette.warningForeground,
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${'Maintenance'.tx} · ${'Due'.tx}: ${overview.dueCount}',
-                                  style: text.titleSmall?.copyWith(
-                                    color: palette.warningForeground,
-                                  ),
-                                ),
-                                TrText(
-                                  maintenanceItems.first.customType ??
-                                      maintenanceItems.first.type.label,
-                                  style: text.bodySmall?.copyWith(
-                                    color: palette.warningForeground,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            color: palette.warningForeground,
-                          ),
-                        ],
                       ),
                     ),
                   ),
@@ -413,7 +385,7 @@ class HomeView extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: text.titleLarge?.copyWith(
                             color: palette.primaryText,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -477,41 +449,10 @@ class HomeView extends StatelessWidget {
     AppPalette palette,
     TextTheme text,
   ) {
-    return Container(
-      padding: AppInsets.notice,
-      decoration: BoxDecoration(
-        color: palette.analyticsSurface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.local_gas_station_outlined,
-            color: palette.analyticsForeground,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TrText(
-                  'Refill Reminder',
-                  style: text.titleSmall?.copyWith(
-                    color: palette.analyticsForeground,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                TrText(
-                  'Your refill interval threshold has been crossed.',
-                  style: text.bodySmall?.copyWith(
-                    color: palette.analyticsForeground,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return const AppNotice(
+      icon: Icons.local_gas_station_outlined,
+      title: 'Refill Reminder',
+      message: 'Your refill interval threshold has been crossed.',
     );
   }
 
@@ -547,7 +488,7 @@ class HomeView extends StatelessWidget {
         : isDue
         ? 'Due'.tx
         : 'Upcoming'.tx;
-    final statusColor = isDue ? palette.error : palette.success;
+    final statusColor = isDue ? palette.primaryText : palette.secondaryText;
     final statusIcon = isDue
         ? Icons.warning_amber_rounded
         : Icons.check_circle_outline_rounded;
@@ -581,7 +522,6 @@ class HomeView extends StatelessWidget {
         builder: (context) => AppDetailPage(
           title: 'Average Mileage',
           child: AppSurface(
-            backgroundIcon: Icons.speed_rounded,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

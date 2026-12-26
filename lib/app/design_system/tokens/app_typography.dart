@@ -1,117 +1,99 @@
 import 'package:flutter/material.dart';
 
-/// Bundled typefaces keep the same hierarchy online and offline.
+/// Afridi Studio typography, bundled so the hierarchy is identical offline.
 ///
-/// Manrope gives page and section headings a rounded character. Inter keeps
-/// controls, long text, and numbers legible at compact sizes. Unsupported scripts
-/// continue through Flutter's platform font fallback (Chinese, Hindi, Bengali).
+/// Manrope: display, headings and the hero metric (600–800).
+/// Inter: body, labels, controls, tables and figures (400–600, 700 emphasis),
+/// with tabular lining numerals so changing readings keep their width.
+/// Unsupported scripts (Chinese, Hindi, Bengali) continue through Flutter's
+/// platform font fallback.
+///
+/// Studio scale → Material roles (size/line height):
+/// display 48/56 → displayLarge · mobile display 32/40 → displaySmall ·
+/// h1 36/44 → headlineLarge · h2 28/36 → headlineMedium · h3 22/30 →
+/// headlineSmall · title 18/26 → titleLarge · body 16/24 → bodyLarge ·
+/// secondary 14/20 → bodyMedium · label 12/16 → bodySmall/labelMedium.
 abstract final class AppTypography {
   static const bodyFamily = 'Inter';
   static const headingFamily = 'Manrope';
   static const List<FontFeature> _tabular = [FontFeature.tabularFigures()];
 
-  /// Numeric summaries use consistent digit widths, including smaller cards.
+  static double _h(double size, double line) => line / size;
+
+  /// Inter tabular figures for metric cards and comparable data.
   static TextStyle? metric(TextStyle? base) => base?.copyWith(
     fontFamily: bodyFamily,
     fontFeatures: _tabular,
-    letterSpacing: -0.4,
+    letterSpacing: -0.2,
     fontWeight: FontWeight.w700,
   );
 
-  /// Preserve the active ColorScheme's semantic text colors in every preset.
+  /// Manrope tabular figures for the single hero reading on a screen.
+  static TextStyle? heroMetric(TextStyle? base) => base?.copyWith(
+    fontFamily: headingFamily,
+    fontFeatures: _tabular,
+    fontWeight: FontWeight.w700,
+  );
+
+  /// Preserve the active ColorScheme's semantic text colors.
   static TextTheme build(TextTheme base) {
     final text = base.apply(fontFamily: bodyFamily);
+    TextStyle? heading(
+      TextStyle? style,
+      double size,
+      double line,
+      FontWeight weight,
+      double tracking,
+    ) => style?.copyWith(
+      fontFamily: headingFamily,
+      fontSize: size,
+      height: _h(size, line),
+      fontWeight: weight,
+      letterSpacing: tracking,
+      fontFeatures: _tabular,
+    );
+    TextStyle? body(
+      TextStyle? style,
+      double size,
+      double line,
+      FontWeight weight, {
+      double tracking = 0,
+    }) => style?.copyWith(
+      fontSize: size,
+      height: _h(size, line),
+      fontWeight: weight,
+      letterSpacing: tracking,
+      fontFeatures: _tabular,
+    );
+
     return text.copyWith(
-      displayLarge: metric(
-        text.displayLarge,
-      )?.copyWith(fontSize: 44, height: 1.12, letterSpacing: -1.2),
-      displayMedium: metric(
-        text.displayMedium,
-      )?.copyWith(fontSize: 40, height: 1.15, letterSpacing: -1),
-      displaySmall: metric(
-        text.displaySmall,
-      )?.copyWith(fontSize: 36, height: 1.17, letterSpacing: -0.8),
-      headlineLarge: text.headlineLarge?.copyWith(
-        fontFamily: headingFamily,
-        fontSize: 32,
-        height: 1.2,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.8,
+      displayLarge: heading(text.displayLarge, 48, 56, FontWeight.w700, -1.2),
+      displayMedium: heading(text.displayMedium, 40, 48, FontWeight.w700, -1),
+      displaySmall: heading(text.displaySmall, 32, 40, FontWeight.w700, -0.6),
+      headlineLarge: heading(text.headlineLarge, 36, 44, FontWeight.w700, -0.8),
+      headlineMedium: heading(
+        text.headlineMedium,
+        28,
+        36,
+        FontWeight.w700,
+        -0.5,
       ),
-      headlineMedium: text.headlineMedium?.copyWith(
-        fontFamily: headingFamily,
-        fontSize: 26,
-        height: 1.25,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.5,
+      headlineSmall: heading(text.headlineSmall, 22, 30, FontWeight.w700, -0.3),
+      titleLarge: heading(text.titleLarge, 18, 26, FontWeight.w700, -0.1),
+      titleMedium: body(text.titleMedium, 16, 24, FontWeight.w600),
+      titleSmall: body(text.titleSmall, 14, 20, FontWeight.w600),
+      bodyLarge: body(text.bodyLarge, 16, 24, FontWeight.w400),
+      bodyMedium: body(text.bodyMedium, 14, 20, FontWeight.w400),
+      bodySmall: body(text.bodySmall, 12, 16, FontWeight.w400, tracking: 0.1),
+      labelLarge: body(text.labelLarge, 14, 20, FontWeight.w600),
+      labelMedium: body(
+        text.labelMedium,
+        12,
+        16,
+        FontWeight.w600,
+        tracking: 0.1,
       ),
-      headlineSmall: text.headlineSmall?.copyWith(
-        fontFamily: headingFamily,
-        fontSize: 22,
-        height: 1.27,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
-      ),
-      titleLarge: text.titleLarge?.copyWith(
-        fontFamily: headingFamily,
-        fontSize: 20,
-        height: 1.3,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.2,
-      ),
-      titleMedium: text.titleMedium?.copyWith(
-        fontSize: 17,
-        height: 1.35,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-        fontFeatures: _tabular,
-      ),
-      titleSmall: text.titleSmall?.copyWith(
-        fontSize: 15,
-        height: 1.35,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-        fontFeatures: _tabular,
-      ),
-      bodyLarge: text.bodyLarge?.copyWith(
-        fontSize: 15,
-        height: 1.5,
-        fontWeight: FontWeight.w400,
-        letterSpacing: 0,
-        fontFeatures: _tabular,
-      ),
-      bodyMedium: text.bodyMedium?.copyWith(
-        fontSize: 14,
-        height: 1.45,
-        fontWeight: FontWeight.w400,
-        letterSpacing: 0,
-        fontFeatures: _tabular,
-      ),
-      bodySmall: text.bodySmall?.copyWith(
-        fontSize: 12,
-        height: 1.45,
-        fontWeight: FontWeight.w400,
-        letterSpacing: 0.1,
-        fontFeatures: _tabular,
-      ),
-      labelLarge: text.labelLarge?.copyWith(
-        fontSize: 14,
-        height: 1.3,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-      ),
-      labelMedium: text.labelMedium?.copyWith(
-        fontSize: 12,
-        height: 1.35,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.1,
-      ),
-      labelSmall: text.labelSmall?.copyWith(
-        fontSize: 11,
-        height: 1.35,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.1,
-      ),
+      labelSmall: body(text.labelSmall, 12, 16, FontWeight.w500, tracking: 0.1),
     );
   }
 }

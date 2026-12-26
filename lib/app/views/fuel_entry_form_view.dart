@@ -121,8 +121,8 @@ class _FuelEntryFormViewState extends State<FuelEntryFormView> {
       formKey: _formKey,
       saveLabel: widget.entry == null ? 'Save Entry' : 'Update Entry',
       onSave: _save,
-      actionColor: foreground,
-      onActionColor: palette.fuelSurface,
+      actionColor: palette.primaryAccent,
+      onActionColor: palette.onPrimaryAccent,
       children: [
         AppFormIntro(
           title: activeBike?.name ?? 'Log Refuel'.tx,
@@ -216,8 +216,8 @@ class _FuelEntryFormViewState extends State<FuelEntryFormView> {
                 AppMotion.standard,
               ),
               sizeCurve: AppMotion.standardCurve,
-              firstCurve: Curves.easeOut,
-              secondCurve: Curves.easeIn,
+              firstCurve: AppMotion.enterCurve,
+              secondCurve: AppMotion.exitCurve,
               crossFadeState: _showOptional
                   ? CrossFadeState.showSecond
                   : CrossFadeState.showFirst,

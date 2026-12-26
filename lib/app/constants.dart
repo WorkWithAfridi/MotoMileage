@@ -51,6 +51,10 @@ extension MaintenanceTypeX on MaintenanceType {
   }
 }
 
+/// Appearance follows the system by default; riders can pin light or dark.
+enum AppThemeMode { system, light, dark }
+
+/// Legacy colour presets, kept only so older settings and backups parse.
 enum AppThemePreset {
   midnightTeal,
   oceanLight,

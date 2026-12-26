@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'studio_palettes.dart';
+
 /// Semantic color roles shared by every theme in the redesign.
 ///
 /// Feature widgets read colors from this extension rather than from
@@ -37,6 +39,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.warning,
     required this.error,
     required this.disabled,
+    required this.surfaceSubtle,
+    required this.borderStrong,
+    required this.focus,
+    required this.onPrimaryAccent,
+    required this.textDisabled,
   });
 
   final Color background;
@@ -69,6 +76,21 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color error;
   final Color disabled;
 
+  /// Secondary fill for fields, tracks and icon badges.
+  final Color surfaceSubtle;
+
+  /// Field outlines and meaningful non-text boundaries (3:1).
+  final Color borderStrong;
+
+  /// Keyboard focus ring.
+  final Color focus;
+
+  /// Foreground on [primaryAccent] (ink) fills.
+  final Color onPrimaryAccent;
+
+  /// Copy and glyphs on inactive controls only.
+  final Color textDisabled;
+
   @override
   AppPalette copyWith({
     Color? background,
@@ -100,6 +122,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? warning,
     Color? error,
     Color? disabled,
+    Color? surfaceSubtle,
+    Color? borderStrong,
+    Color? focus,
+    Color? onPrimaryAccent,
+    Color? textDisabled,
   }) {
     return AppPalette(
       background: background ?? this.background,
@@ -132,6 +159,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
       warning: warning ?? this.warning,
       error: error ?? this.error,
       disabled: disabled ?? this.disabled,
+      surfaceSubtle: surfaceSubtle ?? this.surfaceSubtle,
+      borderStrong: borderStrong ?? this.borderStrong,
+      focus: focus ?? this.focus,
+      onPrimaryAccent: onPrimaryAccent ?? this.onPrimaryAccent,
+      textDisabled: textDisabled ?? this.textDisabled,
     );
   }
 
@@ -175,6 +207,11 @@ class AppPalette extends ThemeExtension<AppPalette> {
       warning: mix(warning, other.warning),
       error: mix(error, other.error),
       disabled: mix(disabled, other.disabled),
+      surfaceSubtle: mix(surfaceSubtle, other.surfaceSubtle),
+      borderStrong: mix(borderStrong, other.borderStrong),
+      focus: mix(focus, other.focus),
+      onPrimaryAccent: mix(onPrimaryAccent, other.onPrimaryAccent),
+      textDisabled: mix(textDisabled, other.textDisabled),
     );
   }
 }
@@ -189,36 +226,7 @@ AppPalette appPaletteOf(BuildContext context) {
   return palette ?? _fallbackPalette;
 }
 
-/// A neutral fallback used only when a theme was built without the extension
-/// (e.g. an isolated widget test that supplies a bare ThemeData).
-const AppPalette _fallbackPalette = AppPalette(
-  background: Color(0xFFFFFFFF),
-  surface: Color(0xFFF6F5F8),
-  elevatedSurface: Color(0xFFFFFFFF),
-  primaryText: Color(0xFF211D28),
-  secondaryText: Color(0xFF77727F),
-  tertiaryText: Color(0xFF9A95A2),
-  outline: Color(0xFFE6E3EC),
-  primaryAccent: Color(0xFF8B5CF6),
-  accentSurface: Color(0xFFF2EDFC),
-  accentForeground: Color(0xFF51338D),
-  heroBackground: Color(0xFFF2EDFC),
-  heroForeground: Color(0xFF51338D),
-  fuelSurface: Color(0xFFFFF4D8),
-  fuelForeground: Color(0xFF78520B),
-  maintenanceSurface: Color(0xFFEAF6ED),
-  maintenanceForeground: Color(0xFF39744F),
-  analyticsSurface: Color(0xFFEAF6FD),
-  analyticsForeground: Color(0xFF246E9B),
-  expenseSurface: Color(0xFFFFF4D8),
-  expenseForeground: Color(0xFF78520B),
-  navigationBackground: Color(0xFF21113F),
-  navigationInactive: Color(0xFF39265C),
-  navigationActive: Color(0xFFFFFFFF),
-  success: Color(0xFF2E7D32),
-  warning: Color(0xFFB26A00),
-  warningSurface: Color(0xFFF9E5E5),
-  warningForeground: Color(0xFFC62828),
-  error: Color(0xFFC62828),
-  disabled: Color(0xFFBDB8C6),
-);
+/// Fallback used only when a theme was built without the extension (e.g. an
+/// isolated widget test that supplies a bare ThemeData): the Studio light
+/// palette.
+final AppPalette _fallbackPalette = StudioPalettes.light;

@@ -49,8 +49,8 @@ class SettingsController extends GetxController {
     );
   }
 
-  Future<void> updateThemePreset(AppThemePreset preset) {
-    return updateSettings(settings.value.copyWith(themePreset: preset));
+  Future<void> updateThemeMode(AppThemeMode mode) {
+    return updateSettings(settings.value.copyWith(themeMode: mode));
   }
 
   Future<void> updateLanguageCode(String languageCode) async {

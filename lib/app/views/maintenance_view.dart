@@ -5,6 +5,7 @@ import '../constants.dart';
 import '../controllers/bike_controller.dart';
 import '../controllers/fuel_controller.dart';
 import '../controllers/maintenance_controller.dart';
+import '../design_system/components/app_notice.dart';
 import '../design_system/components/app_home_widgets.dart';
 import '../design_system/theme/app_palette.dart';
 import '../design_system/tokens/app_metrics.dart';
@@ -51,7 +52,7 @@ class MaintenanceView extends GetView<MaintenanceController> {
           AnimatedSwitcher(
             duration: AppMotion.durationFor(context, AppMotion.standard),
             switchInCurve: AppMotion.standardCurve,
-            switchOutCurve: Curves.easeInCubic,
+            switchOutCurve: AppMotion.exitCurve,
             child: entries.isEmpty
                 ? KeyedSubtree(
                     key: const ValueKey('maintenance-empty'),
@@ -109,11 +110,9 @@ class MaintenanceView extends GetView<MaintenanceController> {
         : isDue
         ? Icons.warning_amber_rounded
         : Icons.schedule_rounded;
-    final statusColor = completed
-        ? palette.success
-        : isDue
-        ? palette.error
-        : palette.primaryAccent;
+    final statusColor = completed || !isDue
+        ? palette.secondaryText
+        : palette.primaryText;
     final progress = !completed && dueAt > 0
         ? (currentOdometer / dueAt).clamp(0.0, 1.0)
         : null;
@@ -164,45 +163,10 @@ class MaintenanceView extends GetView<MaintenanceController> {
     required AppPalette palette,
     required TextTheme text,
   }) {
-    return Container(
-      padding: AppInsets.notice,
-      decoration: BoxDecoration(
-        color: palette.warningSurface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-      ),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: palette.warningForeground.withValues(alpha: 0.18),
-            child: Icon(
-              Icons.warning_amber_rounded,
-              color: palette.warningForeground,
-              size: AppIconSize.md,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TrText(
-                  '$count maintenance reminder(s)',
-                  style: text.titleMedium?.copyWith(
-                    color: palette.warningForeground,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                TrText(
-                  'Your bike has crossed next due odometer.',
-                  style: text.bodySmall?.copyWith(
-                    color: palette.warningForeground,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return AppNotice(
+      icon: Icons.warning_amber_rounded,
+      title: '$count maintenance reminder(s)',
+      message: 'Your bike has crossed next due odometer.',
     );
   }
 }

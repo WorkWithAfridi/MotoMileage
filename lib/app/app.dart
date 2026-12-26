@@ -16,22 +16,11 @@ class MotoMileageApp extends StatelessWidget {
     final settingsController = Get.find<SettingsController>();
 
     return Obx(() {
-      final theme = AppTheme.fromPreset(
-        settingsController.settings.value.themePreset,
-      );
+      final settings = settingsController.settings.value;
+      final themeMode = AppTheme.themeModeOf(settings.themeMode);
       final locale = AppTranslations.resolveLocale(
-        settingsController.settings.value.languageCode,
+        settings.languageCode,
         Get.deviceLocale,
-      );
-      final isDark = theme.brightness == Brightness.dark;
-      final overlayStyle = SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor: theme.colorScheme.surface,
-        systemNavigationBarIconBrightness: isDark
-            ? Brightness.light
-            : Brightness.dark,
       );
       return GetMaterialApp(
         title: 'Moto Mileage',
@@ -41,12 +30,24 @@ class MotoMileageApp extends StatelessWidget {
         supportedLocales: AppTranslations.supportedLocales,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         debugShowCheckedModeBanner: false,
-        theme: theme,
-        darkTheme: theme,
-        themeMode: ThemeMode.light,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: themeMode,
         builder: (context, child) {
+          final theme = Theme.of(context);
+          final isDark = theme.brightness == Brightness.dark;
           return AnnotatedRegion<SystemUiOverlayStyle>(
-            value: overlayStyle,
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
+              statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+              systemNavigationBarColor: theme.colorScheme.surface,
+              systemNavigationBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
+            ),
             child: child ?? const SizedBox.shrink(),
           );
         },

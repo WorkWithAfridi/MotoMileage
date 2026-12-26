@@ -84,8 +84,6 @@ class _TipsViewState extends State<TipsView> {
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.cardGap),
               child: AppSurface(
-                backgroundIcon: icon,
-                iconColor: foreground,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -103,7 +101,7 @@ class _TipsViewState extends State<TipsView> {
                             '${index + 1}. ${tips[index].title}',
                             style: text.titleMedium?.copyWith(
                               color: palette.primaryText,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.sm),

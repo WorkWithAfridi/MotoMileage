@@ -1,3 +1,5 @@
+> **Superseded (2026-12-26):** the app now follows the ZORA black-and-white system. See `docs/design/DESIGN_SYSTEM.md` and `docs/agents/DECISIONS.md`. This folder is kept as history.
+
 # Design System
 
 Location: `lib/app/design_system/`. Adapted to the existing `lib/app/theme/` and

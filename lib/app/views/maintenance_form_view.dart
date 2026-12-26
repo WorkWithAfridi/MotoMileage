@@ -110,8 +110,8 @@ class _MaintenanceFormViewState extends State<MaintenanceFormView> {
           ? 'Save Maintenance'
           : 'Update Maintenance',
       onSave: _save,
-      actionColor: foreground,
-      onActionColor: palette.maintenanceSurface,
+      actionColor: palette.primaryAccent,
+      onActionColor: palette.onPrimaryAccent,
       children: [
         AppFormIntro(
           title: activeBike?.name ?? 'Record Service'.tx,

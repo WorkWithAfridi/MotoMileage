@@ -112,15 +112,25 @@ class _HomeShellViewState extends State<HomeShellView> {
         context,
         AppMotion.standard,
       );
+      final wide = MediaQuery.sizeOf(context).width >= 600;
+      final navDestinations = [
+        for (var i = 0; i < _destinations.length; i++)
+          AppNavDestination(
+            icon: _icons[i],
+            activeIcon: _activeIcons[i],
+            label: _destinations[i].tx,
+            semanticLabel: _destinations[i].tx,
+          ),
+      ];
+      void selectTab(int value) => setState(() => _index = value);
 
       return Scaffold(
-        extendBody: true,
         appBar: (!hasBikes || _index != 0)
             ? AppBar(
                 title: hasBikes
                     ? InkWell(
                         key: _bikeSelectorKey,
-                        borderRadius: BorderRadius.circular(AppRadii.sm),
+                        borderRadius: BorderRadius.circular(AppRadii.control),
                         onTap: () => _showBikeSelectorMenu(
                           context,
                           bikeController: bikeController,
@@ -140,11 +150,8 @@ class _HomeShellViewState extends State<HomeShellView> {
                                       ? 'Select Bike'
                                       : '${activeBike.name} (${activeBike.model})',
                                   overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        color: palette.primaryText,
-                                      ),
+                                  style: Theme.of(context).textTheme.titleLarge
+                                      ?.copyWith(color: palette.primaryText),
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.xs),
@@ -156,10 +163,7 @@ class _HomeShellViewState extends State<HomeShellView> {
                           ),
                         ),
                       )
-                    : const TrText(
-                        'Moto Mileage',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
+                    : const TrText('Moto Mileage'),
                 actions: [
                   IconButton(
                     tooltip: 'Add Bike'.tx,
@@ -269,26 +273,34 @@ class _HomeShellViewState extends State<HomeShellView> {
                   ),
                 ),
               )
-            : AnimatedSwitcher(
-                duration: transitionDuration,
-                switchInCurve: AppMotion.standardCurve,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) {
-                  final offset = Tween<Offset>(
-                    begin: const Offset(0.02, 0),
-                    end: Offset.zero,
-                  ).animate(animation);
-                  return FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(position: offset, child: child),
-                  );
-                },
-                child: SafeArea(
-                  top: _index == 0,
-                  bottom: false,
-                  child: KeyedSubtree(
-                    key: ValueKey(_index),
-                    child: _tabs[_index],
+            : _withRail(
+                wide: wide,
+                rail: AppNavigationRail(
+                  destinations: navDestinations,
+                  selectedIndex: _index,
+                  onDestinationSelected: selectTab,
+                ),
+                child: AnimatedSwitcher(
+                  duration: transitionDuration,
+                  switchInCurve: AppMotion.standardCurve,
+                  switchOutCurve: AppMotion.exitCurve,
+                  transitionBuilder: (child, animation) {
+                    final offset = Tween<Offset>(
+                      begin: const Offset(0.02, 0),
+                      end: Offset.zero,
+                    ).animate(animation);
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(position: offset, child: child),
+                    );
+                  },
+                  child: SafeArea(
+                    top: _index == 0,
+                    bottom: false,
+                    child: KeyedSubtree(
+                      key: ValueKey(_index),
+                      child: _tabs[_index],
+                    ),
                   ),
                 ),
               ),
@@ -297,7 +309,7 @@ class _HomeShellViewState extends State<HomeShellView> {
             : AnimatedSwitcher(
                 duration: transitionDuration,
                 switchInCurve: AppMotion.enterCurve,
-                switchOutCurve: Curves.easeIn,
+                switchOutCurve: AppMotion.exitCurve,
                 layoutBuilder: (currentChild, previousChildren) {
                   return Stack(
                     alignment: Alignment.bottomRight,
@@ -312,30 +324,36 @@ class _HomeShellViewState extends State<HomeShellView> {
                 },
                 child: _buildFabForIndex(context, index: _index),
               ),
-        bottomNavigationBar: !hasBikes
+        bottomNavigationBar: !hasBikes || wide
             ? null
-            : SafeArea(
-                minimum: AppInsets.navigation,
-                child: SizedBox(
-                  height: 68,
+            : ColoredBox(
+                color: palette.navigationBackground,
+                child: SafeArea(
+                  top: false,
                   child: AppFloatingNavigation(
-                    destinations: [
-                      for (var i = 0; i < _destinations.length; i++)
-                        AppNavDestination(
-                          icon: _icons[i],
-                          activeIcon: _activeIcons[i],
-                          label: _destinations[i].tx,
-                          semanticLabel: _destinations[i].tx,
-                        ),
-                    ],
+                    destinations: navDestinations,
                     selectedIndex: _index,
-                    onDestinationSelected: (value) =>
-                        setState(() => _index = value),
+                    onDestinationSelected: selectTab,
                   ),
                 ),
               ),
       );
     });
+  }
+
+  Widget _withRail({
+    required bool wide,
+    required Widget rail,
+    required Widget child,
+  }) {
+    if (!wide) return child;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SafeArea(right: false, child: rail),
+        Expanded(child: child),
+      ],
+    );
   }
 
   Widget _buildFabForIndex(BuildContext context, {required int index}) {

@@ -26,9 +26,10 @@ Primary stack:
 - `lib/app/services/` contains storage, backup, export, and demo-data utilities.
 - `lib/app/controllers/` coordinates app state, business rules, and derived metrics.
 - `lib/app/views/` contains screens, sheets, and reusable widgets.
-- `lib/app/theme/` contains app theme presets.
+- `lib/app/theme/` contains `AppTheme`, which maps the ZORA palette onto Material 3 for light and dark.
+- `lib/app/design_system/` contains tokens (including generated ZORA tokens), the `AppPalette` theme extension and shared components.
 - `lib/app/utils/` contains formatting and asset helpers.
-- `test/` currently has a placeholder widget test; add targeted tests when business logic changes.
+- `test/` covers controllers, backup, localization and the design system (theme, typography, spacing, flat surfaces); add targeted tests when business logic or shared UI changes.
 - Platform folders (`android`, `ios`, `macos`, `linux`, `windows`, `web`) are Flutter-generated unless explicitly changed for platform behavior.
 
 ## Architecture Rules
@@ -68,14 +69,21 @@ When adding persistent data:
 
 ## UI Guidance
 
-- Match the existing Material 3/GetX style in `lib/app/views`.
-- Reuse existing widgets from `lib/app/views/widgets` before adding new UI primitives.
+The app follows the **ZORA Design Skill** (v2.1.0, installed at `.agents/skills/zora-studio/`). For UI work read `docs/design/DESIGN_SYSTEM.md`, `docs/design/tokens.json` and the skill's `references/` before changing screens or components.
+
+- **Black and white only.** Every app-owned colour is black, white or an equal-channel gray, including focus, status, charts and illustrations made from UI primitives. Only media (the app icon, store badges, screenshots) keeps its own colours. `test/theme_test.dart` fails on any chromatic role.
+- **Tokens flow one way:** `docs/design/tokens.json` → `python .agents/skills/zora-studio/scripts/studio.py tokens --tokens docs/design/tokens.json --out lib/app/design_system/tokens/generated --format dart` → `StudioPalettes` (`lib/app/design_system/theme/studio_palettes.dart`) → `AppPalette` ThemeExtension → `AppTheme`. Never edit the generated file; never put raw colours in views or components.
+- **Themes:** one design in light and dark, chosen by `AppSettings.themeMode` (System / Light / Dark, default System). Legacy `themePreset` values remain readable only to migrate older settings to the matching brightness.
+- **Typography:** Manrope for headings and the hero metric, Inter for body, controls and figures, tabular numerals for compared values. Use `TextTheme` roles and `AppTypography.metric` / `heroMetric`; cap weights at 700.
+- **Status without colour:** convey due, overdue, success and errors through wording, glyphs, outlines and position. Use `AppNotice` for attention banners and the outlined status chip in `AppMaintenanceTile`. Charts separate series by lightness steps (`AppChartColors.monoRamp`), gaps and text legends.
+- **Primary action is ink:** filled buttons, the FAB and the selected nav indicator use the inverse fill (`primaryAccent` / `onPrimaryAccent`). Secondary actions are outlined or quiet. Keyboard focus must stay visible: ink overlay plus a 2 dp ring (an inset paper ring on ink fills).
+- Reuse existing widgets from `lib/app/views/widgets` and `lib/app/design_system/components` before adding new UI primitives: `AppSurface`, `AppIconBadge`, `AppPageHeader`, `AppMetricCard`, `AppNotice`, `AppSettingsSection`, `AppChartCard`.
 - Open bike, fuel, and maintenance add/edit flows with `AppFormPage`, using `AppFormIntro`, `AppFormSection`, and the persistent Save/Cancel bar. Use `AppDetailPage` for explanatory content. Both keep app-bar back navigation and keyboard-safe scrolling. Do not use modal bottom sheets for these flows.
-- Use app theme colors and text styles instead of hard-coded visual systems.
-- Use semantic `AppSpacing` roles and `AppInsets`: page/card insets 20 px, card/form gaps 16 px, grid gaps 12 px, section gaps 32 px. Compact details and menu rows use their explicit compact insets. Let each card own its padding; do not add nested padding or trailing gaps that duplicate it.
-- Use the homepage as the visual reference: semantic feature colors, rounded panels, oversized low-opacity background icons, generous card padding, clear section headings, and shared spacing tokens. Reuse `AppSurface`, `AppIconBadge`, `AppPageHeader`, `AppMetricCard`, and `AppSettingsSection` across pages and forms.
+- Navigation: the flat docked `AppFloatingNavigation` bar on phones and `AppNavigationRail` from 600 dp; labels always visible.
+- Geometry: radii compact 8, control 12, card 16, modal 24, pill. Use semantic `AppSpacing` roles and `AppInsets`: page/card insets 20 px, card/form gaps 16 px, grid gaps 12 px, section gaps 32 px. Let each card own its padding; do not add nested padding or trailing gaps that duplicate it. Touch targets are at least 48 dp.
 - Card grids must size every card to the tallest natural card in that entire grid, across all rows. Reuse `AppEqualHeightGrid`; do not use masonry layouts or fixed heights for card grids.
-- Keep every surface flat. Do not add elevation, drop shadows, or gradients to cards, navigation, buttons, menus, dialogs, sheets, or suggestions; use color and spacing to separate content.
+- Keep every surface flat. Do not add elevation, drop shadows, gradients or decorative watermark artwork to cards, navigation, buttons, menus, dialogs, sheets, or suggestions; separate content with the canvas/surface contrast, hairline borders and spacing.
+- Motion: 100/180/250/350 ms with the ZORA standard, enter and exit curves (`AppMotion`), no overshoot, and zero duration when the system disables animations.
 - Make mobile layouts dense, readable, and practical for repeated logging.
 - Promotional screenshots live under `assets/MotoMileage - Promotional Images/`; app store badges live under `assets/png/`.
 

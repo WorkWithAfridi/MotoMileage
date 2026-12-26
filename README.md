@@ -1,7 +1,7 @@
 # Moto Mileage
 
 <div align="center">
-  <img src="assets/readme/motomileage-cover-pitlane.png" alt="Moto Mileage cover showing the dashboard and fuel log in phone mockups" width="100%" />
+  <img src="assets/readme/motomileage-cover.png" alt="Moto Mileage cover: the odometer app icon, the line &quot;Every ride, on the record.&quot;, and the home and fuel screens in light and dark themes" width="100%" />
 
   <p><strong>A private, offline-first logbook for motorcycle fuel, mileage, costs, and maintenance.</strong></p>
 </div>
@@ -10,7 +10,7 @@ Moto Mileage helps riders keep a clear record of each bike’s running costs and
 
 ## App screenshots
 
-Captured on the Pixel 10 Pro Android emulator using the app’s local demo data.
+Rendered from the app’s own widgets in a Flutter test, using the local demo data. Top row: light theme. Bottom row: dark theme.
 
 <table>
   <tr>
@@ -19,19 +19,19 @@ Captured on the Pixel 10 Pro Android emulator using the app’s local demo data.
     <th>Maintenance</th>
   </tr>
   <tr>
-    <td align="center"><img src="assets/readme/screenshots/dashboard-android.png" width="224" height="500" alt="Moto Mileage home dashboard" /></td>
-    <td align="center"><img src="assets/readme/screenshots/fuel-history-android.png" width="224" height="500" alt="Moto Mileage fuel history" /></td>
-    <td align="center"><img src="assets/readme/screenshots/maintenance-android.png" width="224" height="500" alt="Moto Mileage maintenance history" /></td>
+    <td align="center"><img src="assets/readme/screenshots/home.png" width="224" height="448" alt="Moto Mileage home dashboard" /></td>
+    <td align="center"><img src="assets/readme/screenshots/fuel-history.png" width="224" height="448" alt="Moto Mileage fuel history" /></td>
+    <td align="center"><img src="assets/readme/screenshots/maintenance.png" width="224" height="448" alt="Moto Mileage maintenance history" /></td>
   </tr>
   <tr>
     <th>Insights and mileage trends</th>
     <th>Fuel station report</th>
-    <th>Appearance themes</th>
+    <th>Theme: System, Light, Dark</th>
   </tr>
   <tr>
-    <td align="center"><img src="assets/readme/screenshots/insights-android.png" width="224" height="500" alt="Moto Mileage insights and mileage trend" /></td>
-    <td align="center"><img src="assets/readme/screenshots/station-report-android.png" width="224" height="500" alt="Moto Mileage fuel station report" /></td>
-    <td align="center"><img src="assets/readme/screenshots/appearance-android.png" width="224" height="500" alt="Moto Mileage appearance theme gallery" /></td>
+    <td align="center"><img src="assets/readme/screenshots/insights.png" width="224" height="448" alt="Moto Mileage insights and mileage trend" /></td>
+    <td align="center"><img src="assets/readme/screenshots/station-report.png" width="224" height="448" alt="Moto Mileage fuel station report" /></td>
+    <td align="center"><img src="assets/readme/screenshots/appearance.png" width="224" height="448" alt="Moto Mileage theme picker with System, Light, and Dark options" /></td>
   </tr>
 </table>
 
@@ -47,7 +47,7 @@ Captured on the Pixel 10 Pro Android emulator using the app’s local demo data.
 - **Refill reminders:** Set a preferred distance interval between refills.
 - **CSV export and JSON backup:** Export fuel records to CSV, or back up bikes, settings, fuel logs, and maintenance records to JSON for sharing or later restore.
 - **Demo data and tips:** Populate sample bikes and records to explore the app, and browse motorcycle care tips.
-- **Personalization:** Choose from eight distinct riding-inspired palettes, set currency and decimal precision, and use English, Simplified Chinese, Hindi, Spanish, French, Bengali, Portuguese, Russian, or Indonesian.
+- **Personalization:** A black-and-white design (ZORA) in light and dark, following your device or pinned to either; set currency and decimal precision, and use English, Simplified Chinese, Hindi, Spanish, French, Bengali, Portuguese, Russian, or Indonesian.
 
 ## First launch
 
@@ -73,7 +73,7 @@ The app is designed to work offline. SQLite stores values in a local key-value t
 
 ## Chart design
 
-Charts share `AppChartCard`, `AppLinePlot`, `AppBarPlot`, `AppDonutPlot`, and `AppChartProgress` in `lib/app/design_system/components/app_chart.dart`. Use semantic palette pairs (analytics, expense, fuel, maintenance) for tinted panels and their matching foregrounds. Keep headings, numeric summaries, zero baselines, subtle horizontal grids, round markers, tooltips, and date ranges consistent. Cards grow naturally with text; only plot areas have bounded heights.
+Charts share `AppChartCard`, `AppLinePlot`, `AppBarPlot`, `AppDonutPlot`, and `AppChartProgress` in `lib/app/design_system/components/app_chart.dart`. Plots draw in ink on the neutral surface; categorical series use `AppChartColors.monoRamp` lightness steps with text legends (ZORA grayscale). Keep headings, numeric summaries, zero baselines, subtle horizontal grids, round markers, tooltips, and date ranges consistent. Cards grow naturally with text; only plot areas have bounded heights.
 
 ## Typography
 
@@ -93,7 +93,7 @@ lib/
     models/                 Serializable bike, fuel, and maintenance data
     repositories/           Persistence access for domain records
     services/               Storage, backup, export, and demo data
-    theme/                  Theme presets and Material theme wiring
+    theme/                  Light/dark Material theme wiring (ZORA tokens)
     views/                  Screens, sheets, and reusable widgets
     utils/                  Formatting and asset helpers
 assets/
