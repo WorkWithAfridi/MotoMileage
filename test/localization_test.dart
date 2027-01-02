@@ -30,11 +30,11 @@ void main() {
 
   group('translation catalogs', () {
     test('every supported locale has complete static key coverage', () {
-      final englishKeys = appTranslationKeys['en']!.keys.toSet();
+      final englishKeys = AppTranslations.catalog['en']!.keys.toSet();
       const criticalSingleWordLabels = {
-        'Dashboard',
         'Fuel',
-        'Maintenance',
+        'Today',
+        'Log fuel',
         'Settings',
         'Edit',
         'Delete',
@@ -46,12 +46,12 @@ void main() {
 
       for (final code in AppTranslations.supportedLanguageCodes) {
         expect(
-          appTranslationKeys[code]!.keys.toSet(),
+          AppTranslations.catalog[code]!.keys.toSet(),
           englishKeys,
           reason: 'Static translation coverage differs for $code.',
         );
         expect(
-          appTranslationKeys[code]!.values.any((value) => value.isEmpty),
+          AppTranslations.catalog[code]!.values.any((value) => value.isEmpty),
           isFalse,
           reason: 'Empty translation found for $code.',
         );
@@ -79,7 +79,7 @@ void main() {
     });
 
     test('generated translations contain no transport placeholders', () {
-      for (final locale in appTranslationKeys.values) {
+      for (final locale in AppTranslations.catalog.values) {
         for (final value in locale.values) {
           expect(value, isNot(contains('ZXQ')));
           expect(value, isNot(contains('928374650192837465')));
@@ -95,6 +95,21 @@ void main() {
 
     expect(restored.languageCode, 'es');
     expect(system.languageCode, isNull);
+  });
+
+  testWidgets('counts in sentences use the digits of the app language', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      GetMaterialApp(
+        translations: AppTranslations(),
+        locale: const Locale('bn'),
+        home: const SizedBox(),
+      ),
+    );
+    final text = 'Expires in @days days'.txParams({'days': 9});
+    expect(text, contains('৯'));
+    expect(text, isNot(contains('9')));
   });
 
   testWidgets('translated text follows the active app locale', (tester) async {

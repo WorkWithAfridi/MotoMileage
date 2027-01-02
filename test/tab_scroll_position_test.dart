@@ -14,7 +14,7 @@ void main() {
   testWidgets('each tab restores its own scroll position after navigation', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(430, 800);
+    tester.view.physicalSize = const Size(430, 560);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -50,7 +50,7 @@ void main() {
           'id': 'service-$i',
           'bikeId': 'bike',
           'odometer': 1000 + i * 100,
-          'type': 'oilChange',
+          'type': MaintenanceType.values[i % 8].name,
           'date': DateTime(2026, 1, i + 1).toIso8601String(),
         },
     ]);
@@ -64,7 +64,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    const tabs = ['Home', 'Fuel', 'Maintenance', 'Insights', 'Settings'];
+    const tabs = ['Today', 'Service', 'Log', 'Insights'];
     final savedOffsets = <String, double>{};
     Finder verticalScroll() => find
         .byWidgetPredicate(
@@ -113,7 +113,7 @@ void main() {
 
     // Chart panning must restore independently from the Insights page itself.
     await selectTab('Insights');
-    final chart = find.byKey(const PageStorageKey('trend-scroll-Mileage'));
+    final chart = find.byKey(const PageStorageKey('trend-scroll-mileage'));
     await tester.scrollUntilVisible(chart, 150, scrollable: verticalScroll());
     await tester.pumpAndSettle();
     final insightsOffset = offset();
@@ -123,7 +123,7 @@ void main() {
     expect(chartPosition.maxScrollExtent, greaterThan(100));
     chartPosition.jumpTo(100);
     await tester.pumpAndSettle();
-    await selectTab('Home');
+    await selectTab('Today');
     await selectTab('Insights');
     expect(offset(), closeTo(insightsOffset, 1));
     expect(

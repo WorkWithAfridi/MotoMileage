@@ -3,72 +3,41 @@ import 'package:flutter/material.dart';
 import '../../localization/localized_text.dart';
 import '../theme/app_palette.dart';
 import '../tokens/app_metrics.dart';
-import 'app_surface.dart';
 
-/// A grouped settings section with an iconic header and consistent geometry.
+/// A titled group of settings, straight on the canvas.
 ///
 /// Only presentation: all controls and callbacks are supplied by the caller.
 class AppSettingsSection extends StatelessWidget {
   const AppSettingsSection({
     super.key,
     required this.title,
-    required this.icon,
     required this.children,
     this.subtitle,
-    this.iconColor,
-    this.trailing,
   });
 
   final String title;
-  final IconData icon;
   final List<Widget> children;
   final String? subtitle;
-  final Color? iconColor;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final palette = appPaletteOf(context);
     final text = Theme.of(context).textTheme;
-
-    return AppSurface(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sectionGap),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              AppIconBadge(
-                icon: icon,
-                foreground: iconColor ?? palette.primaryText,
-              ),
-              const SizedBox(width: AppSpacing.iconGap),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TrText(
-                      title,
-                      style: text.titleLarge?.copyWith(
-                        color: palette.primaryText,
-                      ),
-                    ),
-                    if (subtitle != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                        child: TrText(
-                          subtitle!,
-                          style: text.bodySmall?.copyWith(
-                            color: palette.secondaryText,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              if (trailing != null) trailing!,
-            ],
+          Semantics(
+            header: true,
+            child: TrText(title, style: text.headlineSmall),
           ),
-          const SizedBox(height: AppSpacing.contentGap),
+          if (subtitle != null)
+            TrText(
+              subtitle!,
+              style: text.bodyMedium?.copyWith(color: palette.secondaryText),
+            ),
+          const SizedBox(height: AppSpacing.md),
           ...children,
         ],
       ),
@@ -76,40 +45,48 @@ class AppSettingsSection extends StatelessWidget {
   }
 }
 
-/// A full-width action row used inside [AppSettingsSection].
-///
-/// Neutral tonal fill; pass [color] (e.g. the error role) for destructive
-/// actions. [background] is kept for API compatibility and ignored.
+/// A full-width ruled action row used inside [AppSettingsSection].
 class AppSettingsAction extends StatelessWidget {
   const AppSettingsAction({
     super.key,
     required this.label,
     required this.icon,
     required this.onPressed,
-    this.color,
-    this.background,
+    this.detail,
   });
 
   final String label;
   final IconData icon;
   final VoidCallback onPressed;
-  final Color? color;
-  final Color? background;
+  final String? detail;
 
   @override
   Widget build(BuildContext context) {
     final palette = appPaletteOf(context);
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton.tonalIcon(
-        onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: palette.surfaceSubtle,
-          foregroundColor: color ?? palette.primaryText,
+    final text = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        const Divider(height: 1),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          shape: const RoundedRectangleBorder(),
+          leading: Icon(icon),
+          title: TrText(label, style: text.titleMedium),
+          subtitle: detail == null
+              ? null
+              : TrText(
+                  detail!,
+                  style: text.bodyMedium?.copyWith(
+                    color: palette.secondaryText,
+                  ),
+                ),
+          trailing: Icon(
+            Icons.chevron_right_rounded,
+            color: palette.secondaryText,
+          ),
+          onTap: onPressed,
         ),
-        icon: Icon(icon, size: AppIconSize.md),
-        label: TrText(label, style: Theme.of(context).textTheme.labelLarge),
-      ),
+      ],
     );
   }
 }

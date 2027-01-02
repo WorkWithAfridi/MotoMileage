@@ -18,6 +18,8 @@ class AppDetailPage extends StatelessWidget {
         top: false,
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
+          // Only hides the keyboard; nothing for a screen reader to do.
+          excludeFromSemantics: true,
           onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
           child: Align(
             alignment: Alignment.topCenter,

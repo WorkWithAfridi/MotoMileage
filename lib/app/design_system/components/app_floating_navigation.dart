@@ -20,10 +20,9 @@ class AppNavDestination {
   final String? semanticLabel;
 }
 
-/// Studio bottom navigation: a flat bar docked to the surface with a hairline
-/// top border. Every destination always shows its label; the active one gets
-/// an ink indicator behind its icon and a bolder label, so selection never
-/// depends on colour alone.
+/// Bottom navigation drawn on the canvas under a hairline. Every destination
+/// always shows its label; the active one gets a short ink bar, a filled icon
+/// and a heavier label, so selection never depends on colour alone.
 ///
 /// The class name is kept from the earlier floating pill so call sites and
 /// tests stay stable. It never manages selection state or routing itself.
@@ -109,21 +108,20 @@ class _NavTab extends StatelessWidget {
               AnimatedContainer(
                 duration: duration,
                 curve: AppMotion.standardCurve,
-                width: 56,
-                height: 32,
+                width: selected ? 20 : 0,
+                height: 3,
                 decoration: BoxDecoration(
-                  color: selected
-                      ? palette.navigationActive
-                      : palette.navigationBackground,
+                  color: palette.navigationActive,
                   borderRadius: BorderRadius.circular(AppRadii.pill),
                 ),
-                child: Icon(
-                  icon,
-                  size: AppIconSize.lg,
-                  color: selected
-                      ? palette.onPrimaryAccent
-                      : palette.navigationInactive,
-                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Icon(
+                icon,
+                size: AppIconSize.lg,
+                color: selected
+                    ? palette.navigationActive
+                    : palette.navigationInactive,
               ),
               const SizedBox(height: AppSpacing.xs),
               Padding(
@@ -140,7 +138,7 @@ class _NavTab extends StatelessWidget {
                     color: selected
                         ? palette.primaryText
                         : palette.navigationInactive,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
                     letterSpacing: 0,
                   ),
                 ),

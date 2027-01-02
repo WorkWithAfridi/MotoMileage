@@ -6,6 +6,20 @@ class StorageKeys {
 
   static String fuelLogs(String bikeId) => 'fuel_logs_$bikeId';
   static String maintenance(String bikeId) => 'maintenance_$bikeId';
+  static String schedules(String bikeId) => 'schedules_$bikeId';
+  static String expenses(String bikeId) => 'expenses_$bikeId';
+  static String notes(String bikeId) => 'notes_$bikeId';
+  static String documents(String bikeId) => 'documents_$bikeId';
+
+  /// Every key that belongs to one bike. Deleting a bike removes all of them.
+  static List<String> bikeScoped(String bikeId) => [
+    fuelLogs(bikeId),
+    maintenance(bikeId),
+    schedules(bikeId),
+    expenses(bikeId),
+    notes(bikeId),
+    documents(bikeId),
+  ];
 }
 
 enum DistanceUnit { km, miles }
@@ -49,6 +63,48 @@ extension MaintenanceTypeX on MaintenanceType {
         return 'Custom';
     }
   }
+}
+
+enum ExpenseCategory {
+  insurance,
+  tax,
+  tyres,
+  parking,
+  tolls,
+  fines,
+  gear,
+  cleaning,
+  other;
+
+  String get label => switch (this) {
+    ExpenseCategory.insurance => 'Insurance',
+    ExpenseCategory.tax => 'Tax',
+    ExpenseCategory.tyres => 'Tyres',
+    ExpenseCategory.parking => 'Parking',
+    ExpenseCategory.tolls => 'Tolls',
+    ExpenseCategory.fines => 'Fines',
+    ExpenseCategory.gear => 'Riding gear',
+    ExpenseCategory.cleaning => 'Cleaning',
+    ExpenseCategory.other => 'Other cost',
+  };
+}
+
+enum DocumentType {
+  insurance,
+  registration,
+  taxToken,
+  fitness,
+  licence,
+  other;
+
+  String get label => switch (this) {
+    DocumentType.insurance => 'Insurance',
+    DocumentType.registration => 'Registration',
+    DocumentType.taxToken => 'Tax token',
+    DocumentType.fitness => 'Fitness certificate',
+    DocumentType.licence => 'Riding licence',
+    DocumentType.other => 'Other paper',
+  };
 }
 
 /// Appearance follows the system by default; riders can pin light or dark.

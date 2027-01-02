@@ -1,6 +1,12 @@
+import 'dart:convert';
+
+import '../calculations/fuel_math.dart';
 import '../constants.dart';
 import '../models/app_settings.dart';
 import '../models/bike.dart';
+import '../models/bike_document.dart';
+import '../models/bike_note.dart';
+import '../models/expense.dart';
 import '../models/fuel_log_entry.dart';
 import '../models/maintenance_entry.dart';
 import '../services/local_storage_service.dart';
@@ -23,6 +29,7 @@ class DemoDataService {
         distanceUnit: DistanceUnit.km,
         fuelUnit: FuelUnit.liters,
         createdAt: now.subtract(const Duration(days: 410)),
+        tankCapacity: 11,
       ),
       Bike(
         id: 'bike_demo_2',
@@ -33,6 +40,7 @@ class DemoDataService {
         distanceUnit: DistanceUnit.km,
         fuelUnit: FuelUnit.liters,
         createdAt: now.subtract(const Duration(days: 360)),
+        tankCapacity: 13,
       ),
       Bike(
         id: 'bike_demo_3',
@@ -43,6 +51,7 @@ class DemoDataService {
         distanceUnit: DistanceUnit.km,
         fuelUnit: FuelUnit.liters,
         createdAt: now.subtract(const Duration(days: 320)),
+        tankCapacity: 12,
       ),
       Bike(
         id: 'bike_demo_4',
@@ -53,6 +62,7 @@ class DemoDataService {
         distanceUnit: DistanceUnit.km,
         fuelUnit: FuelUnit.liters,
         createdAt: now.subtract(const Duration(days: 250)),
+        tankCapacity: 14,
       ),
       Bike(
         id: 'bike_demo_5',
@@ -63,6 +73,7 @@ class DemoDataService {
         distanceUnit: DistanceUnit.km,
         fuelUnit: FuelUnit.liters,
         createdAt: now.subtract(const Duration(days: 300)),
+        tankCapacity: 12,
       ),
     ];
 
@@ -71,7 +82,6 @@ class DemoDataService {
       decimalPrecision: 2,
       defaultDistanceUnit: DistanceUnit.km,
       defaultFuelUnit: FuelUnit.liters,
-      refillReminderInterval: 250,
       themePreset: AppThemePreset.volcanicAsh,
     );
 
@@ -80,7 +90,7 @@ class DemoDataService {
       idPrefix: 'fuel_dhaka',
       count: 22,
       startOdometer: 18240,
-      startDate: now.subtract(const Duration(days: 270)),
+      lastDate: now.subtract(const Duration(days: 2)),
       avgTripKm: 165,
       avgFuelLiters: 4.2,
       stationNames: const [
@@ -109,7 +119,7 @@ class DemoDataService {
       idPrefix: 'fuel_tour',
       count: 20,
       startOdometer: 9680,
-      startDate: now.subtract(const Duration(days: 250)),
+      lastDate: now.subtract(const Duration(days: 4)),
       avgTripKm: 190,
       avgFuelLiters: 4.5,
       stationNames: const [
@@ -137,7 +147,7 @@ class DemoDataService {
       idPrefix: 'fuel_office',
       count: 18,
       startOdometer: 24150,
-      startDate: now.subtract(const Duration(days: 230)),
+      lastDate: now.subtract(const Duration(days: 3)),
       avgTripKm: 135,
       avgFuelLiters: 3.7,
       stationNames: const [
@@ -161,7 +171,7 @@ class DemoDataService {
       idPrefix: 'fuel_district',
       count: 17,
       startOdometer: 6280,
-      startDate: now.subtract(const Duration(days: 210)),
+      lastDate: now.subtract(const Duration(days: 6)),
       avgTripKm: 220,
       avgFuelLiters: 5.0,
       stationNames: const [
@@ -190,7 +200,7 @@ class DemoDataService {
       idPrefix: 'fuel_cbr',
       count: 16,
       startOdometer: 11320,
-      startDate: now.subtract(const Duration(days: 205)),
+      lastDate: now.subtract(const Duration(days: 5)),
       avgTripKm: 175,
       avgFuelLiters: 4.3,
       stationNames: const [
@@ -219,36 +229,44 @@ class DemoDataService {
         bikeId: 'bike_demo_1',
         type: MaintenanceType.oilChange,
         odometer: 19880,
-        date: now.subtract(const Duration(days: 180)),
+        date: _dateAt(bike1Fuel, 19880),
         notes: '10W-30 synthetic oil change',
         nextDueOdometer: 21380,
+        cost: 1450,
+        workshop: 'Yamaha Service Point, Tejgaon',
+        parts: 'Yamalube 10W-40, 1 L',
       ),
       MaintenanceEntry(
         id: 'mnt_dhaka_2',
         bikeId: 'bike_demo_1',
         type: MaintenanceType.chainLube,
         odometer: 20920,
-        date: now.subtract(const Duration(days: 95)),
+        date: _dateAt(bike1Fuel, 20920),
         notes: 'Chain cleaned and lubed at home',
         nextDueOdometer: 21420,
+        cost: 180,
       ),
       MaintenanceEntry(
         id: 'mnt_dhaka_3',
         bikeId: 'bike_demo_1',
         type: MaintenanceType.brakeService,
         odometer: 21480,
-        date: now.subtract(const Duration(days: 42)),
+        date: _dateAt(bike1Fuel, 21480),
         notes: 'Front brake pad replaced',
         nextDueOdometer: 24000,
+        cost: 1900,
+        workshop: 'Yamaha Service Point, Tejgaon',
+        parts: 'Front brake pads',
       ),
       MaintenanceEntry(
         id: 'mnt_dhaka_4',
         bikeId: 'bike_demo_1',
         type: MaintenanceType.airFilter,
         odometer: 21610,
-        date: now.subtract(const Duration(days: 28)),
+        date: _dateAt(bike1Fuel, 21610),
         notes: 'Air filter cleaned',
         nextDueOdometer: 22610,
+        cost: 250,
       ),
     ];
 
@@ -258,7 +276,7 @@ class DemoDataService {
         bikeId: 'bike_demo_2',
         type: MaintenanceType.oilChange,
         odometer: 10850,
-        date: now.subtract(const Duration(days: 160)),
+        date: _dateAt(bike2Fuel, 10850),
         notes: 'Touring setup service',
         nextDueOdometer: 12350,
       ),
@@ -267,7 +285,7 @@ class DemoDataService {
         bikeId: 'bike_demo_2',
         type: MaintenanceType.sparkPlug,
         odometer: 11720,
-        date: now.subtract(const Duration(days: 110)),
+        date: _dateAt(bike2Fuel, 11720),
         notes: 'Spark plug replaced',
         nextDueOdometer: 15720,
       ),
@@ -276,7 +294,7 @@ class DemoDataService {
         bikeId: 'bike_demo_2',
         type: MaintenanceType.tireChange,
         odometer: 12440,
-        date: now.subtract(const Duration(days: 64)),
+        date: _dateAt(bike2Fuel, 12440),
         notes: 'Rear tire changed before long tour',
       ),
     ];
@@ -287,7 +305,7 @@ class DemoDataService {
         bikeId: 'bike_demo_3',
         type: MaintenanceType.chainLube,
         odometer: 24800,
-        date: now.subtract(const Duration(days: 120)),
+        date: _dateAt(bike3Fuel, 24800),
         notes: 'Quick chain service',
         nextDueOdometer: 25300,
       ),
@@ -296,7 +314,7 @@ class DemoDataService {
         bikeId: 'bike_demo_3',
         type: MaintenanceType.batteryService,
         odometer: 25260,
-        date: now.subtract(const Duration(days: 72)),
+        date: _dateAt(bike3Fuel, 25260),
         notes: 'Battery water top-up and terminal clean',
       ),
       MaintenanceEntry(
@@ -305,7 +323,7 @@ class DemoDataService {
         type: MaintenanceType.custom,
         customType: 'Clutch Cable Adjustment',
         odometer: 25640,
-        date: now.subtract(const Duration(days: 35)),
+        date: _dateAt(bike3Fuel, 25640),
         notes: 'Cable tightened for smoother feel',
       ),
     ];
@@ -316,7 +334,7 @@ class DemoDataService {
         bikeId: 'bike_demo_4',
         type: MaintenanceType.coolantFlush,
         odometer: 7080,
-        date: now.subtract(const Duration(days: 140)),
+        date: _dateAt(bike4Fuel, 7080),
         notes: 'Coolant changed before summer rides',
         nextDueOdometer: 12080,
       ),
@@ -325,7 +343,7 @@ class DemoDataService {
         bikeId: 'bike_demo_4',
         type: MaintenanceType.brakeService,
         odometer: 7930,
-        date: now.subtract(const Duration(days: 86)),
+        date: _dateAt(bike4Fuel, 7930),
         notes: 'Rear brake shoe replaced',
         nextDueOdometer: 10930,
       ),
@@ -334,7 +352,7 @@ class DemoDataService {
         bikeId: 'bike_demo_4',
         type: MaintenanceType.airFilter,
         odometer: 8450,
-        date: now.subtract(const Duration(days: 49)),
+        date: _dateAt(bike4Fuel, 8450),
         notes: 'Air filter cleaning after dusty highway trip',
       ),
     ];
@@ -345,7 +363,7 @@ class DemoDataService {
         bikeId: 'bike_demo_5',
         type: MaintenanceType.oilChange,
         odometer: 12100,
-        date: now.subtract(const Duration(days: 132)),
+        date: _dateAt(bike5Fuel, 12100),
         notes: 'Scheduled oil + filter service',
         nextDueOdometer: 13600,
       ),
@@ -354,7 +372,7 @@ class DemoDataService {
         bikeId: 'bike_demo_5',
         type: MaintenanceType.chainLube,
         odometer: 12740,
-        date: now.subtract(const Duration(days: 86)),
+        date: _dateAt(bike5Fuel, 12740),
         notes: 'Chain clean and lube',
         nextDueOdometer: 13240,
       ),
@@ -363,61 +381,88 @@ class DemoDataService {
         bikeId: 'bike_demo_5',
         type: MaintenanceType.sparkPlug,
         odometer: 13020,
-        date: now.subtract(const Duration(days: 40)),
+        date: _dateAt(bike5Fuel, 13020),
         notes: 'Spark plug replaced for smooth pickup',
       ),
     ];
 
-    await _storage.clear();
+    final fuel = {
+      'bike_demo_1': bike1Fuel,
+      'bike_demo_2': bike2Fuel,
+      'bike_demo_3': bike3Fuel,
+      'bike_demo_4': bike4Fuel,
+      'bike_demo_5': bike5Fuel,
+    };
+    final maintenance = {
+      'bike_demo_1': bike1Maintenance,
+      'bike_demo_2': bike2Maintenance,
+      'bike_demo_3': bike3Maintenance,
+      'bike_demo_4': bike4Maintenance,
+      'bike_demo_5': bike5Maintenance,
+    };
+    String encode(Iterable<Map<String, dynamic>> items) =>
+        jsonEncode(items.toList());
 
-    await _storage.setJsonList(
-      StorageKeys.bikes,
-      bikes.map((bike) => bike.toMap()).toList(),
-    );
-    await _storage.setString(StorageKeys.activeBikeId, 'bike_demo_1');
-    await _storage.setJsonMap(StorageKeys.settings, settings.toMap());
-
-    await _storage.setJsonList(
-      StorageKeys.fuelLogs('bike_demo_1'),
-      bike1Fuel.map((entry) => entry.toMap()).toList(),
-    );
-    await _storage.setJsonList(
-      StorageKeys.fuelLogs('bike_demo_2'),
-      bike2Fuel.map((entry) => entry.toMap()).toList(),
-    );
-    await _storage.setJsonList(
-      StorageKeys.fuelLogs('bike_demo_3'),
-      bike3Fuel.map((entry) => entry.toMap()).toList(),
-    );
-    await _storage.setJsonList(
-      StorageKeys.fuelLogs('bike_demo_4'),
-      bike4Fuel.map((entry) => entry.toMap()).toList(),
-    );
-    await _storage.setJsonList(
-      StorageKeys.fuelLogs('bike_demo_5'),
-      bike5Fuel.map((entry) => entry.toMap()).toList(),
-    );
-
-    await _storage.setJsonList(
-      StorageKeys.maintenance('bike_demo_1'),
-      bike1Maintenance.map((entry) => entry.toMap()).toList(),
-    );
-    await _storage.setJsonList(
-      StorageKeys.maintenance('bike_demo_2'),
-      bike2Maintenance.map((entry) => entry.toMap()).toList(),
-    );
-    await _storage.setJsonList(
-      StorageKeys.maintenance('bike_demo_3'),
-      bike3Maintenance.map((entry) => entry.toMap()).toList(),
-    );
-    await _storage.setJsonList(
-      StorageKeys.maintenance('bike_demo_4'),
-      bike4Maintenance.map((entry) => entry.toMap()).toList(),
-    );
-    await _storage.setJsonList(
-      StorageKeys.maintenance('bike_demo_5'),
-      bike5Maintenance.map((entry) => entry.toMap()).toList(),
-    );
+    await _storage.replaceAll({
+      StorageKeys.onboardingSeen: '1',
+      StorageKeys.bikes: encode(bikes.map((bike) => bike.toMap())),
+      StorageKeys.activeBikeId: 'bike_demo_1',
+      StorageKeys.settings: jsonEncode(settings.toMap()),
+      for (final MapEntry(key: id, value: entries) in fuel.entries)
+        StorageKeys.fuelLogs(id): encode(entries.map((item) => item.toMap())),
+      // Schedules are derived from these entries on first load.
+      for (final MapEntry(key: id, value: entries) in maintenance.entries)
+        StorageKeys.maintenance(id): encode(
+          entries.map((item) => item.toMap()),
+        ),
+      StorageKeys.expenses('bike_demo_1'): encode([
+        Expense(
+          id: 'cost_dhaka_1',
+          bikeId: 'bike_demo_1',
+          category: ExpenseCategory.insurance,
+          amount: 1850,
+          date: now.subtract(const Duration(days: 150)),
+          note: 'First-party, one year',
+        ).toMap(),
+        Expense(
+          id: 'cost_dhaka_2',
+          bikeId: 'bike_demo_1',
+          category: ExpenseCategory.parking,
+          amount: 60,
+          date: now.subtract(const Duration(days: 17)),
+        ).toMap(),
+        Expense(
+          id: 'cost_dhaka_3',
+          bikeId: 'bike_demo_1',
+          category: ExpenseCategory.gear,
+          amount: 950,
+          date: now.subtract(const Duration(days: 52)),
+          note: 'Rain cover',
+        ).toMap(),
+      ]),
+      StorageKeys.notes('bike_demo_1'): encode([
+        BikeNote(
+          id: 'note_dhaka_1',
+          bikeId: 'bike_demo_1',
+          date: now.subtract(const Duration(days: 6)),
+          text: 'Front tyre pressure was low, filled to 29 psi',
+        ).toMap(),
+      ]),
+      StorageKeys.documents('bike_demo_1'): encode([
+        BikeDocument(
+          id: 'paper_dhaka_1',
+          bikeId: 'bike_demo_1',
+          type: DocumentType.taxToken,
+          expiry: now.add(const Duration(days: 9)),
+        ).toMap(),
+        BikeDocument(
+          id: 'paper_dhaka_2',
+          bikeId: 'bike_demo_1',
+          type: DocumentType.insurance,
+          expiry: now.add(const Duration(days: 215)),
+        ).toMap(),
+      ]),
+    });
   }
 
   List<FuelLogEntry> _buildFuelSeries({
@@ -425,7 +470,7 @@ class DemoDataService {
     required String idPrefix,
     required int count,
     required double startOdometer,
-    required DateTime startDate,
+    required DateTime lastDate,
     required double avgTripKm,
     required double avgFuelLiters,
     required List<String> stationNames,
@@ -434,7 +479,11 @@ class DemoDataService {
   }) {
     final logs = <FuelLogEntry>[];
     var odometer = startOdometer;
-    var date = startDate;
+    int gap(int index) => 9 + (index % 4);
+    final total = [
+      for (var i = 0; i < count; i++) gap(i),
+    ].fold(0, (sum, days) => sum + days);
+    var date = lastDate.subtract(Duration(days: total));
 
     for (var i = 0; i < count; i++) {
       final tripVariation = ((i % 5) - 2) * 9.0;
@@ -446,7 +495,7 @@ class DemoDataService {
       final cost = quantity * pricePerLiter;
 
       odometer += trip;
-      date = date.add(Duration(days: 9 + (i % 4)));
+      date = date.add(Duration(days: gap(i)));
 
       logs.add(
         FuelLogEntry(
@@ -463,60 +512,20 @@ class DemoDataService {
       );
     }
 
-    return _withCalculatedFields(logs);
+    return FuelMath.withDerived(logs);
   }
 
-  List<FuelLogEntry> _withCalculatedFields(List<FuelLogEntry> raw) {
-    final sorted = [...raw]..sort((a, b) => a.date.compareTo(b.date));
-    final calculated = <FuelLogEntry>[];
-
-    for (var i = 0; i < sorted.length; i++) {
-      final current = sorted[i];
-      final previous = i == 0 ? null : calculated[i - 1];
-      final pricePerUnit = current.fuelQuantity > 0
-          ? current.totalCost / current.fuelQuantity
-          : null;
-
-      if (previous == null) {
-        calculated.add(
-          current.copyWith(
-            tripDistance: null,
-            clearTripDistance: true,
-            mileage: null,
-            clearMileage: true,
-            pricePerUnit: pricePerUnit,
-            clearPricePerUnit: pricePerUnit == null,
-            costPerDistance: null,
-            clearCostPerDistance: true,
-          ),
-        );
-        continue;
-      }
-
-      final tripDistance = current.odometer - previous.odometer;
-      final validTrip = tripDistance > 0;
-      final mileage = validTrip && current.fuelQuantity > 0
-          ? tripDistance / current.fuelQuantity
-          : null;
-      final costPerDistance = validTrip
-          ? current.totalCost / tripDistance
-          : null;
-
-      calculated.add(
-        current.copyWith(
-          tripDistance: validTrip ? tripDistance : null,
-          clearTripDistance: !validTrip,
-          mileage: mileage,
-          clearMileage: mileage == null,
-          pricePerUnit: pricePerUnit,
-          clearPricePerUnit: pricePerUnit == null,
-          costPerDistance: costPerDistance,
-          clearCostPerDistance: costPerDistance == null,
-        ),
-      );
+  /// When the bike passed [odometer], going by its refuels.
+  DateTime _dateAt(List<FuelLogEntry> fuel, double odometer) {
+    for (var i = 1; i < fuel.length; i++) {
+      final from = fuel[i - 1];
+      final to = fuel[i];
+      if (to.odometer < odometer) continue;
+      final share = (odometer - from.odometer) / (to.odometer - from.odometer);
+      final gap = to.date.difference(from.date).inMinutes;
+      return from.date.add(Duration(minutes: (gap * share).round()));
     }
-
-    return calculated;
+    return fuel.last.date;
   }
 
   double _round2(double value) {

@@ -8,7 +8,7 @@ import '../design_system/theme/theme_palettes.dart';
 import '../design_system/tokens/app_metrics.dart';
 import '../design_system/tokens/app_typography.dart';
 
-/// Builds the monochrome Afridi Studio theme.
+/// Builds the paper-and-ink theme with its single orange signal.
 ///
 /// There is one design in two separately tuned brightnesses. `light()` and
 /// `dark()` feed `GetMaterialApp.theme`/`darkTheme`. `fromPreset` remains for
@@ -116,9 +116,7 @@ class AppTheme {
     final text = AppTypography.build(
       base.textTheme,
     ).apply(bodyColor: palette.primaryText, displayColor: palette.primaryText);
-    final controlShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadii.control),
-    );
+    const controlShape = StadiumBorder();
     final buttonText = text.labelLarge;
     WidgetStateProperty<BorderSide?> focusSide(
       BorderSide rest, {
@@ -171,7 +169,11 @@ class AppTheme {
           minimumSize: const WidgetStatePropertyAll(
             Size.square(AppSpacing.minTouchTarget),
           ),
-          foregroundColor: WidgetStatePropertyAll(palette.primaryText),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? palette.textDisabled
+                : palette.primaryText,
+          ),
         ),
       ),
       cardTheme: CardThemeData(
@@ -382,7 +384,7 @@ class AppTheme {
         backgroundColor: palette.surfaceSubtle,
         selectedColor: palette.primaryAccent,
         checkmarkColor: onInk,
-        labelStyle: text.labelMedium?.copyWith(color: palette.primaryText),
+        labelStyle: text.labelLarge?.copyWith(color: palette.primaryText),
         shape: const StadiumBorder(),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -405,7 +407,7 @@ class AppTheme {
         backgroundColor: palette.surface,
         headerBackgroundColor: palette.surface,
         headerForegroundColor: palette.primaryText,
-        todayBorder: BorderSide(color: palette.primaryText),
+        todayBorder: BorderSide(color: palette.signal, width: 2),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.modal),
         ),

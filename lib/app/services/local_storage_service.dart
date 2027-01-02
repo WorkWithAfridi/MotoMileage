@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
@@ -9,7 +10,14 @@ class LocalStorageService extends GetxService {
   static const _databaseVersion = 1;
   static const _kvTable = 'kv_store';
 
-  late Database _db;
+  LocalStorageService() : _memoryOnly = false;
+
+  /// Keeps everything in memory. For tests that need real storage semantics.
+  @visibleForTesting
+  LocalStorageService.memory() : _memoryOnly = true;
+
+  final bool _memoryOnly;
+  late final Database _db;
   final Map<String, String> _cache = <String, String>{};
 
   Future<LocalStorageService> init() async {
@@ -47,6 +55,7 @@ class LocalStorageService extends GetxService {
 
   Future<void> setString(String key, String value) async {
     _cache[key] = value;
+    if (_memoryOnly) return;
     await _db.insert(_kvTable, {
       'key': key,
       'value': value,
@@ -73,12 +82,32 @@ class LocalStorageService extends GetxService {
 
   Future<void> remove(String key) async {
     _cache.remove(key);
+    if (_memoryOnly) return;
     await _db.delete(_kvTable, where: 'key = ?', whereArgs: [key]);
   }
 
   Future<void> clear() async {
     _cache.clear();
+    if (_memoryOnly) return;
     await _db.delete(_kvTable);
+  }
+
+  /// Swaps the whole store in one transaction. If writing fails the previous
+  /// data is still there, in the database and in memory.
+  Future<void> replaceAll(Map<String, String> values) async {
+    if (!_memoryOnly) {
+      await _db.transaction((txn) async {
+        await txn.delete(_kvTable);
+        final batch = txn.batch();
+        for (final entry in values.entries) {
+          batch.insert(_kvTable, {'key': entry.key, 'value': entry.value});
+        }
+        await batch.commit(noResult: true);
+      });
+    }
+    _cache
+      ..clear()
+      ..addAll(values);
   }
 
   Future<void> setJsonMap(String key, Map<String, dynamic> value) {

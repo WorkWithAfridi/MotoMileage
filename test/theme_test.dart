@@ -17,14 +17,15 @@ double _contrast(Color a, Color b) {
   return x > y ? (x + 0.05) / (y + 0.05) : (y + 0.05) / (x + 0.05);
 }
 
-bool _isNeutral(Color color) {
+/// Warm greys drift a little between channels; an accent does not.
+bool _isMuted(Color color) {
   final r = (color.r * 255).round();
   final g = (color.g * 255).round();
   final b = (color.b * 255).round();
   final spread =
       [r, g, b].reduce((a, c) => a > c ? a : c) -
       [r, g, b].reduce((a, c) => a < c ? a : c);
-  return spread == 0;
+  return spread <= 20;
 }
 
 List<Color> _roles(AppPalette p) => [
@@ -79,11 +80,17 @@ void main() {
     expect(StudioPalettes.dark.background, StudioPalette.dark.canvas);
   });
 
-  test('ZORA grayscale: every role has equal RGB channels', () {
+  test('orange is the only colour, and it is reserved for signals', () {
     for (final palette in [StudioPalettes.light, StudioPalettes.dark]) {
       for (final color in _roles(palette)) {
-        expect(_isNeutral(color), isTrue, reason: '$color is chromatic');
+        expect(_isMuted(color), isTrue, reason: '$color is a second accent');
       }
+      expect(_isMuted(palette.signal), isFalse);
+      // Dots and rings on paper are meaningful shapes: 3:1.
+      expect(
+        _contrast(palette.background, palette.signal),
+        greaterThanOrEqualTo(3),
+      );
     }
   });
 
@@ -225,7 +232,7 @@ void main() {
     final json =
         jsonDecode(File('docs/design/tokens.json').readAsStringSync())
             as Map<String, dynamic>;
-    expect(json['palette'], 'grayscale');
+    expect(json['palette'], 'paper-signal');
     final themes = json['themes'] as Map<String, dynamic>;
     Color parse(String hex) {
       final digits = hex.substring(1);
@@ -259,6 +266,7 @@ void main() {
         'primary': roles.primary,
         'onPrimary': roles.onPrimary,
         'focus': roles.focus,
+        'signal': roles.signal,
         'negativeText': roles.negativeText,
         'warningText': roles.warningText,
         'positiveText': roles.positiveText,

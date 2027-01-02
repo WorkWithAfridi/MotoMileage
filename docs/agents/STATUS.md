@@ -1,6 +1,29 @@
 # Project status
 Track current objective, completed and verified work (with commands or evidence), in-progress slices, open risks, blocking questions and next tasks. Update after each meaningful milestone.
 
+## 2027-01-02 · Paper and orange redesign, 3.2.0+22
+
+**Objective:** rebuild the app in the Track My Hobby style, make every number agree, and add the planned features. Decisions are in `DECISIONS.md`, same date.
+
+### Done
+- One calculation layer (`lib/app/calculations/`) for mileage, odometer, range and due jobs; screens, reminders and widgets read from it.
+- Tabs Today, Log, Service, Insights; Settings, Bike and Month in review are pushed pages.
+- New: service schedules, one-tap service log with undo, costs, notes, odometer readings, papers with expiry, reminders, month picture, service record PDF, full backup, two Android widgets and a Log fuel icon shortcut.
+- 255 new strings in all nine languages. Counts use the digits of the chosen language.
+
+### Verified
+- `flutter test` and `flutter analyze` (no errors or warnings), and `flutter build apk --debug`.
+- Every screen in nine languages at 320 dp, at 1x and 2x text; tap sizes, labels and flat surfaces.
+- On an Android 17 emulator: onboarding, demo data, permission prompt, scheduled alarms, both widgets in light and dark, the widget + and the icon shortcut with the app closed, open on another page, and restored after Android closed it, and Bengali.
+
+### Not verified
+- iOS: the code is changed but was not built (needs a Mac). Release build, real phones, TalkBack by hand, and a reminder actually arriving on its date.
+- Translations by native speakers.
+
+### Next
+- Store listing screenshots, `assets/app_icon/motomileage-cover-1024x500.png` and the app icon still have the black-and-white look.
+- Optional: remove unused files: `assets/fonts/manrope`, and in `assets/readme/screenshots` `home`, `fuel-history`, `maintenance`, `station-report`, `appearance`, `dashboard` and `fuel-log`.
+
 ## 2026-12-26 · ZORA black-and-white redesign
 
 **Objective:** move every screen and shared component onto ZORA 2.1.0 (grayscale, Manrope/Inter, System/Light/Dark).

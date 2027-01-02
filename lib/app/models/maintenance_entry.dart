@@ -1,5 +1,10 @@
 import '../constants.dart';
 
+String serviceKeyOf(MaintenanceType type, String? customType) {
+  if (type != MaintenanceType.custom) return type.name;
+  return 'custom:${(customType ?? '').trim().toLowerCase()}';
+}
+
 class MaintenanceEntry {
   MaintenanceEntry({
     required this.id,
@@ -10,6 +15,9 @@ class MaintenanceEntry {
     required this.date,
     this.notes,
     this.nextDueOdometer,
+    this.cost,
+    this.workshop,
+    this.parts,
   });
 
   final String id;
@@ -20,6 +28,19 @@ class MaintenanceEntry {
   final DateTime date;
   final String? notes;
   final double? nextDueOdometer;
+  final double? cost;
+  final String? workshop;
+  final String? parts;
+
+  /// Entries with the same key are the same recurring job.
+  String get serviceKey => serviceKeyOf(type, customType);
+
+  String get title {
+    final custom = customType?.trim() ?? '';
+    return type == MaintenanceType.custom && custom.isNotEmpty
+        ? custom
+        : type.label;
+  }
 
   MaintenanceEntry copyWith({
     String? id,
@@ -33,6 +54,12 @@ class MaintenanceEntry {
     bool clearNotes = false,
     double? nextDueOdometer,
     bool clearNextDueOdometer = false,
+    double? cost,
+    bool clearCost = false,
+    String? workshop,
+    bool clearWorkshop = false,
+    String? parts,
+    bool clearParts = false,
   }) {
     return MaintenanceEntry(
       id: id ?? this.id,
@@ -45,6 +72,9 @@ class MaintenanceEntry {
       nextDueOdometer: clearNextDueOdometer
           ? null
           : nextDueOdometer ?? this.nextDueOdometer,
+      cost: clearCost ? null : cost ?? this.cost,
+      workshop: clearWorkshop ? null : workshop ?? this.workshop,
+      parts: clearParts ? null : parts ?? this.parts,
     );
   }
 
@@ -58,6 +88,9 @@ class MaintenanceEntry {
       'date': date.toIso8601String(),
       'notes': notes,
       'nextDueOdometer': nextDueOdometer,
+      'cost': cost,
+      'workshop': workshop,
+      'parts': parts,
     };
   }
 
@@ -74,6 +107,9 @@ class MaintenanceEntry {
       date: DateTime.tryParse(map['date'] as String? ?? '') ?? DateTime.now(),
       notes: map['notes'] as String?,
       nextDueOdometer: (map['nextDueOdometer'] as num?)?.toDouble(),
+      cost: (map['cost'] as num?)?.toDouble(),
+      workshop: map['workshop'] as String?,
+      parts: map['parts'] as String?,
     );
   }
 }

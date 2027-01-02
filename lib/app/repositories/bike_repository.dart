@@ -30,7 +30,8 @@ class BikeRepository {
   }
 
   Future<void> deleteBikeScopedData(String bikeId) async {
-    await _storage.remove(StorageKeys.fuelLogs(bikeId));
-    await _storage.remove(StorageKeys.maintenance(bikeId));
+    for (final key in StorageKeys.bikeScoped(bikeId)) {
+      await _storage.remove(key);
+    }
   }
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_fuel">Noter un plein</string>
+    <string name="service_widget_label">Entretiens à venir</string>
+    <string name="service_widget_description">Les prochains entretiens de votre moto, avec un bouton pour noter un plein.</string>
+    <string name="mileage_widget_label">Consommation</string>
+    <string name="mileage_widget_description">Consommation moyenne et autonomie estimée du réservoir.</string>
+    <string name="widget_open_app">Ouvrez l’application une fois et votre moto apparaîtra ici.</string>
+</resources>

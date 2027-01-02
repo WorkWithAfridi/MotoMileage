@@ -10,44 +10,45 @@ Moto Mileage helps riders keep a clear record of each bike’s running costs and
 
 ## App screenshots
 
-Rendered from the app’s own widgets in a Flutter test, using the local demo data. Top row: light theme. Bottom row: dark theme.
+Rendered from the app’s own widgets in a Flutter test, using the local demo data. Top row: light theme. Bottom row: dark theme. To redo them, run `flutter test test/readme_screenshots_test.dart --dart-define=CAPTURE=true` and copy the results from `build/screens/`.
 
 <table>
   <tr>
-    <th>Home dashboard</th>
-    <th>Fuel history</th>
-    <th>Maintenance</th>
+    <th>Today</th>
+    <th>Log</th>
+    <th>Service</th>
   </tr>
   <tr>
-    <td align="center"><img src="assets/readme/screenshots/home.png" width="224" height="448" alt="Moto Mileage home dashboard" /></td>
-    <td align="center"><img src="assets/readme/screenshots/fuel-history.png" width="224" height="448" alt="Moto Mileage fuel history" /></td>
-    <td align="center"><img src="assets/readme/screenshots/maintenance.png" width="224" height="448" alt="Moto Mileage maintenance history" /></td>
+    <td align="center"><img src="assets/readme/screenshots/today.png" width="224" height="448" alt="Today: odometer, range and what needs attention" /></td>
+    <td align="center"><img src="assets/readme/screenshots/log.png" width="224" height="448" alt="Log of refuels, services, costs and notes by month" /></td>
+    <td align="center"><img src="assets/readme/screenshots/service.png" width="224" height="448" alt="Service jobs with dots showing how much of each interval is used" /></td>
   </tr>
   <tr>
-    <th>Insights and mileage trends</th>
-    <th>Fuel station report</th>
-    <th>Theme: System, Light, Dark</th>
+    <th>Insights</th>
+    <th>Your bike</th>
+    <th>Month in review</th>
   </tr>
   <tr>
-    <td align="center"><img src="assets/readme/screenshots/insights.png" width="224" height="448" alt="Moto Mileage insights and mileage trend" /></td>
-    <td align="center"><img src="assets/readme/screenshots/station-report.png" width="224" height="448" alt="Moto Mileage fuel station report" /></td>
-    <td align="center"><img src="assets/readme/screenshots/appearance.png" width="224" height="448" alt="Moto Mileage theme picker with System, Light, and Dark options" /></td>
+    <td align="center"><img src="assets/readme/screenshots/insights.png" width="224" height="448" alt="Insights with mileage, fuel cost and spending by month" /></td>
+    <td align="center"><img src="assets/readme/screenshots/bike.png" width="224" height="448" alt="Bike page with totals and a calendar of logged days" /></td>
+    <td align="center"><img src="assets/readme/screenshots/month-review.png" width="224" height="448" alt="Month in review picture ready to share" /></td>
   </tr>
 </table>
 
 ## Features
 
-- **Multiple bikes:** Store separate fuel and maintenance histories for each bike. Set the distance and fuel units for each bike.
-- **Fuel log:** Record the date, odometer, quantity, total cost, fuel type, station, and notes for each refill.
-- **Mileage and cost calculations:** Calculate trip distance, fuel economy, fuel price per unit, and cost per distance from refill data.
-- **Home overview:** See recent mileage with refill-to-refill change, six months of fuel spending, an editable last-refill summary, and maintenance progress based on the highest recorded odometer across fuel and service logs. Monthly cost per distance uses only refills with valid trips; missing mileage stays unknown until a baseline and valid trip exist.
-- **Dashboard analytics:** Review average and latest mileage, total distance, fuel consumed, refill count, spending, and mileage and expense trends.
-- **Fuel station report:** Compare refill activity and costs by station.
-- **Maintenance history:** Log services such as oil changes, chain lubrication, brakes, tires, and custom work. Set an odometer target for the next service and see due or overdue entries.
-- **Refill reminders:** Set a preferred distance interval between refills.
-- **CSV export and JSON backup:** Export fuel records to CSV, or back up bikes, settings, fuel logs, and maintenance records to JSON for sharing or later restore.
-- **Demo data and tips:** Populate sample bikes and records to explore the app, and browse motorcycle care tips.
-- **Personalization:** A black-and-white design (ZORA) in light and dark, following your device or pinned to either; set currency and decimal precision, and use English, Simplified Chinese, Hindi, Spanish, French, Bengali, Portuguese, Russian, or Indonesian.
+- **Today:** the odometer, how far the tank should still go, and what needs attention. Log a due job in one tap, with undo.
+- **Fuel log:** enter the odometer and two of quantity, price and total; the third is worked out. Mark partial tanks and missed refuels, and get a warning when a reading looks wrong.
+- **Service schedules:** repeat any job by distance, by months, or whichever comes first. Keep cost, workshop, parts and notes for each service.
+- **One timeline:** refuels, services, other costs and notes together, with search and filters.
+- **Insights:** average mileage, monthly fuel cost, where the money went, the true cost per distance, best tank, price trend and a fuel station comparison.
+- **Papers:** keep the expiry dates of insurance, registration and other documents. Only dates are stored, no numbers or scans.
+- **Reminders:** optional notifications for services, papers and an odometer check-in, made on the phone.
+- **Home screen widgets (Android):** the next services with a fuel button, and mileage with range. Long-press the app icon to log fuel.
+- **Sharing:** a month in review as an image, and a bike's service record as a PDF.
+- **Milestones:** distance, refuels and years of records, with no streaks to keep.
+- **Your data:** CSV export, JSON backup, and restore from a file with a preview before anything changes.
+- **Multiple bikes, nine languages:** units per bike; light and dark themes; English, Simplified Chinese, Hindi, Spanish, French, Bengali, Portuguese, Russian and Indonesian.
 
 ## First launch
 
@@ -55,29 +56,29 @@ A four-step introduction covers bikes, fuel logging, insights, and getting start
 
 ## Calculation behavior
 
-Fuel entries are sorted by date and odometer, then recalculated as a chronological chain whenever an entry is added, edited, or deleted. The first entry is the odometer baseline and has no trip distance or mileage. For later entries, a positive odometer difference is required for a valid trip. Mileage is trip distance divided by the current entry’s fuel quantity; price per unit is total cost divided by a positive quantity; cost per distance is calculated only for a valid trip.
+Mileage is measured between full tanks. Partial refuels in between add their fuel to the next full tank, and a refuel marked as missed skips that one stretch. The average is total distance divided by total fuel. The first full tank only sets the starting point.
 
-Maintenance due status is based on the active bike’s current odometer and an entry’s next-due odometer. Fuel and maintenance records are scoped to a bike ID, so switching bikes changes the history being shown.
+The odometer is the highest reading in any fuel, service or note record. The range estimate appears once a bike has a tank size and three full tanks; it counts down from the last full tank at the usual daily distance. True cost per distance adds services and other costs, spread over the tracked distance.
+
+A scheduled service counts from the last time that job was logged. It shows as soon from 90% of its interval and as overdue once either limit is reached. Records from older versions keep the intervals they were saved with.
 
 ## Privacy and storage
 
-The app is designed to work offline. SQLite stores values in a local key-value table, with most domain records serialized as JSON. There is no sign-in, backend, or cloud synchronization. CSV export and JSON backup use the device’s file and sharing flows and are initiated by the user.
+The app is designed to work offline. SQLite stores values in a local key-value table, with most domain records serialized as JSON. There is no sign-in, backend, or cloud synchronization. Reminders are scheduled by the phone itself, and notification permission is asked for only when you turn one on. CSV export and JSON backup use the device’s file and sharing flows and are initiated by the user.
 
 ## Tech stack
 
 - Flutter with Dart SDK `^3.10.7` and Material 3
 - GetX for state management, navigation, and dependency injection
 - `sqflite` for local persistence, with `path` and `path_provider` for file paths
-- `fl_chart` and `flutter_staggered_grid_view` for dashboard charts and layouts
+- `fl_chart` for trend charts
+- `flutter_local_notifications` and `timezone` for reminders; Kotlin for the Android widgets
+- `file_selector` to open a backup
 - `intl` for date formatting, `uuid` for record IDs, and `share_plus` for exports
 
-## Chart design
+## Design
 
-Charts share `AppChartCard`, `AppLinePlot`, `AppBarPlot`, `AppDonutPlot`, and `AppChartProgress` in `lib/app/design_system/components/app_chart.dart`. Plots draw in ink on the neutral surface; categorical series use `AppChartColors.monoRamp` lightness steps with text legends (ZORA grayscale). Keep headings, numeric summaries, zero baselines, subtle horizontal grids, round markers, tooltips, and date ranges consistent. Cards grow naturally with text; only plot areas have bounded heights.
-
-## Typography
-
-Manrope headings pair with Inter for forms, labels, and numeric summaries. Both fonts are bundled for offline use. See [typography research and usage](docs/typography.md) for the rationale, type scale, sources, and language fallback behavior.
+Warm paper, ink and heavy Inter numerals, with one orange reserved for today, anything overdue or expiring, and the live bike. See the [design system](docs/design/DESIGN_SYSTEM.md) and [typography](docs/typography.md).
 
 ## Project structure
 
@@ -86,6 +87,8 @@ lib/
   main.dart                 App entry point and startup initialization
   app/
     bindings/               Dependency registration
+    calculations/           Mileage, range, service, reminder and milestone rules
+    design_system/          Tokens, palette and shared components
     constants.dart          Storage keys and domain enums
     controllers/            Reactive state and business rules
     data/                   Built-in motorcycle care tips
@@ -93,7 +96,7 @@ lib/
     models/                 Serializable bike, fuel, and maintenance data
     repositories/           Persistence access for domain records
     services/               Storage, backup, export, and demo data
-    theme/                  Light/dark Material theme wiring (ZORA tokens)
+    theme/                  Light/dark Material theme wiring
     views/                  Screens, sheets, and reusable widgets
     utils/                  Formatting and asset helpers
 assets/

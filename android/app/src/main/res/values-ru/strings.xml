@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_fuel">Записать заправку</string>
+    <string name="service_widget_label">Ближайшие работы</string>
+    <string name="service_widget_description">Ближайшее обслуживание мотоцикла и кнопка для записи заправки.</string>
+    <string name="mileage_widget_label">Расход</string>
+    <string name="mileage_widget_description">Средний расход и примерный запас хода.</string>
+    <string name="widget_open_app">Откройте приложение один раз, и мотоцикл появится здесь.</string>
+</resources>

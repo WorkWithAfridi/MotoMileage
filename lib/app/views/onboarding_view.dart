@@ -3,12 +3,12 @@ import 'package:get/get.dart';
 
 import '../constants.dart';
 import '../controllers/bike_controller.dart';
-import '../design_system/components/app_surface.dart';
+import '../design_system/components/app_paper.dart';
 import '../design_system/theme/app_palette.dart';
 import '../design_system/tokens/app_metrics.dart';
+import '../design_system/tokens/app_typography.dart';
 import '../localization/localized_text.dart';
 import '../services/local_storage_service.dart';
-import '../utils/app_assets.dart';
 import 'home_shell_view.dart';
 
 /// A short introduction that ends in a useful action, and can be replayed
@@ -28,32 +28,28 @@ class _OnboardingViewState extends State<OnboardingView> {
   bool _finishing = false;
 
   static const _pages = [
-    _OnboardingPageData(
-      kicker: 'Get Started Fast',
-      title: 'Manage Your Bikes',
+    (
+      figure: '042',
+      title: 'Your bike, in numbers',
       description:
-          'Add your bikes with custom units and switch between them instantly from the top bar.',
-      icon: Icons.two_wheeler_rounded,
+          'One odometer, one log, and what the bike needs next. Nothing else on the screen.',
     ),
-    _OnboardingPageData(
-      kicker: 'Daily Logging',
-      title: 'Log Fuel In Seconds',
+    (
+      figure: '4.2',
+      title: 'Log fuel at the pump',
       description:
-          'Use quick add for odometer, quantity, and cost. Mileage metrics are auto-calculated on every refill.',
-      icon: Icons.local_gas_station_rounded,
+          'Type the odometer and two of quantity, price and total. The rest is worked out.',
     ),
-    _OnboardingPageData(
-      kicker: 'Insightful Dashboard',
-      title: 'Dashboard Insights',
+    (
+      figure: '90%',
+      title: 'Never guess a service again',
       description:
-          'Track fuel economy, spending, refill behavior, and trends with summary cards and charts.',
-      icon: Icons.insights_rounded,
+          'Ten dots fill up as a service gets closer. An orange ring means it is overdue.',
     ),
-    _OnboardingPageData(
-      kicker: 'Explore Confidently',
+    (
+      figure: '0',
       title: 'Ready for your next ride?',
       description: 'Add your first motorcycle, then record your first refuel.',
-      icon: Icons.route_rounded,
     ),
   ];
 
@@ -129,12 +125,8 @@ class _OnboardingViewState extends State<OnboardingView> {
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 20,
-                    backgroundColor: palette.accentSurface,
-                    backgroundImage: const AssetImage(AppAssets.playstoreIcon),
-                  ),
-                  const SizedBox(width: AppSpacing.iconGap),
+                  const SignalDot(),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: TrText(
                       'Moto Mileage',
@@ -163,15 +155,6 @@ class _OnboardingViewState extends State<OnboardingView> {
                 onPageChanged: (index) => setState(() => _pageIndex = index),
                 itemBuilder: (context, index) {
                   final item = _pages[index];
-                  final (surface, foreground) = switch (index) {
-                    0 => (palette.heroBackground, palette.heroForeground),
-                    1 => (palette.fuelSurface, palette.fuelForeground),
-                    2 => (
-                      palette.analyticsSurface,
-                      palette.analyticsForeground,
-                    ),
-                    _ => (palette.accentSurface, palette.accentForeground),
-                  };
                   return ExcludeSemantics(
                     excluding: index != _pageIndex,
                     child: SingleChildScrollView(
@@ -179,71 +162,49 @@ class _OnboardingViewState extends State<OnboardingView> {
                       padding: AppInsets.page,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: AppSpacing.cardGap,
                         children: [
-                          AppSurface(
-                            color: surface,
-                            radius: AppRadii.hero,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  item.icon,
-                                  size: AppIconSize.hero,
-                                  color: foreground,
-                                ),
-                                const SizedBox(height: AppSpacing.contentGap),
-                                TrText(
-                                  item.kicker,
-                                  style: text.labelMedium?.copyWith(
-                                    color: foreground,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpacing.labelGap),
-                                Semantics(
-                                  header: true,
-                                  child: TrText(
-                                    item.title,
-                                    style: text.headlineLarge?.copyWith(
-                                      color: foreground,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpacing.contentGap),
-                                TrText(
-                                  index == _pages.length - 1 && hasBikes
-                                      ? _pages[0].description
-                                      : item.description,
-                                  style: text.bodyLarge?.copyWith(
-                                    color: foreground,
-                                  ),
-                                ),
-                              ],
+                          const SizedBox(height: AppSpacing.xxxl),
+                          ExcludeSemantics(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                item.figure,
+                                style: AppTypography.heroMetric(
+                                  text.displayLarge,
+                                )?.copyWith(fontSize: 112, letterSpacing: -6),
+                              ),
                             ),
                           ),
-                          _OnboardingPreview(index: index, hasBikes: hasBikes),
-                          if (index == 0 || index == _pages.length - 1)
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.offline_bolt_rounded,
-                                  size: AppIconSize.sm,
-                                  color: palette.primaryAccent,
-                                ),
-                                const SizedBox(width: AppSpacing.iconGap),
-                                Expanded(
-                                  child: TrText(
-                                    'Works offline. No account required.',
-                                    style: text.bodySmall?.copyWith(
-                                      color: palette.secondaryText,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                          const SizedBox(height: AppSpacing.lg),
+                          DotMeter(
+                            progress: const [0.3, 0.6, 1.0, 0.0][index],
+                            overdue: index >= 2,
+                            dot: 14,
+                          ),
+                          const SizedBox(height: AppSpacing.xxxl),
+                          Semantics(
+                            header: true,
+                            child: TrText(item.title, style: text.displaySmall),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          TrText(
+                            last && hasBikes
+                                ? 'Your bikes are already here.'
+                                : item.description,
+                            style: text.bodyLarge?.copyWith(
+                              color: palette.secondaryText,
                             ),
+                          ),
+                          if (index == 0 || index == _pages.length - 1) ...[
+                            const SizedBox(height: AppSpacing.lg),
+                            TrText(
+                              'Works offline. No account required.',
+                              style: text.bodyMedium?.copyWith(
+                                color: palette.secondaryText,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -358,151 +319,4 @@ class _OnboardingViewState extends State<OnboardingView> {
       ),
     );
   }
-}
-
-/// Read-only previews use the same surfaces, icon badges and control insets as
-/// the app. They explain the workflow without creating fake user records.
-class _OnboardingPreview extends StatelessWidget {
-  const _OnboardingPreview({required this.index, required this.hasBikes});
-  final bool hasBikes;
-  final int index;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = appPaletteOf(context);
-    final rows = switch (index) {
-      0 => [
-        (
-          Icons.two_wheeler_rounded,
-          'Multi-bike support',
-          'Instant active bike switching',
-          p.heroBackground,
-          p.heroForeground,
-        ),
-        (
-          Icons.straighten_rounded,
-          'Unit Preferences',
-          'Per-bike distance & fuel unit',
-          p.accentSurface,
-          p.accentForeground,
-        ),
-      ],
-      1 => [
-        (
-          Icons.speed_rounded,
-          'Odometer',
-          'Quick Add form',
-          p.fuelSurface,
-          p.fuelForeground,
-        ),
-        (
-          Icons.local_gas_station_rounded,
-          'Fuel Quantity',
-          'Station suggestions from history',
-          p.fuelSurface,
-          p.fuelForeground,
-        ),
-        (
-          Icons.payments_rounded,
-          'Total Cost',
-          'Auto trip, mileage, and cost-per-distance',
-          p.fuelSurface,
-          p.fuelForeground,
-        ),
-      ],
-      2 => [
-        (
-          Icons.insights_rounded,
-          'Mileage and expense trends',
-          'Fuel type cost split',
-          p.analyticsSurface,
-          p.analyticsForeground,
-        ),
-        (
-          Icons.build_rounded,
-          'Maintenance reminders',
-          'Next Due',
-          p.maintenanceSurface,
-          p.maintenanceForeground,
-        ),
-        (
-          Icons.backup_rounded,
-          'CSV export and JSON backup',
-          'Offline restore anytime',
-          p.expenseSurface,
-          p.expenseForeground,
-        ),
-      ],
-      _ => [
-        (
-          Icons.two_wheeler_rounded,
-          hasBikes ? 'Manage Your Bikes' : 'Add Your First Bike',
-          'Per-bike distance & fuel unit',
-          p.accentSurface,
-          p.accentForeground,
-        ),
-        (
-          Icons.local_gas_station_rounded,
-          'Log Fuel In Seconds',
-          'Quick Add form',
-          p.fuelSurface,
-          p.fuelForeground,
-        ),
-      ],
-    };
-    return AppSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.contentGap,
-        children: [
-          for (final (icon, title, description, surface, foreground) in rows)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppIconBadge(
-                  icon: icon,
-                  surface: surface,
-                  foreground: foreground,
-                ),
-                const SizedBox(width: AppSpacing.iconGap),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TrText(
-                        title,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: p.primaryText,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.labelGap),
-                      TrText(
-                        description,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.copyWith(color: p.secondaryText),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OnboardingPageData {
-  const _OnboardingPageData({
-    required this.kicker,
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
-  final String kicker;
-  final String title;
-  final String description;
-  final IconData icon;
 }

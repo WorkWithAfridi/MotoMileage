@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 part 'translations.g.dart';
+part 'translations_paper.dart';
 
 class AppTranslationPattern {
   AppTranslationPattern(this.source, this.values);
@@ -47,8 +49,14 @@ class AppTranslations extends Translations {
     'id': 'Bahasa Indonesia',
   };
 
+  /// The generated catalog with the hand-written strings on top.
+  static final Map<String, Map<String, String>> catalog = {
+    for (final code in supportedLanguageCodes)
+      code: {...?appTranslationKeys[code], ...?paperTranslationKeys[code]},
+  };
+
   @override
-  Map<String, Map<String, String>> get keys => appTranslationKeys;
+  Map<String, Map<String, String>> get keys => catalog;
 
   static Locale resolveLocale(String? savedLanguageCode, Locale? deviceLocale) {
     if (savedLanguageCode != null &&
@@ -71,9 +79,7 @@ class AppTranslations extends Translations {
   }
 
   static String translateForLanguage(String key, String languageCode) {
-    final exact =
-        appTranslationKeys[languageCode]?[key] ??
-        appTranslationKeys['en']?[key];
+    final exact = catalog[languageCode]?[key] ?? catalog['en']?[key];
     if (exact != null) {
       return exact;
     }
@@ -104,7 +110,16 @@ extension AppTranslationStringX on String {
   String txParams(Map<String, Object> parameters) {
     var result = tx;
     for (final entry in parameters.entries) {
-      result = result.replaceAll('@${entry.key}', entry.value.toString());
+      final value = entry.value;
+      result = result.replaceAll(
+        '@${entry.key}',
+        // Counts use the same digits as every other number on screen.
+        value is num
+            ? NumberFormat.decimalPattern(
+                Get.locale?.toLanguageTag(),
+              ).format(value)
+            : value.toString(),
+      );
     }
     return result;
   }

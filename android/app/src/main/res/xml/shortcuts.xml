@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="log_fuel"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_fuel"
+        android:shortcutShortLabel="@string/log_fuel">
+        <intent
+            android:action="com.workwithafridi.motomileage.LOG_FUEL"
+            android:targetClass="com.workwithafridi.motomileage.MainActivity"
+            android:targetPackage="com.workwithafridi.motomileage" />
+    </shortcut>
+</shortcuts>

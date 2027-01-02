@@ -10,6 +10,9 @@ class Bike {
     required this.distanceUnit,
     required this.fuelUnit,
     required this.createdAt,
+    this.tankCapacity,
+    this.purchaseDate,
+    this.purchasePrice,
   });
 
   final String id;
@@ -21,6 +24,11 @@ class Bike {
   final FuelUnit fuelUnit;
   final DateTime createdAt;
 
+  /// In [fuelUnit]. Needed before the app can estimate remaining range.
+  final double? tankCapacity;
+  final DateTime? purchaseDate;
+  final double? purchasePrice;
+
   Bike copyWith({
     String? id,
     String? name,
@@ -31,6 +39,12 @@ class Bike {
     DistanceUnit? distanceUnit,
     FuelUnit? fuelUnit,
     DateTime? createdAt,
+    double? tankCapacity,
+    bool clearTankCapacity = false,
+    DateTime? purchaseDate,
+    bool clearPurchaseDate = false,
+    double? purchasePrice,
+    bool clearPurchasePrice = false,
   }) {
     return Bike(
       id: id ?? this.id,
@@ -41,6 +55,15 @@ class Bike {
       distanceUnit: distanceUnit ?? this.distanceUnit,
       fuelUnit: fuelUnit ?? this.fuelUnit,
       createdAt: createdAt ?? this.createdAt,
+      tankCapacity: clearTankCapacity
+          ? null
+          : tankCapacity ?? this.tankCapacity,
+      purchaseDate: clearPurchaseDate
+          ? null
+          : purchaseDate ?? this.purchaseDate,
+      purchasePrice: clearPurchasePrice
+          ? null
+          : purchasePrice ?? this.purchasePrice,
     );
   }
 
@@ -54,6 +77,9 @@ class Bike {
       'distanceUnit': distanceUnit.name,
       'fuelUnit': fuelUnit.name,
       'createdAt': createdAt.toIso8601String(),
+      'tankCapacity': tankCapacity,
+      'purchaseDate': purchaseDate?.toIso8601String(),
+      'purchasePrice': purchasePrice,
     };
   }
 
@@ -72,7 +98,12 @@ class Bike {
         (value) => value.name == map['fuelUnit'],
         orElse: () => FuelUnit.liters,
       ),
-      createdAt: DateTime.tryParse(map['createdAt'] as String? ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(map['createdAt'] as String? ?? '') ??
+          DateTime.now(),
+      tankCapacity: (map['tankCapacity'] as num?)?.toDouble(),
+      purchaseDate: DateTime.tryParse(map['purchaseDate'] as String? ?? ''),
+      purchasePrice: (map['purchasePrice'] as num?)?.toDouble(),
     );
   }
 }

@@ -44,6 +44,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.focus,
     required this.onPrimaryAccent,
     required this.textDisabled,
+    required this.signal,
   });
 
   final Color background;
@@ -91,6 +92,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Copy and glyphs on inactive controls only.
   final Color textDisabled;
 
+  /// The one chromatic role: "now" or "needs attention". Draw marks with it,
+  /// never text, and always put the meaning in words next to it.
+  final Color signal;
+
   @override
   AppPalette copyWith({
     Color? background,
@@ -127,6 +132,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? focus,
     Color? onPrimaryAccent,
     Color? textDisabled,
+    Color? signal,
   }) {
     return AppPalette(
       background: background ?? this.background,
@@ -164,6 +170,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       focus: focus ?? this.focus,
       onPrimaryAccent: onPrimaryAccent ?? this.onPrimaryAccent,
       textDisabled: textDisabled ?? this.textDisabled,
+      signal: signal ?? this.signal,
     );
   }
 
@@ -212,6 +219,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       focus: mix(focus, other.focus),
       onPrimaryAccent: mix(onPrimaryAccent, other.onPrimaryAccent),
       textDisabled: mix(textDisabled, other.textDisabled),
+      signal: mix(signal, other.signal),
     );
   }
 }

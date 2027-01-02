@@ -57,6 +57,9 @@ class BikeController extends GetxController {
     int? year,
     DistanceUnit? distanceUnit,
     FuelUnit? fuelUnit,
+    double? tankCapacity,
+    DateTime? purchaseDate,
+    double? purchasePrice,
   }) async {
     final defaults = _settingsController.settings.value;
     final bike = Bike(
@@ -68,6 +71,9 @@ class BikeController extends GetxController {
       distanceUnit: distanceUnit ?? defaults.defaultDistanceUnit,
       fuelUnit: fuelUnit ?? defaults.defaultFuelUnit,
       createdAt: DateTime.now(),
+      tankCapacity: tankCapacity,
+      purchaseDate: purchaseDate,
+      purchasePrice: purchasePrice,
     );
 
     bikes.add(bike);

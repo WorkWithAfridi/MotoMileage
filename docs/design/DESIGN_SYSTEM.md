@@ -6,18 +6,22 @@ Baseline: ZORA Design Skill 2.1.0. If installed locally, read `.agents/skills/zo
 
 Moto Mileage is an offline-first motorcycle fuel, mileage and maintenance log for riders who log repeatedly on a phone. Core workflows: log a refuel, record a service, check mileage and spend, switch bikes.
 
-- **Themes:** ZORA light and dark, chosen by `AppSettings.themeMode` (System / Light / Dark, default System). No colour presets.
+- **Look:** warm paper, ink, heavy numerals, hairlines and dots. One number leads each screen.
+- **Themes:** light paper and dark ink, chosen by `AppSettings.themeMode` (System / Light / Dark, default System).
 - **Adapter:** `docs/design/tokens.json` → `lib/app/design_system/tokens/generated/studio_tokens.dart` (generated) → `lib/app/design_system/theme/studio_palettes.dart` → `AppPalette` ThemeExtension → `lib/app/theme/app_theme.dart`.
-- **Fonts:** bundled variable Manrope and Inter (`assets/fonts/`, OFL). `FontWeight` maps onto the variable `wght` axis (verified). Chinese, Devanagari and Bengali use platform fallback.
+- **Font:** bundled variable Inter (`assets/fonts/inter`, OFL), up to weight 800, tabular figures. Chinese, Devanagari and Bengali use platform fallback.
 - **Density:** comfortable (48 dp targets, 56 dp rows).
 - **Motion:** calm profile.
-- **Brand media:** the app icon keeps its colours on splash and onboarding; all UI around it is grayscale.
 
 ## Product overrides
 
-None. The token source is the unmodified ZORA 2.1.0 baseline. Feature roles (fuel, maintenance, analytics, expense, warning) all map to neutral roles; see the [decision log](../agents/DECISIONS.md).
+The palette replaces ZORA's grayscale; see the [decision log](../agents/DECISIONS.md). ZORA still governs spacing, touch targets, motion, flat surfaces and accessibility.
 
-Product components: `AppSurface`, `AppIconBadge`, `AppPageHeader`, `AppNotice`, `AppHeroCard` (single inverse panel), `AppMetricCard`, `AppQuickActionCard`, `AppMaintenanceTile`, `AppChartCard` with `AppChartColors.monoRamp`, `AppSettingsSection`, `AppFormPage`, `AppThemeGallery`, `AppFloatingNavigation` (docked bar) and `AppNavigationRail` (≥ 600 dp).
+**Signal orange** has three jobs: today, something overdue or expiring, and the live bike. Use `SignalDot`, the last ring of `DotMeter`, today's ring in `DotCalendar` or the range bar. Never use it for text, button fills or chart series, and always say the same thing in words.
+
+**Building blocks** (`lib/app/design_system/components/app_paper.dart`): `PaperScroll`, `PaperHeader`, `PaperSection`, `PaperRow`, `PaperFigures`, `PaperHeroFigure`, `DotMeter`, `DotCalendar`, `PaperChips`, `PaperMonthBars`, `PaperShareBar`, `PaperEmpty`. Others: `AppFormPage` with `AppFormSection` and `AppNumberField`, `AppSettingsSection`, `AppNotice`, `AppLinePlot`, `AppThemeGallery`, `AppFloatingNavigation` (docked bar) and `AppNavigationRail` (≥ 600 dp).
+
+**Dots** mean progress or days, never decoration. Ten dots are one service interval; a ring after them means overdue. Calendar dots are days with a log, and the screen says they are not rides.
 
 ## Screen specifications and verification
 

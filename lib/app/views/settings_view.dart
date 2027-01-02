@@ -1,154 +1,201 @@
-import 'dart:io';
+import 'dart:convert';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../constants.dart';
-import '../controllers/bike_controller.dart';
+import '../controllers/app_data_controller.dart';
 import '../controllers/fuel_controller.dart';
-import '../controllers/maintenance_controller.dart';
 import '../controllers/settings_controller.dart';
-import '../data/app_tips_database.dart';
-import '../design_system/components/app_settings_section.dart';
-import '../design_system/components/app_surface.dart';
-import '../design_system/theme/app_palette.dart';
-import '../design_system/components/app_theme_gallery.dart';
 import '../design_system/components/app_feedback.dart';
+import '../design_system/components/app_form_page.dart';
+import '../design_system/components/app_paper.dart';
+import '../design_system/components/app_settings_section.dart';
+import '../design_system/components/app_theme_gallery.dart';
 import '../design_system/tokens/app_metrics.dart';
 import '../localization/localized_text.dart';
-import '../models/fuel_log_entry.dart';
+import '../models/app_settings.dart';
 import '../services/backup_service.dart';
 import '../services/csv_export_service.dart';
-import '../services/demo_data_service.dart';
-import '../services/local_storage_service.dart';
+import '../services/home_widget_service.dart';
+import '../utils/share_utils.dart';
 import 'appearance_view.dart';
-import 'fuel_station_report_view.dart';
 import 'onboarding_view.dart';
 import 'tips_view.dart';
 import 'widgets/app_dropdown_form_field.dart';
+import 'widgets/app_routes.dart';
 
-/// Settings organized into logical sections. Every control and workflow is the
-/// original one; only grouping and presentation changed.
-class SettingsView extends GetView<SettingsController> {
+class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final fuelController = Get.find<FuelController>();
-    final bikeController = Get.find<BikeController>();
-    final maintenanceController = Get.find<MaintenanceController>();
-    final backupService = Get.find<BackupService>();
-    final csvService = Get.find<CsvExportService>();
-    final demoDataService = Get.find<DemoDataService>();
-    final storageService = Get.find<LocalStorageService>();
+  State<SettingsView> createState() => _SettingsViewState();
+}
 
-    return Obx(() {
-      final current = controller.settings.value;
-      final palette = appPaletteOf(context);
-      final refillDistanceUnit = _distanceUnitLabel(
-        current.defaultDistanceUnit,
+class _SettingsViewState extends State<SettingsView> {
+  final _controller = Get.find<SettingsController>();
+  final _data = Get.find<AppDataController>();
+  late final _currency = TextEditingController(
+    text: _controller.settings.value.currencySymbol,
+  );
+
+  @override
+  void dispose() {
+    _currency.dispose();
+    super.dispose();
+  }
+
+  /// The system asks for permission only when a reminder is first turned on.
+  Future<void> _setReminder(bool value, AppSettings next) async {
+    if (value && !await _data.notifications.requestPermission()) {
+      if (!mounted) return;
+      showAppMessage(
+        context,
+        '',
+        'Notifications are off for this app. Turn them on in the phone settings.',
       );
+      return;
+    }
+    await _controller.updateSettings(next);
+  }
 
-      return GestureDetector(
-        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-        child: ListView(
-          key: const PageStorageKey('settings-scroll'),
-          padding: AppInsets.tabPage,
+  Future<void> _pin(HomeWidgetKind kind) async {
+    await _data.sync();
+    final asked = await _data.widgets.pin(kind);
+    if (!asked && mounted) {
+      showAppMessage(
+        context,
+        '',
+        'Long-press your home screen and choose Widgets to add it.',
+      );
+    }
+  }
+
+  Future<void> _backup() => shareBytes(
+    utf8.encode(_data.backup.exportBackupJson()),
+    'motomileage_backup.json',
+  );
+
+  Future<void> _exportCsv() => shareBytes(
+    utf8.encode(
+      Get.find<CsvExportService>().buildFuelLogsCsv(
+        Get.find<FuelController>().entries,
+      ),
+    ),
+    'fuel_logs.csv',
+  );
+
+  Future<void> _restore() async {
+    final BackupPreview preview;
+    try {
+      final file = await openFile(
+        acceptedTypeGroups: const [
+          XTypeGroup(
+            label: 'JSON',
+            extensions: ['json'],
+            // Some file apps report a shared .json as plain text or bytes.
+            mimeTypes: [
+              'application/json',
+              'text/plain',
+              'application/octet-stream',
+            ],
+            uniformTypeIdentifiers: ['public.json', 'public.plain-text'],
+          ),
+        ],
+      );
+      if (file == null) return;
+      preview = _data.backup.read(utf8.decode(await file.readAsBytes()));
+    } on BackupException catch (error) {
+      if (mounted) showAppMessage(context, '', error.message);
+      return;
+    } catch (_) {
+      if (mounted) {
+        showAppMessage(context, '', BackupException.unreadable.message);
+      }
+      return;
+    }
+    if (!mounted) return;
+    final confirmed = await confirmAppAction(
+      context,
+      title: 'Replace everything?',
+      message:
+          'Bikes: @bikes. Refuels: @fuel. Services: @services. Other records: @others. They replace what is on this phone now.'
+              .txParams({
+                'bikes': preview.bikes,
+                'fuel': preview.fuelLogs,
+                'services': preview.services,
+                'others': preview.others,
+              }),
+      confirmLabel: 'Restore',
+    );
+    if (!confirmed) return;
+    try {
+      await _data.restoreBackup(preview);
+      if (mounted) {
+        showAppMessage(context, '', 'Backup restored successfully.');
+      }
+    } catch (_) {
+      if (mounted) {
+        showAppMessage(
+          context,
+          '',
+          'The backup could not be restored. Your data was not changed.',
+        );
+      }
+    }
+  }
+
+  Future<void> _loadDemo() async {
+    final confirmed = await confirmAppAction(
+      context,
+      title: 'Load Demo Data',
+      message:
+          'This will replace your current local data with demo entries. Your current data will be lost forever. Are you sure?',
+      confirmLabel: 'Replace & Load',
+    );
+    if (!confirmed) return;
+    await _data.loadDemoData();
+    if (mounted) {
+      showAppMessage(context, '', 'Sample data loaded for testing.');
+    }
+  }
+
+  Future<void> _reset() async {
+    final confirmed = await confirmAppAction(
+      context,
+      title: 'Reset All Data',
+      message:
+          'This will permanently delete all bikes, logs, papers, and settings from this device.',
+      confirmLabel: 'Reset',
+    );
+    if (!confirmed) return;
+    await _data.resetAll();
+    if (mounted) {
+      showAppMessage(context, '', 'All local app data has been removed.');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const TrText('Settings')),
+      body: Obx(() {
+        final current = _controller.settings.value;
+        return PaperScroll(
+          storageKey: 'settings-scroll',
           children: [
             AppSettingsSection(
-              title: 'Units & Currency',
-              icon: Icons.attach_money_rounded,
-              subtitle: 'Defaults applied when a new bike is created.',
+              title: 'Look and language',
               children: [
-                TextFormField(
-                  initialValue: current.currencySymbol,
-                  decoration: InputDecoration(
-                    labelText: 'Currency Symbol'.tx,
-                    prefixIcon: const Icon(Icons.currency_exchange_rounded),
-                  ),
-                  onChanged: (value) {
-                    final trimmed = value.trim();
-                    if (trimmed.isEmpty) return;
-                    controller.updateCurrencySymbol(trimmed);
-                  },
+                AppSettingsAction(
+                  label: 'Appearance',
+                  icon: Icons.contrast_rounded,
+                  detail: appThemeModeLabel(current.themeMode),
+                  onPressed: () =>
+                      openPage<void>(context, const AppearanceView()),
                 ),
-                const SizedBox(height: AppSpacing.fieldGap),
-                AppDropdownFormField<int>(
-                  initialValue: current.decimalPrecision,
-                  decoration: InputDecoration(
-                    labelText: 'Decimal Precision'.tx,
-                  ),
-                  items: const [0, 1, 2, 3, 4]
-                      .map(
-                        (value) => DropdownMenuItem(
-                          value: value,
-                          child: TrText('$value'),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      controller.updateDecimalPrecision(value);
-                    }
-                  },
-                ),
-                const SizedBox(height: AppSpacing.fieldGap),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppDropdownFormField<DistanceUnit>(
-                        initialValue: current.defaultDistanceUnit,
-                        decoration: InputDecoration(
-                          labelText: 'Default Distance Unit'.tx,
-                        ),
-                        items: DistanceUnit.values
-                            .map(
-                              (unit) => DropdownMenuItem(
-                                value: unit,
-                                child: TrText(unit.name.toUpperCase()),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            controller.updateDefaultDistanceUnit(value);
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: AppDropdownFormField<FuelUnit>(
-                        initialValue: current.defaultFuelUnit,
-                        decoration: InputDecoration(
-                          labelText: 'Default Fuel Unit'.tx,
-                        ),
-                        items: FuelUnit.values
-                            .map(
-                              (unit) => DropdownMenuItem(
-                                value: unit,
-                                child: TrText(unit.name.toUpperCase()),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            controller.updateDefaultFuelUnit(value);
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.cardGap),
-            AppSettingsSection(
-              title: 'Language',
-              icon: Icons.language_rounded,
-              children: [
+                const SizedBox(height: AppSpacing.md),
                 AppDropdownFormField<String>(
                   initialValue: AppTranslations.resolveLocale(
                     current.languageCode,
@@ -156,369 +203,198 @@ class SettingsView extends GetView<SettingsController> {
                   ).languageCode,
                   decoration: InputDecoration(labelText: 'App Language'.tx),
                   items: [
-                    ...AppTranslations.supportedLanguageCodes.map(
-                      (code) => DropdownMenuItem(
+                    for (final code in AppTranslations.supportedLanguageCodes)
+                      DropdownMenuItem(
                         value: code,
-                        child: TrText(
+                        child: Text(
                           AppTranslations.languageNames[code] ?? code,
                         ),
                       ),
-                    ),
                   ],
                   onChanged: (value) {
-                    if (value == null) return;
-                    controller.updateLanguageCode(value);
+                    if (value != null) _controller.updateLanguageCode(value);
                   },
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.cardGap),
             AppSettingsSection(
               title: 'Reminders',
-              icon: Icons.notifications_none_rounded,
+              subtitle: 'Made on this phone. Nothing is sent anywhere.',
               children: [
-                TextFormField(
-                  initialValue: current.refillReminderInterval.toString(),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const TrText('Services coming up'),
+                  value: current.serviceReminders,
+                  onChanged: (value) => _setReminder(
+                    value,
+                    current.copyWith(serviceReminders: value),
                   ),
-                  decoration: InputDecoration(
-                    labelText: 'Refill Reminder Interval'.tx,
-                    suffixText: refillDistanceUnit,
-                    prefixIcon: const Icon(Icons.local_gas_station_outlined),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const TrText('Papers about to expire'),
+                  value: current.documentReminders,
+                  onChanged: (value) => _setReminder(
+                    value,
+                    current.copyWith(documentReminders: value),
                   ),
-                  onChanged: (value) {
-                    final parsed = double.tryParse(value);
-                    if (parsed != null && parsed > 0) {
-                      controller.updateRefillReminderInterval(parsed);
-                    }
-                  },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const TrText('Odometer check-in'),
+                  subtitle: const TrText('After two weeks without a reading.'),
+                  value: current.odometerCheckIn,
+                  onChanged: (value) => _setReminder(
+                    value,
+                    current.copyWith(odometerCheckIn: value),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.cardGap),
-            AppSurface(
-              onTap: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const AppearanceView())),
-              child: Row(
+            if (_data.widgets.isSupported)
+              AppSettingsSection(
+                title: 'Home screen',
                 children: [
-                  AppIconBadge(icon: Icons.contrast_rounded),
-                  const SizedBox(width: AppSpacing.iconGap),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        TrText(
-                          'Appearance',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                color: palette.primaryText,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        TrText(
-                          appThemeModeLabel(current.themeMode),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: palette.secondaryText),
-                        ),
-                      ],
-                    ),
+                  AppSettingsAction(
+                    label: 'Add the service widget',
+                    icon: Icons.widgets_outlined,
+                    detail: 'Next services, with a + for fuel',
+                    onPressed: () => _pin(HomeWidgetKind.service),
                   ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: palette.secondaryText,
+                  AppSettingsAction(
+                    label: 'Add the mileage widget',
+                    icon: Icons.speed_outlined,
+                    detail: 'Average mileage and range',
+                    onPressed: () => _pin(HomeWidgetKind.mileage),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: AppSpacing.cardGap),
             AppSettingsSection(
-              title: 'Explore',
-              icon: Icons.explore_outlined,
-              subtitle: 'Local guides and station insights.',
+              title: 'Units & Currency',
+              subtitle: 'Defaults applied when a new bike is created.',
+              children: [
+                AppFormFieldRow(
+                  children: [
+                    TextField(
+                      controller: _currency,
+                      decoration: InputDecoration(
+                        labelText: 'Currency Symbol'.tx,
+                      ),
+                      onChanged: (value) {
+                        final trimmed = value.trim();
+                        if (trimmed.isEmpty) return;
+                        _controller.updateCurrencySymbol(trimmed);
+                      },
+                    ),
+                    AppDropdownFormField<int>(
+                      initialValue: current.decimalPrecision,
+                      decoration: InputDecoration(
+                        labelText: 'Decimal Precision'.tx,
+                      ),
+                      items: [
+                        for (final value in const [0, 1, 2, 3, 4])
+                          DropdownMenuItem(value: value, child: Text('$value')),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          _controller.updateDecimalPrecision(value);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.fieldGap),
+                AppFormFieldRow(
+                  children: [
+                    AppDropdownFormField<DistanceUnit>(
+                      initialValue: current.defaultDistanceUnit,
+                      decoration: InputDecoration(labelText: 'Distance'.tx),
+                      items: [
+                        for (final unit in DistanceUnit.values)
+                          DropdownMenuItem(
+                            value: unit,
+                            child: TrText(unit.name.toUpperCase()),
+                          ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          _controller.updateDefaultDistanceUnit(value);
+                        }
+                      },
+                    ),
+                    AppDropdownFormField<FuelUnit>(
+                      initialValue: current.defaultFuelUnit,
+                      decoration: InputDecoration(labelText: 'Fuel'.tx),
+                      items: [
+                        for (final unit in FuelUnit.values)
+                          DropdownMenuItem(
+                            value: unit,
+                            child: TrText(unit.name.toUpperCase()),
+                          ),
+                      ],
+                      onChanged: (value) {
+                        if (value != null) {
+                          _controller.updateDefaultFuelUnit(value);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            AppSettingsSection(
+              title: 'Your data',
+              subtitle: 'It lives on this phone only, so keep a backup.',
+              children: [
+                AppSettingsAction(
+                  label: 'Backup All Data (JSON)',
+                  icon: Icons.backup_outlined,
+                  onPressed: _backup,
+                ),
+                AppSettingsAction(
+                  label: 'Restore from a backup file',
+                  icon: Icons.restore_page_outlined,
+                  detail: 'You see what is inside before anything changes.',
+                  onPressed: _restore,
+                ),
+                AppSettingsAction(
+                  label: 'Export Current Bike Logs (CSV)',
+                  icon: Icons.table_chart_outlined,
+                  onPressed: _exportCsv,
+                ),
+                AppSettingsAction(
+                  label: 'Load Demo Data',
+                  icon: Icons.play_arrow_rounded,
+                  onPressed: _loadDemo,
+                ),
+                AppSettingsAction(
+                  label: 'Reset All Data',
+                  icon: Icons.delete_forever_outlined,
+                  onPressed: _reset,
+                ),
+              ],
+            ),
+            AppSettingsSection(
+              title: 'Learn',
               children: [
                 AppSettingsAction(
                   label: 'Open Tips',
                   icon: Icons.menu_book_outlined,
-                  onPressed: () {
-                    Navigator.of(
-                      context,
-                    ).push(MaterialPageRoute(builder: (_) => const TipsView()));
-                  },
+                  onPressed: () => openPage<void>(context, const TipsView()),
                 ),
-                const SizedBox(height: AppSpacing.fieldGap),
-                AppSettingsAction(
-                  label: 'Open Fuel Station Report',
-                  icon: Icons.local_gas_station_outlined,
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const FuelStationReportView(),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: AppSpacing.fieldGap),
-                TrText(
-                  '${AppTipsDatabase.fuelTips.length + AppTipsDatabase.maintenanceTips.length} tips  |  ${_stationCount(fuelController.entries)} stations',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: palette.secondaryText),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.cardGap),
-            AppSettingsSection(
-              title: 'Learn',
-              icon: Icons.school_outlined,
-              subtitle: 'Revisit onboarding walkthrough anytime.',
-              children: [
                 AppSettingsAction(
                   label: 'Open Onboarding',
                   icon: Icons.explore_outlined,
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const OnboardingView(isReplay: true),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.cardGap),
-            AppSettingsSection(
-              title: 'Data Management',
-              icon: Icons.folder_shared_outlined,
-              subtitle: 'Export or restore your local data.',
-              children: [
-                AppSettingsAction(
-                  label: 'Export Current Bike Logs (CSV)',
-                  icon: Icons.ios_share_outlined,
-                  onPressed: () async {
-                    final csv = csvService.buildFuelLogsCsv(
-                      fuelController.entries,
-                    );
-                    final dir = await getTemporaryDirectory();
-                    final file = File('${dir.path}/fuel_logs.csv');
-                    await file.writeAsString(csv);
-                    await SharePlus.instance.share(
-                      ShareParams(
-                        files: [XFile(file.path)],
-                        text: 'Moto Mileage fuel logs CSV export'.tx,
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: AppSpacing.fieldGap),
-                AppSettingsAction(
-                  label: 'Backup All Data (JSON)',
-                  icon: Icons.backup_outlined,
-                  onPressed: () async {
-                    final json = backupService.exportBackupJson();
-                    final dir = await getTemporaryDirectory();
-                    final file = File('${dir.path}/motomileage_backup.json');
-                    await file.writeAsString(json);
-                    await SharePlus.instance.share(
-                      ShareParams(
-                        files: [XFile(file.path)],
-                        text: 'Moto Mileage backup JSON'.tx,
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: AppSpacing.fieldGap),
-                AppSettingsAction(
-                  label: 'Restore From JSON Text',
-                  icon: Icons.restore_page_outlined,
-                  onPressed: () => _restoreBackup(
-                    context: context,
-                    backupService: backupService,
-                    controller: controller,
-                    bikeController: bikeController,
-                    fuelController: fuelController,
-                    maintenanceController: maintenanceController,
+                  onPressed: () => openPage<void>(
+                    context,
+                    const OnboardingView(isReplay: true),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.cardGap),
-            AppSettingsSection(
-              title: 'Demo Tools',
-              icon: Icons.auto_awesome_outlined,
-              iconColor: palette.primaryAccent,
-              children: [
-                AppSettingsAction(
-                  label: 'Load Demo Data',
-                  icon: Icons.play_arrow_rounded,
-                  onPressed: () async {
-                    final shouldPopulate = await showDialog<bool>(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        titlePadding: AppInsets.dialogTitle,
-                        contentPadding: AppInsets.dialogBody,
-                        actionsPadding: AppInsets.dialogActions,
-                        iconPadding: AppInsets.dialogIcon,
-                        actionsOverflowButtonSpacing: AppSpacing.sm,
-                        title: const TrText('Load Demo Data'),
-                        content: const TrText(
-                          'This will replace your current local data with demo entries. Your current data will be lost forever. Are you sure?',
-                        ),
-                        actions: [
-                          FilledButton(
-                            onPressed: () => Navigator.of(context).pop(true),
-                            child: const TrText('Replace & Load'),
-                          ),
-                          OutlinedButton(
-                            onPressed: () => Navigator.of(context).pop(false),
-                            child: const TrText('Cancel'),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (shouldPopulate != true) return;
-                    await demoDataService.populateDemoData();
-                    controller.reload();
-                    await bikeController.reload();
-                    await fuelController.reloadActiveBike();
-                    await maintenanceController.reloadActiveBike();
-                    if (!context.mounted) return;
-                    showAppMessage(
-                      context,
-                      'Demo Ready'.tx,
-                      'Sample data loaded for testing.'.tx,
-                    );
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.cardGap),
-            AppSettingsSection(
-              title: 'Danger Zone',
-              icon: Icons.warning_amber_rounded,
-              iconColor: palette.error,
-              children: [
-                AppSettingsAction(
-                  label: 'Reset All Data',
-                  icon: Icons.delete_forever_outlined,
-                  color: palette.error,
-                  background: palette.error.withValues(alpha: 0.12),
-                  onPressed: () async {
-                    final confirmed = await showDialog<bool>(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        titlePadding: AppInsets.dialogTitle,
-                        contentPadding: AppInsets.dialogBody,
-                        actionsPadding: AppInsets.dialogActions,
-                        iconPadding: AppInsets.dialogIcon,
-                        actionsOverflowButtonSpacing: AppSpacing.sm,
-                        title: const TrText('Reset All Data'),
-                        content: const TrText(
-                          'This will permanently delete all bikes, fuel logs, maintenance logs, and settings from this device.',
-                        ),
-                        actions: [
-                          FilledButton(
-                            onPressed: () => Navigator.of(context).pop(true),
-                            child: const TrText('Reset'),
-                          ),
-                          OutlinedButton(
-                            onPressed: () => Navigator.of(context).pop(false),
-                            child: const TrText('Cancel'),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirmed != true) return;
-                    await storageService.clear();
-                    controller.reload();
-                    await bikeController.reload();
-                    await fuelController.reloadActiveBike();
-                    await maintenanceController.reloadActiveBike();
-                    if (!context.mounted) return;
-                    showAppMessage(
-                      context,
-                      'Data Reset'.tx,
-                      'All local app data has been removed.'.tx,
-                    );
-                  },
-                ),
-              ],
-            ),
           ],
-        ),
-      );
-    });
-  }
-
-  Future<void> _restoreBackup({
-    required BuildContext context,
-    required BackupService backupService,
-    required SettingsController controller,
-    required BikeController bikeController,
-    required FuelController fuelController,
-    required MaintenanceController maintenanceController,
-  }) async {
-    final textController = TextEditingController();
-    final restored = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        titlePadding: AppInsets.dialogTitle,
-        contentPadding: AppInsets.dialogBody,
-        actionsPadding: AppInsets.dialogActions,
-        iconPadding: AppInsets.dialogIcon,
-        actionsOverflowButtonSpacing: AppSpacing.sm,
-        title: const TrText('Restore Backup'),
-        content: TextField(
-          controller: textController,
-          minLines: 6,
-          maxLines: 10,
-          decoration: InputDecoration(
-            hintText: 'Paste backup JSON'.tx,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const TrText('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const TrText('Restore'),
-          ),
-        ],
-      ),
+        );
+      }),
     );
-    if (restored != true) return;
-
-    try {
-      await backupService.restoreBackupJson(textController.text);
-      controller.reload();
-      await bikeController.reload();
-      await fuelController.reloadActiveBike();
-      await maintenanceController.reloadActiveBike();
-      if (!context.mounted) return;
-      showAppMessage(
-        context,
-        'Restored'.tx,
-        'Backup restored successfully.'.tx,
-      );
-    } catch (_) {
-      if (!context.mounted) return;
-      showAppMessage(context, 'Error'.tx, 'Backup JSON is invalid.'.tx);
-    }
   }
-
-  int _stationCount(List<FuelLogEntry> entries) {
-    return entries
-        .map((entry) => entry.stationName?.trim() ?? '')
-        .where((name) => name.isNotEmpty)
-        .toSet()
-        .length;
-  }
-
-  String _distanceUnitLabel(DistanceUnit unit) =>
-      unit == DistanceUnit.miles ? 'MILES' : 'KM';
 }
