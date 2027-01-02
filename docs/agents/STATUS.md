@@ -1,7 +1,7 @@
 # Project status
 Track current objective, completed and verified work (with commands or evidence), in-progress slices, open risks, blocking questions and next tasks. Update after each meaningful milestone.
 
-## 2027-01-02 · Paper and orange redesign, 3.2.0+22
+## 2027-01-02 · Paper and orange redesign, 3.3.0+23
 
 **Objective:** rebuild the app in the Track My Hobby style, make every number agree, and add the planned features. Decisions are in `DECISIONS.md`, same date.
 
@@ -13,18 +13,21 @@ Track current objective, completed and verified work (with commands or evidence)
 - After the first commit: orange overdue wording, cost colours in Insights, and last month's totals while this month is empty.
 - Onboarding rewritten around the thinking behind the app, replayable from Settings as "How this app thinks"; new bikes can start from their odometer.
 - New icon on every platform: a speedometer of service dots with one orange limit, from `tool/build_icons.py`. Android gets adaptive and themed layers. The Play banner and README cover match.
+- Play Store pictures from `test/store_screenshots_test.dart` and `tool/build_store_images.py` (into `build/store/`).
+- Release builds stripped the notification icon, so reminders never started; `res/raw/keep.xml` keeps it.
 
 ### Verified
 - `flutter test` and `flutter analyze` (no errors or warnings), and `flutter build apk --debug`.
 - Every screen in nine languages at 320 dp, at 1x and 2x text; tap sizes, labels and flat surfaces.
 - On an Android 17 emulator: onboarding, demo data, permission prompt, scheduled alarms, both widgets in light and dark, the widget + and the icon shortcut with the app closed, open on another page, and restored after Android closed it, and Bengali.
+- Signed release build on a tablet emulator: first-run onboarding, demo data, Today, Log, Insights and Settings, the notification prompt, scheduling, and a reminder arriving on its date.
 
 ### Not verified
-- iOS: the code is changed but was not built (needs a Mac). Release build, real phones, TalkBack by hand, and a reminder actually arriving on its date.
+- iOS: the code is changed but was not built (needs a Mac). Real phones, and TalkBack by hand.
 - Translations by native speakers.
 
 ### Next
-- Play Store listing screenshots still have the black-and-white look.
+- Upload 3.3.0 (23) and its pictures to Google Play.
 - Optional: remove unused files: `assets/fonts/manrope`, and in `assets/readme/screenshots` `home`, `fuel-history`, `maintenance`, `station-report`, `appearance`, `dashboard` and `fuel-log`.
 
 ## 2026-12-26 · ZORA black-and-white redesign
