@@ -1,16 +1,23 @@
 # Moto Mileage
 
 <div align="center">
-  <img src="assets/readme/motomileage-cover.png" alt="Moto Mileage cover: the dotted speedometer app icon, the line &quot;Every ride, on the record.&quot;, and the home and fuel screens in light and dark themes" width="100%" />
+  <img src="assets/readme/motomileage-cover.png" alt="Moto Mileage cover: the dotted speedometer app icon, the line &quot;Every ride, on the record.&quot;, the Today screen in the light theme and Insights in the dark theme" width="100%" />
 
   <p><strong>A private, offline-first logbook for motorcycle fuel, mileage, costs, and maintenance.</strong></p>
 </div>
 
 Moto Mileage helps riders keep a clear record of each bike’s running costs and service history. Add a bike, log refills and odometer readings, and use the automatically calculated mileage and expense summaries to understand how it is performing. All records stay on the device; the app does not require an account or cloud service.
 
+## What's new in 3.3.0
+
+- A new look in paper, ink and orange, with a new app icon and four tabs: Today, Log, Service and Insights.
+- Service schedules by distance or time, costs, notes, papers with expiry dates, and optional reminders.
+- Two Android home screen widgets, a shareable month in review and a service record PDF.
+- Full backup and restore, and an introduction that explains the thinking behind the app.
+
 ## App screenshots
 
-Rendered from the app’s own widgets in a Flutter test, using the local demo data. Top row: light theme. Bottom row: dark theme. To redo them, run `flutter test test/readme_screenshots_test.dart --dart-define=CAPTURE=true` and copy the results from `build/screens/`.
+Rendered from the app’s own widgets in a Flutter test, using the local demo data. The widgets are captured on Android.
 
 <table>
   <tr>
@@ -33,7 +40,21 @@ Rendered from the app’s own widgets in a Flutter test, using the local demo da
     <td align="center"><img src="assets/readme/screenshots/bike.png" width="224" height="448" alt="Bike page with totals and a calendar of logged days" /></td>
     <td align="center"><img src="assets/readme/screenshots/month-review.png" width="224" height="448" alt="Month in review picture ready to share" /></td>
   </tr>
+  <tr>
+    <th>Log fuel</th>
+    <th>Introduction</th>
+    <th>Papers</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/readme/screenshots/log-fuel.png" width="224" height="448" alt="Log fuel form showing the mileage of the new tank" /></td>
+    <td align="center"><img src="assets/readme/screenshots/introduction.png" width="224" height="448" alt="Introduction page with a slider that shows how mileage is measured" /></td>
+    <td align="center"><img src="assets/readme/screenshots/papers.png" width="224" height="448" alt="Papers with expiry dates, milestones and the service record button" /></td>
+  </tr>
 </table>
+
+<div align="center">
+  <img src="assets/readme/screenshots/widgets.png" width="640" alt="Android home screen widgets: next services with a fuel button, and average mileage with range" />
+</div>
 
 ## Features
 
@@ -101,8 +122,10 @@ lib/
     utils/                  Formatting and asset helpers
 assets/
   readme/                   README cover and app screenshots
-  MotoMileage - Promotional Images/  Store and product screenshots
-test/                        Flutter tests
+  MotoMileage - Promotional Images/  Older store and product screenshots
+test/                       Flutter tests and screenshot renderers
+tool/                       Icon, translation and store picture builders
+docs/                       Design system, decisions and project status
 ```
 
 Views call controllers, controllers coordinate workflows and calculations, repositories read and write records through `LocalStorageService`, and models remain serializable. Register new services, repositories, and controllers in `InitialBinding`. When adding persistent user data, update backup and restore behavior as well as the related model and repository.
@@ -139,6 +162,21 @@ flutter build appbundle
 flutter build ios
 ```
 
+Android release builds are signed with the key described in `android/key.properties`, which is not in the repository. Without that file they fall back to the debug key, which is fine for trying the app but is not accepted by Google Play.
+
+Every push to `master` also builds an APK on GitHub and publishes it under [Releases](https://github.com/WorkWithAfridi/MotoMileage/releases). Those APKs use the debug key, so they cannot update a copy installed from Google Play.
+
+### Pictures
+
+```sh
+# README screens, into build/screens/
+flutter test test/readme_screenshots_test.dart --dart-define=CAPTURE=true
+
+# Google Play icon, feature graphic and phone screenshots, into build/store/ (needs Python and Pillow)
+flutter test test/store_screenshots_test.dart --dart-define=CAPTURE=true
+python tool/build_store_images.py
+```
+
 ## Development checks
 
 ```sh
@@ -146,6 +184,8 @@ dart format lib test
 flutter analyze
 flutter test
 ```
+
+Android removes resources that only Dart refers to from release builds. List them in `android/app/src/main/res/raw/keep.xml`, and try notifications in a release build, because debug builds do not show the problem.
 
 When changing fuel calculations, persistence, backup and restore, or bike deletion behavior, update targeted tests. For interface changes, review the affected flow on a simulator or device.
 
