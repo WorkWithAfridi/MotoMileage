@@ -5,6 +5,7 @@ import '../../localization/localized_text.dart';
 import '../theme/app_palette.dart';
 import '../theme/studio_palettes.dart';
 import '../tokens/app_metrics.dart';
+import '../tokens/app_typography.dart';
 import 'app_equal_height_grid.dart';
 
 /// Display label for an appearance mode (translation key).
@@ -128,57 +129,38 @@ class _MiniScene extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget bar(Color color, {double width = 24, double height = 4}) =>
-        Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(AppRadii.pill),
-          ),
-        );
-
+    Widget dot(Color color) => Container(
+      width: 6,
+      height: 6,
+      margin: const EdgeInsetsDirectional.only(end: 3),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
     return Container(
       color: palette.background,
       padding: const EdgeInsets.all(AppSpacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            flex: 3,
-            child: Container(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              decoration: BoxDecoration(
-                color: palette.heroBackground,
-                borderRadius: BorderRadius.circular(AppRadii.compact),
-              ),
-              alignment: Alignment.bottomLeft,
-              child: bar(palette.heroForeground, width: 28, height: 6),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '042',
+              textScaler: TextScaler.noScaling,
+              style: AppTypography.metric(
+                Theme.of(context).textTheme.headlineMedium,
+              )?.copyWith(color: palette.primaryText),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Expanded(
-            flex: 2,
-            child: Row(
+            const SizedBox(height: AppSpacing.xs),
+            Row(
               children: [
-                for (var i = 0; i < 2; i++) ...[
-                  if (i > 0) const SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(AppSpacing.xs),
-                      decoration: BoxDecoration(
-                        color: palette.surface,
-                        borderRadius: BorderRadius.circular(AppRadii.compact),
-                      ),
-                      alignment: Alignment.centerLeft,
-                      child: bar(palette.secondaryText, width: 16, height: 3),
-                    ),
-                  ),
-                ],
+                for (var i = 0; i < 4; i++)
+                  dot(i < 3 ? palette.primaryText : palette.outline),
+                dot(palette.signal),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

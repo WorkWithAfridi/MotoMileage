@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/bike_controller.dart';
+import '../bike_form_view.dart';
+import 'app_routes.dart';
 import '../../design_system/components/app_anchored_popup.dart';
+import '../../design_system/components/app_feedback.dart';
 import '../../models/bike.dart';
 import '../../localization/localized_text.dart';
 import '../../design_system/theme/app_palette.dart' show appPaletteOf;
@@ -18,7 +21,9 @@ Future<String?> showBikeSelectorMenu({
   required String? activeBikeId,
 }) async {
   final bikes = bikeController.bikes.toList();
-  return showAppAnchoredPopup<String>(
+  // Not a bike id: those are UUIDs.
+  const addBike = 'add-bike';
+  final selected = await showAppAnchoredPopup<String>(
     context: context,
     anchorKey: anchorKey,
     title: 'Switch motorcycle',
@@ -26,15 +31,24 @@ Future<String?> showBikeSelectorMenu({
     builder: (dialogContext) => ListView.separated(
       shrinkWrap: true,
       padding: AppInsets.menu,
-      itemCount: bikes.length,
+      itemCount: bikes.length + 1,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
-      itemBuilder: (context, index) => _BikePickerRow(
-        bike: bikes[index],
-        selected: bikes[index].id == activeBikeId,
-        onTap: () => Navigator.of(dialogContext).pop(bikes[index].id),
-      ),
+      itemBuilder: (context, index) => index == bikes.length
+          ? ListTile(
+              leading: const Icon(Icons.add_rounded),
+              title: const TrText('Add Bike'),
+              onTap: () => Navigator.of(dialogContext).pop(addBike),
+            )
+          : _BikePickerRow(
+              bike: bikes[index],
+              selected: bikes[index].id == activeBikeId,
+              onTap: () => Navigator.of(dialogContext).pop(bikes[index].id),
+            ),
     ),
   );
+  if (selected != addBike) return selected;
+  if (context.mounted) await openPage<void>(context, const BikeFormView());
+  return null;
 }
 
 class _BikePickerRow extends StatelessWidget {
@@ -140,38 +154,11 @@ class _BikePickerRow extends StatelessWidget {
 Future<bool> confirmBikeDeletion(
   BuildContext context, {
   required String bikeName,
-}) async {
-  return await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          titlePadding: AppInsets.dialogTitleWithIcon,
-          contentPadding: AppInsets.dialogBody,
-          actionsPadding: AppInsets.dialogActions,
-          iconPadding: AppInsets.dialogIcon,
-          actionsOverflowButtonSpacing: AppSpacing.sm,
-          icon: Icon(
-            Icons.warning_amber_rounded,
-            color: appPaletteOf(context).error,
-          ),
-          title: const TrText('Delete Bike'),
-          content: Text(
-            'Delete $bikeName and all of its fuel and maintenance records?'.tx,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const TrText('Cancel'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: appPaletteOf(context).error,
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const TrText('Delete'),
-            ),
-          ],
-        ),
-      ) ??
-      false;
-}
+}) => confirmAppAction(
+  context,
+  title: 'Delete Bike',
+  message: 'Delete @bike and everything recorded for it?'.txParams({
+    'bike': bikeName,
+  }),
+  confirmLabel: 'Delete',
+);

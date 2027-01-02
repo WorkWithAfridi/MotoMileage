@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import '../tokens/generated/studio_tokens.dart';
 import 'app_palette.dart';
 
-/// Maps the generated ZORA grayscale roles onto the app's semantic roles.
+/// Maps the generated paper-and-ink roles onto the app's semantic roles.
 ///
-/// Every role is black, white or an equal-channel gray, including focus and
-/// status. Feature roles (fuel, maintenance, analytics, expense, warning)
-/// resolve to the neutral subtle surface with ink text: meaning comes from
-/// labels, glyphs and hierarchy. The hero is the one inverse (ink) panel.
+/// Warm neutrals carry everything. Feature roles (fuel, maintenance, analytics,
+/// expense, warning) resolve to the neutral subtle surface with ink text:
+/// meaning comes from labels and hierarchy. `signal` is the one status colour;
+/// the cost colours belong to the Insights charts.
 ///
 /// Source of truth: `docs/design/tokens.json` →
 /// `tokens/generated/studio_tokens.dart` (regenerate, don't edit).
@@ -38,7 +38,7 @@ abstract final class StudioPalettes {
     analyticsForeground: StudioPalette.light.text,
     expenseSurface: StudioPalette.light.surfaceSubtle,
     expenseForeground: StudioPalette.light.text,
-    navigationBackground: StudioPalette.light.surface,
+    navigationBackground: StudioPalette.light.canvas,
     navigationInactive: StudioPalette.light.textSecondary,
     navigationActive: StudioPalette.light.primary,
     success: StudioPalette.light.positiveText,
@@ -48,6 +48,11 @@ abstract final class StudioPalettes {
     error: StudioPalette.light.negativeText,
     disabled: StudioPalette.light.surfaceStrong,
     focus: StudioPalette.light.focus,
+    signal: StudioPalette.light.signal,
+    signalText: StudioPalette.light.signalText,
+    costFuel: StudioPalette.light.costFuel,
+    costService: StudioPalette.light.costService,
+    costOther: StudioPalette.light.costOther,
   );
 
   static final AppPalette dark = AppPalette(
@@ -75,7 +80,7 @@ abstract final class StudioPalettes {
     analyticsForeground: StudioPalette.dark.text,
     expenseSurface: StudioPalette.dark.surfaceSubtle,
     expenseForeground: StudioPalette.dark.text,
-    navigationBackground: StudioPalette.dark.surface,
+    navigationBackground: StudioPalette.dark.canvas,
     navigationInactive: StudioPalette.dark.textSecondary,
     navigationActive: StudioPalette.dark.primary,
     success: StudioPalette.dark.positiveText,
@@ -85,6 +90,11 @@ abstract final class StudioPalettes {
     error: StudioPalette.dark.negativeText,
     disabled: StudioPalette.dark.surfaceStrong,
     focus: StudioPalette.dark.focus,
+    signal: StudioPalette.dark.signal,
+    signalText: StudioPalette.dark.signalText,
+    costFuel: StudioPalette.dark.costFuel,
+    costService: StudioPalette.dark.costService,
+    costOther: StudioPalette.dark.costOther,
   );
 
   static AppPalette of(Brightness brightness) =>

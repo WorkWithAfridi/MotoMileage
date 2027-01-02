@@ -50,13 +50,17 @@ class BikeController extends GetxController {
     await _repository.setActiveBikeId(null);
   }
 
-  Future<void> addBike({
+  /// Returns the new bike's id. It becomes active only when it is the first.
+  Future<String> addBike({
     required String name,
     required String manufacturer,
     required String model,
     int? year,
     DistanceUnit? distanceUnit,
     FuelUnit? fuelUnit,
+    double? tankCapacity,
+    DateTime? purchaseDate,
+    double? purchasePrice,
   }) async {
     final defaults = _settingsController.settings.value;
     final bike = Bike(
@@ -68,6 +72,9 @@ class BikeController extends GetxController {
       distanceUnit: distanceUnit ?? defaults.defaultDistanceUnit,
       fuelUnit: fuelUnit ?? defaults.defaultFuelUnit,
       createdAt: DateTime.now(),
+      tankCapacity: tankCapacity,
+      purchaseDate: purchaseDate,
+      purchasePrice: purchasePrice,
     );
 
     bikes.add(bike);
@@ -76,6 +83,7 @@ class BikeController extends GetxController {
     if (activeBikeId.value == null) {
       await setActiveBike(bike.id);
     }
+    return bike.id;
   }
 
   Future<void> updateBike(Bike updatedBike) async {

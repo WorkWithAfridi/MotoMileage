@@ -14,6 +14,8 @@ class CsvExportService {
       'Fuel Type',
       'Station Name',
       'Notes',
+      'Full tank',
+      'Missed one',
     ].map((header) => header.tx).toList();
 
     final rows = <String>[headers.join(',')];
@@ -30,6 +32,8 @@ class CsvExportService {
           entry.fuelType?.name.toUpperCase().tx ?? '',
           _escape(entry.stationName ?? ''),
           _escape(entry.notes ?? ''),
+          entry.isFullTank ? '1' : '0',
+          entry.missedPrevious ? '1' : '0',
         ].join(','),
       );
     }

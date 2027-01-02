@@ -15,6 +15,8 @@ class FuelLogEntry {
     this.mileage,
     this.pricePerUnit,
     this.costPerDistance,
+    this.isFullTank = true,
+    this.missedPrevious = false,
   });
 
   final String id;
@@ -30,6 +32,12 @@ class FuelLogEntry {
   final double? mileage;
   final double? pricePerUnit;
   final double? costPerDistance;
+
+  /// Mileage is only known between two full tanks.
+  final bool isFullTank;
+
+  /// An earlier refuel was never logged, so the gap cannot be measured.
+  final bool missedPrevious;
 
   FuelLogEntry copyWith({
     String? id,
@@ -52,6 +60,8 @@ class FuelLogEntry {
     bool clearPricePerUnit = false,
     double? costPerDistance,
     bool clearCostPerDistance = false,
+    bool? isFullTank,
+    bool? missedPrevious,
   }) {
     return FuelLogEntry(
       id: id ?? this.id,
@@ -63,10 +73,18 @@ class FuelLogEntry {
       fuelType: clearFuelType ? null : fuelType ?? this.fuelType,
       stationName: clearStationName ? null : stationName ?? this.stationName,
       notes: clearNotes ? null : notes ?? this.notes,
-      tripDistance: clearTripDistance ? null : tripDistance ?? this.tripDistance,
+      tripDistance: clearTripDistance
+          ? null
+          : tripDistance ?? this.tripDistance,
       mileage: clearMileage ? null : mileage ?? this.mileage,
-      pricePerUnit: clearPricePerUnit ? null : pricePerUnit ?? this.pricePerUnit,
-      costPerDistance: clearCostPerDistance ? null : costPerDistance ?? this.costPerDistance,
+      pricePerUnit: clearPricePerUnit
+          ? null
+          : pricePerUnit ?? this.pricePerUnit,
+      costPerDistance: clearCostPerDistance
+          ? null
+          : costPerDistance ?? this.costPerDistance,
+      isFullTank: isFullTank ?? this.isFullTank,
+      missedPrevious: missedPrevious ?? this.missedPrevious,
     );
   }
 
@@ -85,6 +103,8 @@ class FuelLogEntry {
       'mileage': mileage,
       'pricePerUnit': pricePerUnit,
       'costPerDistance': costPerDistance,
+      'isFullTank': isFullTank,
+      'missedPrevious': missedPrevious,
     };
   }
 
@@ -108,6 +128,8 @@ class FuelLogEntry {
       mileage: (map['mileage'] as num?)?.toDouble(),
       pricePerUnit: (map['pricePerUnit'] as num?)?.toDouble(),
       costPerDistance: (map['costPerDistance'] as num?)?.toDouble(),
+      isFullTank: map['isFullTank'] as bool? ?? true,
+      missedPrevious: map['missedPrevious'] as bool? ?? false,
     );
   }
 }

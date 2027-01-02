@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_fuel">Registrar combustível</string>
+    <string name="service_widget_label">Próximos serviços</string>
+    <string name="service_widget_description">Os próximos serviços da sua moto, com um botão para registrar combustível.</string>
+    <string name="mileage_widget_label">Consumo</string>
+    <string name="mileage_widget_description">Consumo médio e até onde o tanque deve chegar.</string>
+    <string name="widget_open_app">Abra o app uma vez e sua moto aparecerá aqui.</string>
+</resources>

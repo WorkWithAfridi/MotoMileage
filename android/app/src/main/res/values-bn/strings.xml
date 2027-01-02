@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_fuel">জ্বালানি লিখুন</string>
+    <string name="service_widget_label">আসন্ন সার্ভিস</string>
+    <string name="service_widget_description">আপনার বাইকের পরের সার্ভিস, সঙ্গে জ্বালানি লেখার বোতাম।</string>
+    <string name="mileage_widget_label">মাইলেজ</string>
+    <string name="mileage_widget_description">গড় মাইলেজ আর ট্যাংকে আনুমানিক কত দূর যাবে।</string>
+    <string name="widget_open_app">অ্যাপটি একবার খুলুন, আপনার বাইক এখানে দেখা যাবে।</string>
+</resources>

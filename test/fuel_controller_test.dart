@@ -24,7 +24,7 @@ void main() {
     final bikeController = BikeController(_FakeBikeRepository(), settings);
     bikeController.activeBikeId.value = 'bike_test';
     repository = _FakeFuelRepository();
-    controller = FuelController(repository, bikeController, settings);
+    controller = FuelController(repository, bikeController);
   });
 
   test('first entry has no trip, mileage or cost-per-distance', () async {
@@ -100,7 +100,7 @@ void main() {
     expect(invalid.pricePerUnit, 4.0);
   });
 
-  test('zero fuel quantity leaves mileage and price per unit null', () async {
+  test('zero fuel quantity leaves every derived figure null', () async {
     await controller.addEntry(
       odometer: 100,
       fuelQuantity: 10,
@@ -118,7 +118,7 @@ void main() {
     expect(second.tripDistance, 100.0);
     expect(second.mileage, isNull);
     expect(second.pricePerUnit, isNull);
-    expect(second.costPerDistance, 0.0);
+    expect(second.costPerDistance, isNull);
   });
 
   test('deleting an entry recalculates the remaining chain', () async {

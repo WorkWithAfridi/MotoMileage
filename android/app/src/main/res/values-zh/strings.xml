@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_fuel">记录加油</string>
+    <string name="service_widget_label">即将保养</string>
+    <string name="service_widget_description">显示爱车接下来的保养，并可一键记录加油。</string>
+    <string name="mileage_widget_label">油耗</string>
+    <string name="mileage_widget_description">平均油耗和油箱预计可行驶的距离。</string>
+    <string name="widget_open_app">打开一次应用，您的爱车就会显示在这里。</string>
+</resources>

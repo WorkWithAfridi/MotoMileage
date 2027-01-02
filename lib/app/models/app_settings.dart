@@ -11,16 +11,30 @@ class AppSettings {
     required this.themePreset,
     this.themeMode = AppThemeMode.system,
     this.languageCode,
+    this.serviceReminders = false,
+    this.documentReminders = false,
+    this.odometerCheckIn = false,
   });
 
   final String currencySymbol;
   final int decimalPrecision;
   final DistanceUnit defaultDistanceUnit;
   final FuelUnit defaultFuelUnit;
+
+  /// Unused since 3.0 (the range estimate replaced it). Kept so older
+  /// settings and backups round-trip.
   final double refillReminderInterval;
   final AppThemePreset themePreset;
   final AppThemeMode themeMode;
   final String? languageCode;
+
+  /// Notifications are opt-in; permission is asked when one is turned on.
+  final bool serviceReminders;
+  final bool documentReminders;
+  final bool odometerCheckIn;
+
+  bool get anyReminder =>
+      serviceReminders || documentReminders || odometerCheckIn;
 
   static const defaults = AppSettings(
     currencySymbol: 'USD',
@@ -43,6 +57,9 @@ class AppSettings {
     AppThemeMode? themeMode,
     String? languageCode,
     bool clearLanguageCode = false,
+    bool? serviceReminders,
+    bool? documentReminders,
+    bool? odometerCheckIn,
   }) {
     return AppSettings(
       currencySymbol: currencySymbol ?? this.currencySymbol,
@@ -56,6 +73,9 @@ class AppSettings {
       languageCode: clearLanguageCode
           ? null
           : languageCode ?? this.languageCode,
+      serviceReminders: serviceReminders ?? this.serviceReminders,
+      documentReminders: documentReminders ?? this.documentReminders,
+      odometerCheckIn: odometerCheckIn ?? this.odometerCheckIn,
     );
   }
 
@@ -69,6 +89,9 @@ class AppSettings {
       'themePreset': themePreset.name,
       'themeMode': themeMode.name,
       'languageCode': languageCode,
+      'serviceReminders': serviceReminders,
+      'documentReminders': documentReminders,
+      'odometerCheckIn': odometerCheckIn,
     };
   }
 
@@ -103,6 +126,9 @@ class AppSettings {
         legacyDarkMode: legacyDarkMode,
       ),
       languageCode: map['languageCode'] as String?,
+      serviceReminders: map['serviceReminders'] as bool? ?? false,
+      documentReminders: map['documentReminders'] as bool? ?? false,
+      odometerCheckIn: map['odometerCheckIn'] as bool? ?? false,
     );
   }
 

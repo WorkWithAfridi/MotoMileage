@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Moto Mileage</string>
+    <string name="log_fuel">Log fuel</string>
+    <string name="service_widget_label">Services due</string>
+    <string name="service_widget_description">The next services of your bike, with a button to log fuel.</string>
+    <string name="mileage_widget_label">Mileage</string>
+    <string name="mileage_widget_description">Average mileage and how far the tank should go.</string>
+    <string name="widget_open_app">Open the app once and your bike appears here.</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_fuel">ईंधन दर्ज करें</string>
+    <string name="service_widget_label">आने वाली सर्विस</string>
+    <string name="service_widget_description">आपकी बाइक की अगली सर्विस, और ईंधन दर्ज करने का बटन।</string>
+    <string name="mileage_widget_label">माइलेज</string>
+    <string name="mileage_widget_description">औसत माइलेज और टैंक से तय होने वाली अनुमानित दूरी।</string>
+    <string name="widget_open_app">ऐप एक बार खोलें, आपकी बाइक यहाँ दिखेगी।</string>
+</resources>

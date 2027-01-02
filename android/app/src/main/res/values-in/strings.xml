@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_fuel">Catat bensin</string>
+    <string name="service_widget_label">Servis berikutnya</string>
+    <string name="service_widget_description">Servis motor Anda berikutnya, dengan tombol untuk mencatat bensin.</string>
+    <string name="mileage_widget_label">Konsumsi</string>
+    <string name="mileage_widget_description">Konsumsi rata-rata dan perkiraan jarak dari isi tangki.</string>
+    <string name="widget_open_app">Buka aplikasi sekali, lalu motor Anda muncul di sini.</string>
+</resources>

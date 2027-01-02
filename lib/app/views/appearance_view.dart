@@ -3,9 +3,9 @@ import 'package:get/get.dart';
 
 import '../controllers/settings_controller.dart';
 import '../design_system/components/app_detail_page.dart';
-import '../design_system/components/app_surface.dart';
 import '../design_system/components/app_theme_gallery.dart';
 import '../design_system/tokens/app_metrics.dart';
+import '../localization/localized_text.dart';
 
 class AppearanceView extends GetView<SettingsController> {
   const AppearanceView({super.key});
@@ -20,12 +20,7 @@ class AppearanceView extends GetView<SettingsController> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const AppPageHeader(
-              title: 'Theme',
-              icon: Icons.contrast_rounded,
-              description:
-                  'Black and white, tuned separately for day and night riding.',
-            ),
+            const TrText('Warm paper by day, warm ink by night.'),
             const SizedBox(height: AppSpacing.sectionGap),
             AppThemeGallery(
               selected: selected,

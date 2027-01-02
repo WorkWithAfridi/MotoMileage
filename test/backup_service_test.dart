@@ -7,9 +7,10 @@ import 'package:motomileage/app/models/bike.dart';
 import 'package:motomileage/app/services/backup_service.dart';
 import 'package:motomileage/app/services/local_storage_service.dart';
 
-/// Regression coverage for the unchanged backup payload format.
+/// Backups must round-trip, stay readable across versions and never leave the
+/// store half written.
 void main() {
-  late _MemoryStorage storage;
+  late LocalStorageService storage;
   late BackupService service;
 
   final bike = Bike(
@@ -24,7 +25,7 @@ void main() {
   );
 
   setUp(() {
-    storage = _MemoryStorage();
+    storage = LocalStorageService.memory();
     service = BackupService(storage);
   });
 
@@ -76,7 +77,10 @@ void main() {
     await storage.clear();
     expect(storage.getKeys(), isEmpty);
 
-    await service.restoreBackupJson(json);
+    final preview = service.read(json);
+    expect(storage.getKeys(), isEmpty, reason: 'reading must not write');
+    expect((preview.bikes, preview.fuelLogs, preview.services), (1, 1, 1));
+    await service.restore(preview);
 
     expect(
       Bike.fromMap(storage.getJsonList(StorageKeys.bikes).single).id,
@@ -99,30 +103,67 @@ void main() {
     );
   });
 
+  test('a version 1 file without the new sections still restores', () async {
+    await seed();
+    final old = jsonDecode(service.exportBackupJson()) as Map<String, dynamic>
+      ..remove('version')
+      ..remove('app')
+      ..remove('schedules')
+      ..remove('expenses')
+      ..remove('notes')
+      ..remove('documents');
+    await storage.clear();
+    await service.restore(service.read('\uFEFF${jsonEncode(old)}'));
+    expect(storage.getJsonList(StorageKeys.fuelLogs(bike.id)), hasLength(1));
+    // Missing, not empty: the app then derives schedules from the history.
+    expect(storage.getString(StorageKeys.schedules(bike.id)), isNull);
+  });
+
   test(
-    'invalid payload is rejected with the documented FormatException',
+    'restoring removes what is not in the file but keeps onboarding',
     () async {
-      expect(
-        () => service.restoreBackupJson('[]'),
-        throwsA(isA<FormatException>()),
-      );
+      await seed();
+      final json = service.exportBackupJson();
+      await storage.setBool(StorageKeys.onboardingSeen, true);
+      await storage.setString(StorageKeys.fuelLogs('other'), '[]');
+      await service.restore(service.read(json));
+      expect(storage.getBool(StorageKeys.onboardingSeen), isTrue);
+      expect(storage.getKeys(), isNot(contains(StorageKeys.fuelLogs('other'))));
     },
   );
-}
 
-class _MemoryStorage extends LocalStorageService {
-  final Map<String, String> _store = {};
+  test('bad files are rejected with a reason and change nothing', () async {
+    await seed();
+    final before = service.exportBackupJson();
+    final good = jsonDecode(before) as Map<String, dynamic>;
+    String edited(void Function(Map<String, dynamic>) edit) {
+      final copy = jsonDecode(before) as Map<String, dynamic>;
+      edit(copy);
+      return jsonEncode(copy);
+    }
 
-  @override
-  String? getString(String key) => _store[key];
-
-  @override
-  Future<void> setString(String key, String value) async {
-    _store[key] = value;
-  }
-
-  @override
-  Future<void> clear() async {
-    _store.clear();
-  }
+    final cases = {
+      'not json': BackupException.unreadable,
+      '[]': BackupException.unreadable,
+      '{"name": "something else"}': BackupException.unreadable,
+      edited((map) => map['bikes'] = <Object>[]): BackupException.empty,
+      edited((map) => map['version'] = BackupService.version + 1):
+          BackupException.tooNew,
+      edited((map) => map['bikes'] = [good['bikes'][0], good['bikes'][0]]):
+          BackupException.damaged,
+      edited((map) => map['fuelLogs'][bike.id][0]['odometer'] = 'many'):
+          BackupException.damaged,
+      edited((map) => map['fuelLogs'][bike.id][0]['date'] = 'someday'):
+          BackupException.damaged,
+      edited((map) => map['maintenance'] = <Object>[]): BackupException.damaged,
+    };
+    for (final MapEntry(key: content, value: reason) in cases.entries) {
+      expect(
+        () => service.read(content),
+        throwsA(same(reason)),
+        reason: content.substring(0, content.length.clamp(0, 60)),
+      );
+    }
+    expect(service.exportBackupJson(), before);
+  });
 }

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motomileage/app/constants.dart';
 import 'package:motomileage/app/design_system/components/app_form_page.dart';
-import 'package:motomileage/app/design_system/theme/app_palette.dart';
 import 'package:motomileage/app/theme/app_theme.dart';
 
 void main() {
@@ -17,7 +16,6 @@ void main() {
       final pending = Completer<void>();
       var submissions = 0;
       final theme = AppTheme.fromPreset(AppThemePreset.lavenderBloom);
-      final palette = theme.extension<AppPalette>()!;
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,
@@ -25,8 +23,6 @@ void main() {
             title: 'Add Bike',
             formKey: GlobalKey<FormState>(),
             saveLabel: 'Save Bike',
-            actionColor: palette.primaryAccent,
-            onActionColor: theme.colorScheme.onPrimary,
             onSave: () async {
               submissions++;
               await pending.future;
