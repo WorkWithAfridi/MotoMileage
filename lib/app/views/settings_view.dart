@@ -383,7 +383,7 @@ class _SettingsViewState extends State<SettingsView> {
                   onPressed: () => openPage<void>(context, const TipsView()),
                 ),
                 AppSettingsAction(
-                  label: 'Open Onboarding',
+                  label: 'How this app thinks',
                   icon: Icons.explore_outlined,
                   onPressed: () => openPage<void>(
                     context,

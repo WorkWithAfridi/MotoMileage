@@ -9,8 +9,9 @@ Track current objective, completed and verified work (with commands or evidence)
 - One calculation layer (`lib/app/calculations/`) for mileage, odometer, range and due jobs; screens, reminders and widgets read from it.
 - Tabs Today, Log, Service, Insights; Settings, Bike and Month in review are pushed pages.
 - New: service schedules, one-tap service log with undo, costs, notes, odometer readings, papers with expiry, reminders, month picture, service record PDF, full backup, two Android widgets and a Log fuel icon shortcut.
-- 255 new strings in all nine languages. Counts use the digits of the chosen language.
+- 277 new strings in all nine languages. Counts use the digits of the chosen language.
 - After the first commit: orange overdue wording, cost colours in Insights, and last month's totals while this month is empty.
+- Onboarding rewritten around the thinking behind the app, replayable from Settings as "How this app thinks"; new bikes can start from their odometer.
 - New icon on every platform: a speedometer of service dots with one orange limit, from `tool/build_icons.py`. Android gets adaptive and themed layers. The Play banner and README cover match.
 
 ### Verified

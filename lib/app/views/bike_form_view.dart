@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../constants.dart';
 import '../controllers/bike_controller.dart';
+import '../controllers/records_controller.dart';
 import '../controllers/settings_controller.dart';
 import '../design_system/components/app_form_page.dart';
 import '../localization/localized_text.dart';
@@ -36,6 +37,7 @@ class _BikeFormViewState extends State<BikeFormView> {
   late final _price = TextEditingController(
     text: AppFormatters.input(widget.bike?.purchasePrice),
   );
+  final _odometer = TextEditingController();
   late DateTime? _purchased = widget.bike?.purchaseDate;
 
   final _settings = Get.find<SettingsController>().settings.value;
@@ -45,7 +47,15 @@ class _BikeFormViewState extends State<BikeFormView> {
 
   @override
   void dispose() {
-    for (final item in [_name, _manufacturer, _model, _year, _tank, _price]) {
+    for (final item in [
+      _name,
+      _manufacturer,
+      _model,
+      _year,
+      _tank,
+      _price,
+      _odometer,
+    ]) {
       item.dispose();
     }
     super.dispose();
@@ -58,7 +68,7 @@ class _BikeFormViewState extends State<BikeFormView> {
     final price = AppFormatters.parse(_price.text);
     final bike = widget.bike;
     if (bike == null) {
-      await controller.addBike(
+      final id = await controller.addBike(
         name: _name.text.trim(),
         manufacturer: _manufacturer.text.trim(),
         model: _model.text.trim(),
@@ -69,6 +79,10 @@ class _BikeFormViewState extends State<BikeFormView> {
         purchaseDate: _purchased,
         purchasePrice: price,
       );
+      final odometer = AppFormatters.parse(_odometer.text);
+      if (odometer != null) {
+        await Get.find<RecordsController>().startRecord(id, odometer);
+      }
     } else {
       await controller.updateBike(
         bike.copyWith(
@@ -126,6 +140,15 @@ class _BikeFormViewState extends State<BikeFormView> {
                 _text(_model, 'Model'),
               ],
             ),
+            if (widget.bike == null)
+              AppNumberField(
+                key: const ValueKey('bike-odometer'),
+                controller: _odometer,
+                label: 'Odometer',
+                suffix: units.distanceUnit,
+                required: false,
+                helper: 'What it says now. Your record starts here.'.tx,
+              ),
             AppNumberField(
               controller: _tank,
               label: 'Tank size',

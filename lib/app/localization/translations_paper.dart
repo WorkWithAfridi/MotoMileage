@@ -192,15 +192,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Last reading was @distance': 'Last reading was @distance',
     'Edit note': 'Edit note',
     'Add a note': 'Add a note',
-    'Your bike, in numbers': 'Your bike, in numbers',
-    'One odometer, one log, and what the bike needs next. Nothing else on the screen.':
-        'One odometer, one log, and what the bike needs next. Nothing else on the screen.',
-    'Log fuel at the pump': 'Log fuel at the pump',
-    'Type the odometer and two of quantity, price and total. The rest is worked out.':
-        'Type the odometer and two of quantity, price and total. The rest is worked out.',
-    'Never guess a service again': 'Never guess a service again',
-    'Ten dots fill up as a service gets closer. An orange ring means it is overdue.':
-        'Ten dots fill up as a service gets closer. An orange ring means it is overdue.',
     'Next': 'Next',
     'Done': 'Done',
     'Get Started': 'Get Started',
@@ -292,7 +283,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Stations': 'Stations',
     'Station Name': 'Station Name',
     'Open Tips': 'Open Tips',
-    'Open Onboarding': 'Open Onboarding',
     'Tips Library': 'Tips Library',
     'Learn': 'Learn',
     'Mileage': 'Mileage',
@@ -307,6 +297,48 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Coolant Flush': 'Coolant Flush',
     'Switch motorcycle': 'Switch motorcycle',
     'Backup All Data (JSON)': 'Backup All Data (JSON)',
+    'Your bike talks in small numbers': 'Your bike talks in small numbers',
+    'A dry chain or a soft tyre costs a little mileage long before you feel it. Written down, it is easy to see.':
+        'A dry chain or a soft tyre costs a little mileage long before you feel it. Written down, it is easy to see.',
+    '@unit, tank by tank': '@unit, tank by tank',
+    'Two short tanks in a row. Time to look at the chain.':
+        'Two short tanks in a row. Time to look at the chain.',
+    'Ten seconds at the pump': 'Ten seconds at the pump',
+    'Fill to the top and note the odometer. Full tank to full tank is the honest way to measure mileage, so it is the only way this app does it.':
+        'Fill to the top and note the odometer. Full tank to full tank is the honest way to measure mileage, so it is the only way this app does it.',
+    '@distance since the last full tank, @fuel to fill it again':
+        '@distance since the last full tank, @fuel to fill it again',
+    'Slide to change how much fuel it took.':
+        'Slide to change how much fuel it took.',
+    'You ride. The app remembers.': 'You ride. The app remembers.',
+    'Parts wear with every kilometre, and some with time. Each job gets ten dots, so one look tells you how close it is.':
+        'Parts wear with every kilometre, and some with time. Each job gets ten dots, so one look tells you how close it is.',
+    '@distance since the last service': '@distance since the last service',
+    'Slide to ride further.': 'Slide to ride further.',
+    'Calm by design': 'Calm by design',
+    'What we left out matters as much as what is in.':
+        'What we left out matters as much as what is in.',
+    'No streaks': 'No streaks',
+    'A parked bike is not a failure. There is nothing here to lose.':
+        'A parked bike is not a failure. There is nothing here to lose.',
+    'No made-up numbers': 'No made-up numbers',
+    'Until there is enough to measure, you see a dash. An estimate always says it is one.':
+        'Until there is enough to measure, you see a dash. An estimate always says it is one.',
+    'No account': 'No account',
+    'Your records stay on this phone. Make a backup whenever you like.':
+        'Your records stay on this phone. Make a backup whenever you like.',
+    'Start with one number': 'Start with one number',
+    'There is nothing to catch up on. The record starts with what your odometer says now.':
+        'There is nothing to catch up on. The record starts with what your odometer says now.',
+    'Add your bike and its odometer.': 'Add your bike and its odometer.',
+    'At your next refuel': 'At your next refuel',
+    'Fill to the top and log it. That is the starting line.':
+        'Fill to the top and log it. That is the starting line.',
+    'One full tank later': 'One full tank later',
+    'Your first real mileage appears.': 'Your first real mileage appears.',
+    'How this app thinks': 'How this app thinks',
+    'What it says now. Your record starts here.':
+        'What it says now. Your record starts here.',
   },
   'zh': {
     'Due soon on @bike. Open the app to check.': '@bike 即将需要保养。打开应用查看。',
@@ -480,15 +512,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Last reading was @distance': '上次读数为 @distance',
     'Edit note': '编辑备注',
     'Add a note': '添加备注',
-    'Your bike, in numbers': '用数字了解您的车',
-    'One odometer, one log, and what the bike needs next. Nothing else on the screen.':
-        '一个里程表、一份记录，以及接下来的保养。屏幕上再无其他。',
-    'Log fuel at the pump': '在加油站即时记录',
-    'Type the odometer and two of quantity, price and total. The rest is worked out.':
-        '输入里程，以及数量、单价、总价中的任意两项，其余自动算出。',
-    'Never guess a service again': '保养不再靠猜',
-    'Ten dots fill up as a service gets closer. An orange ring means it is overdue.':
-        '随着保养临近，十个圆点会逐渐填满。橙色圆环表示已逾期。',
     'Next': '下一步',
     'Done': '完成',
     'Get Started': '开始使用',
@@ -571,7 +594,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Stations': '加油站',
     'Station Name': '加油站名称',
     'Open Tips': '查看技巧',
-    'Open Onboarding': '重看介绍',
     'Tips Library': '技巧库',
     'Learn': '学习',
     'Mileage': '油耗',
@@ -586,6 +608,43 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Coolant Flush': '更换冷却液',
     'Switch motorcycle': '切换摩托车',
     'Backup All Data (JSON)': '备份所有数据 (JSON)',
+    'Your bike talks in small numbers': '爱车会用细小的数字说话',
+    'A dry chain or a soft tyre costs a little mileage long before you feel it. Written down, it is easy to see.':
+        '链条干涩或胎压不足，早在您察觉之前就会让油耗变差一点。记下来，就一目了然。',
+    '@unit, tank by tank': '@unit，逐箱记录',
+    'Two short tanks in a row. Time to look at the chain.': '连续两箱都跑得偏少。该看看链条了。',
+    'Ten seconds at the pump': '加油时的十秒钟',
+    'Fill to the top and note the odometer. Full tank to full tank is the honest way to measure mileage, so it is the only way this app does it.':
+        '加满油箱，记下里程。从满箱到满箱才是诚实的油耗算法，所以本应用只用这一种。',
+    '@distance since the last full tank, @fuel to fill it again':
+        '距上次加满行驶 @distance，再次加满用了 @fuel',
+    'Slide to change how much fuel it took.': '滑动以更改加油量。',
+    'You ride. The app remembers.': '您只管骑，应用来记。',
+    'Parts wear with every kilometre, and some with time. Each job gets ten dots, so one look tells you how close it is.':
+        '零件随里程磨损，有些也随时间老化。每项保养有十个圆点，看一眼就知道还有多远。',
+    '@distance since the last service': '距上次保养已行驶 @distance',
+    'Slide to ride further.': '滑动即可继续骑行。',
+    'Calm by design': '设计上就不打扰',
+    'What we left out matters as much as what is in.': '我们舍弃的，与保留的同样重要。',
+    'No streaks': '没有连续打卡',
+    'A parked bike is not a failure. There is nothing here to lose.':
+        '车停着不算失败。在这里，您不会失去什么。',
+    'No made-up numbers': '不编造数字',
+    'Until there is enough to measure, you see a dash. An estimate always says it is one.':
+        '数据不足时，您会看到一条短横线。估算值一定会标明是估算。',
+    'No account': '无需账号',
+    'Your records stay on this phone. Make a backup whenever you like.':
+        '您的记录只保存在这部手机上。随时可以备份。',
+    'Start with one number': '从一个数字开始',
+    'There is nothing to catch up on. The record starts with what your odometer says now.':
+        '无需补记过去。记录就从里程表现在的读数开始。',
+    'Add your bike and its odometer.': '添加爱车和当前里程。',
+    'At your next refuel': '下次加油时',
+    'Fill to the top and log it. That is the starting line.': '加满并记录。这就是起点。',
+    'One full tank later': '再加满一次之后',
+    'Your first real mileage appears.': '您的第一个真实油耗就会出现。',
+    'How this app thinks': '本应用的思路',
+    'What it says now. Your record starts here.': '当前读数。您的记录从这里开始。',
   },
   'hi': {
     'Due soon on @bike. Open the app to check.':
@@ -777,15 +836,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Last reading was @distance': 'पिछली रीडिंग @distance थी',
     'Edit note': 'नोट बदलें',
     'Add a note': 'नोट जोड़ें',
-    'Your bike, in numbers': 'आपकी बाइक, आँकड़ों में',
-    'One odometer, one log, and what the bike needs next. Nothing else on the screen.':
-        'एक ओडोमीटर, एक लॉग, और बाइक की अगली ज़रूरत। स्क्रीन पर और कुछ नहीं।',
-    'Log fuel at the pump': 'पंप पर ही ईंधन दर्ज करें',
-    'Type the odometer and two of quantity, price and total. The rest is worked out.':
-        'ओडोमीटर और मात्रा, क़ीमत, कुल में से कोई दो भरें। बाक़ी अपने-आप निकल आएगा।',
-    'Never guess a service again': 'सर्विस का अंदाज़ा लगाना बंद',
-    'Ten dots fill up as a service gets closer. An orange ring means it is overdue.':
-        'सर्विस पास आने पर दस बिंदु भरते जाते हैं। नारंगी घेरा यानी देर हो चुकी है।',
     'Next': 'आगे',
     'Done': 'हो गया',
     'Get Started': 'शुरू करें',
@@ -878,7 +928,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Stations': 'पेट्रोल पंप',
     'Station Name': 'पंप का नाम',
     'Open Tips': 'टिप्स खोलें',
-    'Open Onboarding': 'परिचय फिर देखें',
     'Tips Library': 'टिप्स',
     'Learn': 'जानें',
     'Mileage': 'माइलेज',
@@ -893,6 +942,48 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Coolant Flush': 'कूलेंट बदलना',
     'Switch motorcycle': 'मोटरसाइकिल बदलें',
     'Backup All Data (JSON)': 'सभी डेटा का बैकअप (JSON)',
+    'Your bike talks in small numbers': 'बाइक छोटे आँकड़ों में बात करती है',
+    'A dry chain or a soft tyre costs a little mileage long before you feel it. Written down, it is easy to see.':
+        'सूखी चेन या कम हवा वाला टायर आपके महसूस करने से बहुत पहले माइलेज थोड़ा घटा देता है। लिखा हो, तो साफ़ दिखता है।',
+    '@unit, tank by tank': '@unit, हर टैंक के हिसाब से',
+    'Two short tanks in a row. Time to look at the chain.':
+        'लगातार दो टैंक कम चले। अब चेन देखने का समय है।',
+    'Ten seconds at the pump': 'पंप पर बस दस सेकंड',
+    'Fill to the top and note the odometer. Full tank to full tank is the honest way to measure mileage, so it is the only way this app does it.':
+        'टैंक पूरा भरें और ओडोमीटर लिखें। फ़ुल से फ़ुल टैंक ही माइलेज नापने का ईमानदार तरीक़ा है, इसलिए यह ऐप सिर्फ़ यही अपनाता है।',
+    '@distance since the last full tank, @fuel to fill it again':
+        'पिछले फ़ुल टैंक से @distance, फिर से भरने में @fuel',
+    'Slide to change how much fuel it took.':
+        'कितना ईंधन लगा, यह बदलने के लिए खिसकाएँ।',
+    'You ride. The app remembers.': 'आप चलाएँ। याद ऐप रखेगा।',
+    'Parts wear with every kilometre, and some with time. Each job gets ten dots, so one look tells you how close it is.':
+        'पुर्ज़े हर किलोमीटर के साथ घिसते हैं, और कुछ समय के साथ। हर काम के दस बिंदु हैं, एक नज़र में पता चलता है कि वह कितना पास है।',
+    '@distance since the last service': 'पिछली सर्विस से @distance',
+    'Slide to ride further.': 'आगे चलने के लिए खिसकाएँ।',
+    'Calm by design': 'जानबूझकर शांत',
+    'What we left out matters as much as what is in.':
+        'जो हमने छोड़ा, वह भी उतना ही मायने रखता है जितना जो रखा।',
+    'No streaks': 'कोई स्ट्रीक नहीं',
+    'A parked bike is not a failure. There is nothing here to lose.':
+        'खड़ी बाइक कोई नाकामी नहीं। यहाँ खोने को कुछ नहीं है।',
+    'No made-up numbers': 'कोई मनगढ़ंत आँकड़ा नहीं',
+    'Until there is enough to measure, you see a dash. An estimate always says it is one.':
+        'जब तक नापने लायक़ जानकारी न हो, आपको एक डैश दिखेगा। अनुमान हमेशा बताता है कि वह अनुमान है।',
+    'No account': 'कोई खाता नहीं',
+    'Your records stay on this phone. Make a backup whenever you like.':
+        'आपके रिकॉर्ड इसी फ़ोन में रहते हैं। जब चाहें बैकअप लें।',
+    'Start with one number': 'एक आँकड़े से शुरू करें',
+    'There is nothing to catch up on. The record starts with what your odometer says now.':
+        'पुराना कुछ भरने की ज़रूरत नहीं। रिकॉर्ड वहीं से शुरू होता है जो ओडोमीटर अभी दिखा रहा है।',
+    'Add your bike and its odometer.': 'अपनी बाइक और उसका ओडोमीटर जोड़ें।',
+    'At your next refuel': 'अगली बार ईंधन भरते समय',
+    'Fill to the top and log it. That is the starting line.':
+        'टैंक पूरा भरें और दर्ज करें। यही शुरुआती रेखा है।',
+    'One full tank later': 'एक फ़ुल टैंक बाद',
+    'Your first real mileage appears.': 'आपका पहला असली माइलेज दिखेगा।',
+    'How this app thinks': 'यह ऐप कैसे सोचता है',
+    'What it says now. Your record starts here.':
+        'अभी जो दिखा रहा है। आपका रिकॉर्ड यहीं से शुरू होता है।',
   },
   'es': {
     'Due soon on @bike. Open the app to check.':
@@ -1084,15 +1175,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Last reading was @distance': 'La última lectura fue @distance',
     'Edit note': 'Editar nota',
     'Add a note': 'Añadir nota',
-    'Your bike, in numbers': 'Tu moto, en números',
-    'One odometer, one log, and what the bike needs next. Nothing else on the screen.':
-        'Un odómetro, un registro y lo próximo que necesita la moto. Nada más en la pantalla.',
-    'Log fuel at the pump': 'Registra el combustible en el surtidor',
-    'Type the odometer and two of quantity, price and total. The rest is worked out.':
-        'Escribe el odómetro y dos de estos: cantidad, precio y total. El resto se calcula.',
-    'Never guess a service again': 'No vuelvas a adivinar un servicio',
-    'Ten dots fill up as a service gets closer. An orange ring means it is overdue.':
-        'Diez puntos se llenan a medida que se acerca un servicio. Un anillo naranja indica retraso.',
     'Next': 'Siguiente',
     'Done': 'Listo',
     'Get Started': 'Empezar',
@@ -1185,7 +1267,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Stations': 'Gasolineras',
     'Station Name': 'Nombre de la gasolinera',
     'Open Tips': 'Ver consejos',
-    'Open Onboarding': 'Ver la introducción',
     'Tips Library': 'Consejos',
     'Learn': 'Aprender',
     'Mileage': 'Consumo',
@@ -1200,6 +1281,48 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Coolant Flush': 'Cambio de refrigerante',
     'Switch motorcycle': 'Cambiar de moto',
     'Backup All Data (JSON)': 'Copia de todos los datos (JSON)',
+    'Your bike talks in small numbers': 'Tu moto habla en números pequeños',
+    'A dry chain or a soft tyre costs a little mileage long before you feel it. Written down, it is easy to see.':
+        'Una cadena seca o un neumático bajo te quitan algo de rendimiento mucho antes de que lo notes. Anotado, se ve enseguida.',
+    '@unit, tank by tank': '@unit, depósito a depósito',
+    'Two short tanks in a row. Time to look at the chain.':
+        'Dos depósitos cortos seguidos. Toca mirar la cadena.',
+    'Ten seconds at the pump': 'Diez segundos en el surtidor',
+    'Fill to the top and note the odometer. Full tank to full tank is the honest way to measure mileage, so it is the only way this app does it.':
+        'Llena hasta arriba y anota el odómetro. De lleno a lleno es la forma honesta de medir el rendimiento, así que esta app solo lo hace así.',
+    '@distance since the last full tank, @fuel to fill it again':
+        '@distance desde el último lleno, @fuel para volver a llenar',
+    'Slide to change how much fuel it took.':
+        'Desliza para cambiar cuánto combustible entró.',
+    'You ride. The app remembers.': 'Tú conduces. La app recuerda.',
+    'Parts wear with every kilometre, and some with time. Each job gets ten dots, so one look tells you how close it is.':
+        'Las piezas se gastan con cada kilómetro, y algunas con el tiempo. Cada tarea tiene diez puntos: de un vistazo sabes cuánto falta.',
+    '@distance since the last service': '@distance desde el último servicio',
+    'Slide to ride further.': 'Desliza para recorrer más.',
+    'Calm by design': 'Tranquila a propósito',
+    'What we left out matters as much as what is in.':
+        'Lo que dejamos fuera importa tanto como lo que hay dentro.',
+    'No streaks': 'Sin rachas',
+    'A parked bike is not a failure. There is nothing here to lose.':
+        'Una moto aparcada no es un fracaso. Aquí no hay nada que perder.',
+    'No made-up numbers': 'Sin números inventados',
+    'Until there is enough to measure, you see a dash. An estimate always says it is one.':
+        'Hasta que haya suficiente que medir, verás un guion. Una estimación siempre dice que lo es.',
+    'No account': 'Sin cuenta',
+    'Your records stay on this phone. Make a backup whenever you like.':
+        'Tus registros se quedan en este teléfono. Haz una copia cuando quieras.',
+    'Start with one number': 'Empieza con un número',
+    'There is nothing to catch up on. The record starts with what your odometer says now.':
+        'No hay nada que poner al día. El registro empieza con lo que marca ahora tu odómetro.',
+    'Add your bike and its odometer.': 'Añade tu moto y su odómetro.',
+    'At your next refuel': 'En tu próximo repostaje',
+    'Fill to the top and log it. That is the starting line.':
+        'Llena hasta arriba y regístralo. Esa es la línea de salida.',
+    'One full tank later': 'Un depósito lleno después',
+    'Your first real mileage appears.': 'Aparece tu primer rendimiento real.',
+    'How this app thinks': 'Cómo piensa esta app',
+    'What it says now. Your record starts here.':
+        'Lo que marca ahora. Tu registro empieza aquí.',
   },
   'fr': {
     'Due soon on @bike. Open the app to check.':
@@ -1395,15 +1518,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Last reading was @distance': 'Dernier relevé : @distance',
     'Edit note': 'Modifier la note',
     'Add a note': 'Ajouter une note',
-    'Your bike, in numbers': 'Votre moto, en chiffres',
-    'One odometer, one log, and what the bike needs next. Nothing else on the screen.':
-        'Un compteur, un journal et ce dont la moto a besoin ensuite. Rien d’autre à l’écran.',
-    'Log fuel at the pump': 'Notez le plein à la pompe',
-    'Type the odometer and two of quantity, price and total. The rest is worked out.':
-        'Saisissez le compteur et deux valeurs parmi quantité, prix et total. Le reste est calculé.',
-    'Never guess a service again': 'Ne devinez plus jamais un entretien',
-    'Ten dots fill up as a service gets closer. An orange ring means it is overdue.':
-        'Dix points se remplissent à l’approche d’un entretien. Un anneau orange signale un retard.',
     'Next': 'Suivant',
     'Done': 'Terminé',
     'Get Started': 'Commencer',
@@ -1497,7 +1611,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Stations': 'Stations',
     'Station Name': 'Nom de la station',
     'Open Tips': 'Voir les conseils',
-    'Open Onboarding': 'Revoir l’introduction',
     'Tips Library': 'Conseils',
     'Learn': 'Apprendre',
     'Mileage': 'Consommation',
@@ -1512,6 +1625,49 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Coolant Flush': 'Liquide de refroidissement',
     'Switch motorcycle': 'Changer de moto',
     'Backup All Data (JSON)': 'Sauvegarder toutes les données (JSON)',
+    'Your bike talks in small numbers': 'Votre moto parle en petits chiffres',
+    'A dry chain or a soft tyre costs a little mileage long before you feel it. Written down, it is easy to see.':
+        'Une chaîne sèche ou un pneu mou coûte un peu d’autonomie bien avant que vous le sentiez. Une fois noté, cela saute aux yeux.',
+    '@unit, tank by tank': '@unit, plein après plein',
+    'Two short tanks in a row. Time to look at the chain.':
+        'Deux pleins plus courts de suite. Il est temps de regarder la chaîne.',
+    'Ten seconds at the pump': 'Dix secondes à la pompe',
+    'Fill to the top and note the odometer. Full tank to full tank is the honest way to measure mileage, so it is the only way this app does it.':
+        'Faites le plein et notez le compteur. De plein à plein, c’est la façon honnête de mesurer la consommation, et la seule que cette application utilise.',
+    '@distance since the last full tank, @fuel to fill it again':
+        '@distance depuis le dernier plein, @fuel pour le refaire',
+    'Slide to change how much fuel it took.':
+        'Faites glisser pour changer la quantité de carburant.',
+    'You ride. The app remembers.': 'Vous roulez. L’application se souvient.',
+    'Parts wear with every kilometre, and some with time. Each job gets ten dots, so one look tells you how close it is.':
+        'Les pièces s’usent à chaque kilomètre, et certaines avec le temps. Chaque entretien a dix points : un coup d’œil dit s’il est proche.',
+    '@distance since the last service': '@distance depuis le dernier entretien',
+    'Slide to ride further.': 'Faites glisser pour rouler plus loin.',
+    'Calm by design': 'Calme par choix',
+    'What we left out matters as much as what is in.':
+        'Ce que nous avons laissé de côté compte autant que le reste.',
+    'No streaks': 'Pas de séries à tenir',
+    'A parked bike is not a failure. There is nothing here to lose.':
+        'Une moto garée n’est pas un échec. Ici, il n’y a rien à perdre.',
+    'No made-up numbers': 'Pas de chiffres inventés',
+    'Until there is enough to measure, you see a dash. An estimate always says it is one.':
+        'Tant qu’il n’y a pas assez à mesurer, vous voyez un tiret. Une estimation est toujours annoncée comme telle.',
+    'No account': 'Pas de compte',
+    'Your records stay on this phone. Make a backup whenever you like.':
+        'Vos notes restent sur ce téléphone. Faites une sauvegarde quand vous voulez.',
+    'Start with one number': 'Commencez par un chiffre',
+    'There is nothing to catch up on. The record starts with what your odometer says now.':
+        'Il n’y a rien à rattraper. Le suivi commence avec ce qu’affiche votre compteur maintenant.',
+    'Add your bike and its odometer.': 'Ajoutez votre moto et son compteur.',
+    'At your next refuel': 'Au prochain plein',
+    'Fill to the top and log it. That is the starting line.':
+        'Faites le plein et notez-le. C’est la ligne de départ.',
+    'One full tank later': 'Un plein plus tard',
+    'Your first real mileage appears.':
+        'Votre première consommation réelle s’affiche.',
+    'How this app thinks': 'La philosophie de l’application',
+    'What it says now. Your record starts here.':
+        'Ce qu’il affiche maintenant. Votre suivi commence ici.',
   },
   'bn': {
     'Due soon on @bike. Open the app to check.':
@@ -1700,15 +1856,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Last reading was @distance': 'শেষ রিডিং ছিল @distance',
     'Edit note': 'নোট সম্পাদনা',
     'Add a note': 'নোট যোগ করুন',
-    'Your bike, in numbers': 'সংখ্যায় আপনার বাইক',
-    'One odometer, one log, and what the bike needs next. Nothing else on the screen.':
-        'একটি ওডোমিটার, একটি লগ, আর বাইকের পরের কাজ। পর্দায় আর কিছু নেই।',
-    'Log fuel at the pump': 'পাম্পেই জ্বালানি লিখুন',
-    'Type the odometer and two of quantity, price and total. The rest is worked out.':
-        'ওডোমিটার আর পরিমাণ, দাম, মোট—এর যেকোনো দুটি লিখুন। বাকিটা হিসাব হয়ে যাবে।',
-    'Never guess a service again': 'সার্ভিস নিয়ে আর আন্দাজ নয়',
-    'Ten dots fill up as a service gets closer. An orange ring means it is overdue.':
-        'সার্ভিস কাছে এলে দশটি বিন্দু ভরতে থাকে। কমলা বৃত্ত মানে সময় পেরিয়ে গেছে।',
     'Next': 'পরবর্তী',
     'Done': 'সম্পন্ন',
     'Get Started': 'শুরু করুন',
@@ -1800,7 +1947,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Stations': 'স্টেশন',
     'Station Name': 'স্টেশনের নাম',
     'Open Tips': 'টিপস দেখুন',
-    'Open Onboarding': 'পরিচিতি আবার দেখুন',
     'Tips Library': 'টিপস',
     'Learn': 'শিখুন',
     'Mileage': 'মাইলেজ',
@@ -1815,6 +1961,48 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Coolant Flush': 'কুল্যান্ট পরিবর্তন',
     'Switch motorcycle': 'মোটরসাইকেল বদলান',
     'Backup All Data (JSON)': 'সব তথ্যের ব্যাকআপ (JSON)',
+    'Your bike talks in small numbers': 'বাইক ছোট ছোট সংখ্যায় কথা বলে',
+    'A dry chain or a soft tyre costs a little mileage long before you feel it. Written down, it is easy to see.':
+        'শুকনো চেইন বা কম হাওয়ার টায়ার টের পাওয়ার অনেক আগেই মাইলেজ একটু কমিয়ে দেয়। লেখা থাকলে সহজেই চোখে পড়ে।',
+    '@unit, tank by tank': '@unit, প্রতি ট্যাংকে',
+    'Two short tanks in a row. Time to look at the chain.':
+        'পরপর দুই ট্যাংক কম চলেছে। এবার চেইনটা দেখার সময়।',
+    'Ten seconds at the pump': 'পাম্পে মাত্র দশ সেকেন্ড',
+    'Fill to the top and note the odometer. Full tank to full tank is the honest way to measure mileage, so it is the only way this app does it.':
+        'ট্যাংক পুরো ভরুন আর ওডোমিটার লিখুন। ফুল থেকে ফুল ট্যাংকই মাইলেজ মাপার সৎ উপায়, তাই এই অ্যাপ শুধু এভাবেই মাপে।',
+    '@distance since the last full tank, @fuel to fill it again':
+        'শেষ ফুল ট্যাংকের পর @distance, আবার ভরতে @fuel',
+    'Slide to change how much fuel it took.':
+        'কত জ্বালানি লাগল তা বদলাতে স্লাইড করুন।',
+    'You ride. The app remembers.': 'আপনি চালান। মনে রাখবে অ্যাপ।',
+    'Parts wear with every kilometre, and some with time. Each job gets ten dots, so one look tells you how close it is.':
+        'প্রতি কিলোমিটারে যন্ত্রাংশ ক্ষয় হয়, কিছু আবার সময়ের সঙ্গে। প্রতিটি কাজের দশটি বিন্দু, একবার দেখলেই বোঝা যায় কতটা কাছে।',
+    '@distance since the last service': 'শেষ সার্ভিসের পর @distance',
+    'Slide to ride further.': 'আরও দূর যেতে স্লাইড করুন।',
+    'Calm by design': 'ইচ্ছে করেই শান্ত',
+    'What we left out matters as much as what is in.':
+        'যা রেখেছি, তার মতোই জরুরি যা বাদ দিয়েছি।',
+    'No streaks': 'কোনো স্ট্রিক নেই',
+    'A parked bike is not a failure. There is nothing here to lose.':
+        'বাইক দাঁড়িয়ে থাকা মানে ব্যর্থতা নয়। এখানে হারানোর কিছু নেই।',
+    'No made-up numbers': 'বানানো সংখ্যা নেই',
+    'Until there is enough to measure, you see a dash. An estimate always says it is one.':
+        'মাপার মতো যথেষ্ট তথ্য না হওয়া পর্যন্ত একটি ড্যাশ দেখবেন। আনুমানিক হিসাব হলে সেটা সব সময় বলা থাকে।',
+    'No account': 'কোনো অ্যাকাউন্ট নেই',
+    'Your records stay on this phone. Make a backup whenever you like.':
+        'আপনার রেকর্ড এই ফোনেই থাকে। যখন খুশি ব্যাকআপ নিন।',
+    'Start with one number': 'একটি সংখ্যা দিয়ে শুরু করুন',
+    'There is nothing to catch up on. The record starts with what your odometer says now.':
+        'পুরোনো কিছু পূরণ করতে হবে না। ওডোমিটারে এখন যা আছে, সেখান থেকেই রেকর্ড শুরু।',
+    'Add your bike and its odometer.': 'আপনার বাইক আর তার ওডোমিটার যোগ করুন।',
+    'At your next refuel': 'পরের বার জ্বালানি নেওয়ার সময়',
+    'Fill to the top and log it. That is the starting line.':
+        'ট্যাংক পুরো ভরে লিখে রাখুন। ওটাই শুরুর রেখা।',
+    'One full tank later': 'এক ফুল ট্যাংক পরে',
+    'Your first real mileage appears.': 'আপনার প্রথম আসল মাইলেজ দেখা যাবে।',
+    'How this app thinks': 'এই অ্যাপ কীভাবে ভাবে',
+    'What it says now. Your record starts here.':
+        'এখন যা দেখাচ্ছে। আপনার রেকর্ড এখান থেকেই শুরু।',
   },
   'pt': {
     'Due soon on @bike. Open the app to check.':
@@ -2006,15 +2194,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Last reading was @distance': 'A última leitura foi @distance',
     'Edit note': 'Editar nota',
     'Add a note': 'Adicionar nota',
-    'Your bike, in numbers': 'Sua moto, em números',
-    'One odometer, one log, and what the bike needs next. Nothing else on the screen.':
-        'Um odômetro, um registro e o que a moto precisa a seguir. Nada mais na tela.',
-    'Log fuel at the pump': 'Registre o combustível na bomba',
-    'Type the odometer and two of quantity, price and total. The rest is worked out.':
-        'Digite o odômetro e dois entre quantidade, preço e total. O resto é calculado.',
-    'Never guess a service again': 'Nunca mais adivinhe um serviço',
-    'Ten dots fill up as a service gets closer. An orange ring means it is overdue.':
-        'Dez pontos se preenchem conforme o serviço se aproxima. Um anel laranja indica atraso.',
     'Next': 'Próximo',
     'Done': 'Concluído',
     'Get Started': 'Começar',
@@ -2107,7 +2286,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Stations': 'Postos',
     'Station Name': 'Nome do posto',
     'Open Tips': 'Ver dicas',
-    'Open Onboarding': 'Ver a introdução',
     'Tips Library': 'Dicas',
     'Learn': 'Aprender',
     'Mileage': 'Consumo',
@@ -2122,6 +2300,48 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Coolant Flush': 'Troca do líquido de arrefecimento',
     'Switch motorcycle': 'Trocar de moto',
     'Backup All Data (JSON)': 'Backup de todos os dados (JSON)',
+    'Your bike talks in small numbers': 'Sua moto fala em números pequenos',
+    'A dry chain or a soft tyre costs a little mileage long before you feel it. Written down, it is easy to see.':
+        'Uma corrente seca ou um pneu murcho tira um pouco de rendimento bem antes de você sentir. Anotado, fica fácil de ver.',
+    '@unit, tank by tank': '@unit, tanque a tanque',
+    'Two short tanks in a row. Time to look at the chain.':
+        'Dois tanques curtos seguidos. Hora de olhar a corrente.',
+    'Ten seconds at the pump': 'Dez segundos na bomba',
+    'Fill to the top and note the odometer. Full tank to full tank is the honest way to measure mileage, so it is the only way this app does it.':
+        'Encha até o topo e anote o odômetro. De tanque cheio a tanque cheio é a forma honesta de medir o rendimento, por isso o app só mede assim.',
+    '@distance since the last full tank, @fuel to fill it again':
+        '@distance desde o último tanque cheio, @fuel para encher de novo',
+    'Slide to change how much fuel it took.':
+        'Deslize para mudar quanto combustível entrou.',
+    'You ride. The app remembers.': 'Você pilota. O app lembra.',
+    'Parts wear with every kilometre, and some with time. Each job gets ten dots, so one look tells you how close it is.':
+        'As peças se desgastam a cada quilômetro, e algumas com o tempo. Cada serviço tem dez pontos: um olhar mostra se está perto.',
+    '@distance since the last service': '@distance desde o último serviço',
+    'Slide to ride further.': 'Deslize para rodar mais.',
+    'Calm by design': 'Calmo de propósito',
+    'What we left out matters as much as what is in.':
+        'O que deixamos de fora importa tanto quanto o que está dentro.',
+    'No streaks': 'Sem sequências',
+    'A parked bike is not a failure. There is nothing here to lose.':
+        'Moto parada não é fracasso. Aqui não há nada a perder.',
+    'No made-up numbers': 'Sem números inventados',
+    'Until there is enough to measure, you see a dash. An estimate always says it is one.':
+        'Até haver o que medir, você vê um traço. Uma estimativa sempre diz que é estimativa.',
+    'No account': 'Sem conta',
+    'Your records stay on this phone. Make a backup whenever you like.':
+        'Seus registros ficam neste telefone. Faça um backup quando quiser.',
+    'Start with one number': 'Comece com um número',
+    'There is nothing to catch up on. The record starts with what your odometer says now.':
+        'Não há nada para recuperar. O registro começa com o que o odômetro marca agora.',
+    'Add your bike and its odometer.': 'Adicione sua moto e o odômetro.',
+    'At your next refuel': 'No próximo abastecimento',
+    'Fill to the top and log it. That is the starting line.':
+        'Encha até o topo e registre. Essa é a linha de partida.',
+    'One full tank later': 'Um tanque cheio depois',
+    'Your first real mileage appears.': 'Aparece seu primeiro rendimento real.',
+    'How this app thinks': 'Como este app pensa',
+    'What it says now. Your record starts here.':
+        'O que marca agora. Seu registro começa aqui.',
   },
   'ru': {
     'Due soon on @bike. Open the app to check.':
@@ -2314,15 +2534,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Last reading was @distance': 'Прошлые показания: @distance',
     'Edit note': 'Изменить заметку',
     'Add a note': 'Добавить заметку',
-    'Your bike, in numbers': 'Ваш мотоцикл в цифрах',
-    'One odometer, one log, and what the bike needs next. Nothing else on the screen.':
-        'Один одометр, один журнал и то, что нужно мотоциклу дальше. Больше ничего.',
-    'Log fuel at the pump': 'Записывайте топливо прямо на АЗС',
-    'Type the odometer and two of quantity, price and total. The rest is worked out.':
-        'Введите пробег и два значения из трёх: количество, цена, сумма. Остальное посчитается.',
-    'Never guess a service again': 'Больше не гадайте о сервисе',
-    'Ten dots fill up as a service gets closer. An orange ring means it is overdue.':
-        'Десять точек заполняются по мере приближения срока. Оранжевое кольцо — просрочено.',
     'Next': 'Далее',
     'Done': 'Готово',
     'Get Started': 'Начать',
@@ -2414,7 +2625,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Stations': 'АЗС',
     'Station Name': 'Название АЗС',
     'Open Tips': 'Открыть советы',
-    'Open Onboarding': 'Открыть знакомство',
     'Tips Library': 'Советы',
     'Learn': 'Узнать больше',
     'Mileage': 'Расход',
@@ -2429,6 +2639,49 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Coolant Flush': 'Замена охлаждающей жидкости',
     'Switch motorcycle': 'Сменить мотоцикл',
     'Backup All Data (JSON)': 'Резервная копия всех данных (JSON)',
+    'Your bike talks in small numbers': 'Мотоцикл говорит мелкими цифрами',
+    'A dry chain or a soft tyre costs a little mileage long before you feel it. Written down, it is easy to see.':
+        'Сухая цепь или спущенная шина понемногу съедают пробег на литре задолго до того, как вы это почувствуете. В записях это сразу видно.',
+    '@unit, tank by tank': '@unit, бак за баком',
+    'Two short tanks in a row. Time to look at the chain.':
+        'Два бака подряд хватило на меньше. Пора проверить цепь.',
+    'Ten seconds at the pump': 'Десять секунд на заправке',
+    'Fill to the top and note the odometer. Full tank to full tank is the honest way to measure mileage, so it is the only way this app does it.':
+        'Залейте полный бак и запишите одометр. От полного до полного — честный способ измерить расход, и приложение считает только так.',
+    '@distance since the last full tank, @fuel to fill it again':
+        '@distance с прошлого полного бака, @fuel, чтобы снова залить доверху',
+    'Slide to change how much fuel it took.':
+        'Сдвиньте, чтобы изменить количество топлива.',
+    'You ride. The app remembers.': 'Вы едете. Приложение помнит.',
+    'Parts wear with every kilometre, and some with time. Each job gets ten dots, so one look tells you how close it is.':
+        'Детали изнашиваются с каждым километром, а некоторые и со временем. У каждой работы десять точек: один взгляд — и видно, скоро ли срок.',
+    '@distance since the last service': '@distance с последнего сервиса',
+    'Slide to ride further.': 'Сдвиньте, чтобы проехать дальше.',
+    'Calm by design': 'Спокойствие по замыслу',
+    'What we left out matters as much as what is in.':
+        'То, от чего мы отказались, так же важно, как то, что есть.',
+    'No streaks': 'Никаких серий',
+    'A parked bike is not a failure. There is nothing here to lose.':
+        'Мотоцикл на стоянке — не провал. Терять здесь нечего.',
+    'No made-up numbers': 'Никаких выдуманных цифр',
+    'Until there is enough to measure, you see a dash. An estimate always says it is one.':
+        'Пока данных мало, вы видите прочерк. Оценка всегда подписана как оценка.',
+    'No account': 'Без аккаунта',
+    'Your records stay on this phone. Make a backup whenever you like.':
+        'Ваши записи остаются на этом телефоне. Делайте копию, когда захотите.',
+    'Start with one number': 'Начните с одной цифры',
+    'There is nothing to catch up on. The record starts with what your odometer says now.':
+        'Ничего наверстывать не нужно. Записи начинаются с того, что одометр показывает сейчас.',
+    'Add your bike and its odometer.':
+        'Добавьте мотоцикл и показания одометра.',
+    'At your next refuel': 'На следующей заправке',
+    'Fill to the top and log it. That is the starting line.':
+        'Залейте полный бак и запишите. Это линия старта.',
+    'One full tank later': 'Через один полный бак',
+    'Your first real mileage appears.': 'Появится ваш первый настоящий расход.',
+    'How this app thinks': 'Как думает это приложение',
+    'What it says now. Your record starts here.':
+        'То, что он показывает сейчас. Отсюда начинаются записи.',
   },
   'id': {
     'Due soon on @bike. Open the app to check.':
@@ -2622,15 +2875,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Last reading was @distance': 'Angka terakhir @distance',
     'Edit note': 'Ubah catatan',
     'Add a note': 'Tambah catatan',
-    'Your bike, in numbers': 'Motor Anda, dalam angka',
-    'One odometer, one log, and what the bike needs next. Nothing else on the screen.':
-        'Satu odometer, satu catatan, dan kebutuhan motor berikutnya. Tidak ada yang lain di layar.',
-    'Log fuel at the pump': 'Catat bensin langsung di SPBU',
-    'Type the odometer and two of quantity, price and total. The rest is worked out.':
-        'Ketik odometer dan dua dari jumlah, harga, dan total. Sisanya dihitung otomatis.',
-    'Never guess a service again': 'Tak perlu lagi menebak servis',
-    'Ten dots fill up as a service gets closer. An orange ring means it is overdue.':
-        'Sepuluh titik terisi saat servis makin dekat. Cincin oranye berarti terlambat.',
     'Next': 'Berikutnya',
     'Done': 'Selesai',
     'Get Started': 'Mulai',
@@ -2723,7 +2967,6 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Stations': 'SPBU',
     'Station Name': 'Nama SPBU',
     'Open Tips': 'Buka tips',
-    'Open Onboarding': 'Buka pengenalan',
     'Tips Library': 'Tips',
     'Learn': 'Belajar',
     'Mileage': 'Konsumsi',
@@ -2738,5 +2981,48 @@ const Map<String, Map<String, String>> paperTranslationKeys = {
     'Coolant Flush': 'Ganti cairan pendingin',
     'Switch motorcycle': 'Ganti motor',
     'Backup All Data (JSON)': 'Cadangkan semua data (JSON)',
+    'Your bike talks in small numbers': 'Motor Anda bicara lewat angka kecil',
+    'A dry chain or a soft tyre costs a little mileage long before you feel it. Written down, it is easy to see.':
+        'Rantai kering atau ban kempis mengurangi jarak per liter jauh sebelum terasa. Kalau dicatat, mudah terlihat.',
+    '@unit, tank by tank': '@unit, tangki demi tangki',
+    'Two short tanks in a row. Time to look at the chain.':
+        'Dua tangki berturut-turut lebih pendek. Saatnya cek rantai.',
+    'Ten seconds at the pump': 'Sepuluh detik di SPBU',
+    'Fill to the top and note the odometer. Full tank to full tank is the honest way to measure mileage, so it is the only way this app does it.':
+        'Isi penuh dan catat odometer. Dari penuh ke penuh adalah cara jujur mengukur konsumsi, jadi hanya itu yang dipakai aplikasi ini.',
+    '@distance since the last full tank, @fuel to fill it again':
+        '@distance sejak terakhir penuh, @fuel untuk mengisinya lagi',
+    'Slide to change how much fuel it took.':
+        'Geser untuk mengubah jumlah bensin.',
+    'You ride. The app remembers.': 'Anda berkendara. Aplikasi yang mengingat.',
+    'Parts wear with every kilometre, and some with time. Each job gets ten dots, so one look tells you how close it is.':
+        'Komponen aus tiap kilometer, sebagian juga karena waktu. Tiap servis punya sepuluh titik, sekali lihat Anda tahu seberapa dekat.',
+    '@distance since the last service': '@distance sejak servis terakhir',
+    'Slide to ride further.': 'Geser untuk melaju lebih jauh.',
+    'Calm by design': 'Sengaja dibuat tenang',
+    'What we left out matters as much as what is in.':
+        'Yang kami tinggalkan sama pentingnya dengan yang ada.',
+    'No streaks': 'Tanpa streak',
+    'A parked bike is not a failure. There is nothing here to lose.':
+        'Motor yang diparkir bukan kegagalan. Tak ada yang bisa hilang di sini.',
+    'No made-up numbers': 'Tanpa angka karangan',
+    'Until there is enough to measure, you see a dash. An estimate always says it is one.':
+        'Sebelum cukup data, Anda melihat tanda hubung. Perkiraan selalu disebut perkiraan.',
+    'No account': 'Tanpa akun',
+    'Your records stay on this phone. Make a backup whenever you like.':
+        'Catatan Anda tetap di ponsel ini. Buat cadangan kapan saja.',
+    'Start with one number': 'Mulai dari satu angka',
+    'There is nothing to catch up on. The record starts with what your odometer says now.':
+        'Tak ada yang perlu dikejar. Catatan dimulai dari angka odometer saat ini.',
+    'Add your bike and its odometer.': 'Tambahkan motor dan odometernya.',
+    'At your next refuel': 'Saat isi bensin berikutnya',
+    'Fill to the top and log it. That is the starting line.':
+        'Isi penuh lalu catat. Itulah garis mulainya.',
+    'One full tank later': 'Satu tangki penuh kemudian',
+    'Your first real mileage appears.':
+        'Angka konsumsi nyata pertama Anda muncul.',
+    'How this app thinks': 'Cara berpikir aplikasi ini',
+    'What it says now. Your record starts here.':
+        'Angka saat ini. Catatan Anda dimulai dari sini.',
   },
 };

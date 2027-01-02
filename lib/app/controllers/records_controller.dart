@@ -95,6 +95,19 @@ class RecordsController extends GetxController {
     await _repository.saveNotes(bikeId, notes);
   }
 
+  /// The reading a new bike starts from. That bike may not be the active one.
+  Future<void> startRecord(String bikeId, double odometer) async {
+    await _repository.saveNotes(bikeId, [
+      BikeNote(
+        id: _uuid.v4(),
+        bikeId: bikeId,
+        date: DateTime.now(),
+        odometer: odometer,
+      ),
+    ]);
+    if (bikeId == _bikeController.activeBikeId.value) await reloadActiveBike();
+  }
+
   Future<void> deleteNote(String id) async {
     final bikeId = _bikeController.activeBikeId.value;
     if (bikeId == null) return;

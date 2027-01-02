@@ -52,7 +52,7 @@ Rendered from the app’s own widgets in a Flutter test, using the local demo da
 
 ## First launch
 
-A four-step introduction covers bikes, fuel logging, insights, and getting started. Riders can skip the tour, add their first bike directly, or explore the empty garage first. Completion is saved locally. Replaying the introduction from Settings returns to Settings when closed and preserves existing records.
+A five-page introduction explains the thinking behind the app: why small numbers matter, why mileage is measured from full tank to full tank, how the service dots work, what was left out on purpose, and what to expect from the first refuels. Two pages can be tried by hand. Riders can skip the tour, add their first bike directly, or explore the empty garage first. Completion is saved locally. **How this app thinks** in Settings replays it, then returns to Settings and keeps existing records.
 
 ## Calculation behavior
 

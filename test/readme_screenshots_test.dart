@@ -5,6 +5,7 @@ import 'package:motomileage/app/controllers/dashboard_controller.dart';
 import 'package:motomileage/app/views/fuel_entry_form_view.dart';
 import 'package:motomileage/app/views/home_shell_view.dart';
 import 'package:motomileage/app/views/month_recap_view.dart';
+import 'package:motomileage/app/views/onboarding_view.dart';
 
 import 'support/harness.dart';
 import 'support/screens.dart';
@@ -58,5 +59,22 @@ void main() {
       brightness: Brightness.dark,
     );
     await shoot('today-dark', shell, brightness: Brightness.dark);
+    for (final (name, language, brightness) in [
+      ('onboarding', 'en', Brightness.light),
+      ('onboarding-bn', 'bn', Brightness.dark),
+    ]) {
+      await pumpApp(
+        tester,
+        const OnboardingView(),
+        size: const Size(360, 720),
+        language: language,
+        brightness: brightness,
+      );
+      for (var page = 1; page <= 5; page++) {
+        await capture(tester, 'readme_$name-$page', pixelRatio: 2);
+        if (page < 5) await tester.tap(find.byType(FilledButton));
+        await settle(tester);
+      }
+    }
   });
 }

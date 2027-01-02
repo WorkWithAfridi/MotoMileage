@@ -1,6 +1,13 @@
 # Decisions
 Add dated entries with decision, status (proposed/accepted/superseded), context, alternatives, rationale, affected files and validation. Record product-specific ZORA overrides here.
 
+## 2027-01-02 · Onboarding explains the thinking, not the features
+
+- **Status:** accepted (owner: "I want the user to understand the thinking and mindset behind the app").
+- **Decision:** five pages, one belief each, with something to see or try: small numbers say a lot; full tank to full tank is the honest measure; the app does the remembering; calm by design (no streaks, no made-up numbers, no account); start with one number. The examples use the real components and rules (`onboarding_ideas.dart`) and are always metric.
+- **Consequence:** these are promises. A feature that adds streaks, unlabelled estimates or an account contradicts page four; change the page or do not ship it.
+- **With it:** the new bike form asks for the odometer (optional) and saves it as that bike's first reading, so Today does not open on a dash.
+
 ## 2027-01-02 · Looser use of colour
 
 - **Status:** accepted (owner: the paper design "need not be followed strictly", then approved these three changes).
