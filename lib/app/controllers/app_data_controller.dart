@@ -169,6 +169,7 @@ class AppDataController extends GetxController {
       'muted': palette.secondaryText.toARGB32(),
       'rule': palette.outline.toARGB32(),
       'signal': palette.signal.toARGB32(),
+      'signalText': palette.signalText.toARGB32(),
     };
     return {
       'themeMode': settings.settings.value.themeMode.name,

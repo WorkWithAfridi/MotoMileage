@@ -17,8 +17,10 @@ import 'records_controller.dart';
 
 typedef MonthAmount = ({DateTime month, double amount});
 
+enum CostKind { fuel, service, other }
+
 /// A named share of the money spent. [label] is a translation key.
-typedef SpendingShare = ({String label, double amount});
+typedef SpendingShare = ({CostKind kind, String label, double amount});
 
 /// Every figure the screens, notifications and widgets show about the active
 /// bike. It owns no data: each getter derives from the record controllers, so
@@ -150,10 +152,10 @@ class DashboardController extends GetxController {
       categories[label] = (categories[label] ?? 0) + item.amount;
     }
     final shares = <SpendingShare>[
-      (label: 'Fuel', amount: fuelCost),
-      (label: 'Service', amount: serviceCost),
+      (kind: CostKind.fuel, label: 'Fuel', amount: fuelCost),
+      (kind: CostKind.service, label: 'Service', amount: serviceCost),
       for (final item in categories.entries)
-        (label: item.key, amount: item.value),
+        (kind: CostKind.other, label: item.key, amount: item.value),
     ].where((item) => item.amount > 0).toList();
     return shares..sort((a, b) => b.amount.compareTo(a.amount));
   }
@@ -218,6 +220,15 @@ class DashboardController extends GetxController {
       services: work.length,
       loggedDays: loggedDays(month),
     );
+  }
+
+  /// The month whose totals are worth showing: this one, or the last one
+  /// until this month has a distance or a refuel to count.
+  MonthRecap get currentFigures {
+    final current = recap(now);
+    if (current.hasFigures) return current;
+    final last = recap(DateTime(now.year, now.month - 1));
+    return last.hasFigures ? last : current;
   }
 
   /// This month, or the last one while this month has no records yet.

@@ -64,7 +64,12 @@ class InsightsView extends StatelessWidget {
       final fuelCost = dashboard.fuelCostPerDistance;
       final trueCost = dashboard.trueCostPerDistance;
       final spending = dashboard.spending;
-      final spent = spending.fold(0.0, (sum, item) => sum + item.amount);
+      Color costColor(CostKind kind) => switch (kind) {
+        CostKind.fuel => palette.costFuel,
+        CostKind.service => palette.costService,
+        CostKind.other => palette.costOther,
+      };
+      final month = dashboard.currentFigures;
       final months = dashboard.fuelByMonth();
       final best = dashboard.bestTank;
       final priced = fuel.entries
@@ -103,9 +108,11 @@ class InsightsView extends StatelessWidget {
                 label: 'Fuel cost',
               ),
               PaperFigure(
-                value: units.number(dashboard.distanceIn(dashboard.now)),
+                value: units.number(month.distance),
                 unit: units.distanceUnit,
-                label: 'This month',
+                label: month.month.month == dashboard.now.month
+                    ? 'This month'
+                    : AppFormatters.month(month.month),
               ),
             ],
           ),
@@ -134,11 +141,25 @@ class InsightsView extends StatelessWidget {
             PaperSection(
               title: 'Where it went',
               children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                  child: PaperSplitBar(
+                    parts: [
+                      for (final kind in CostKind.values)
+                        (
+                          color: costColor(kind),
+                          amount: spending
+                              .where((item) => item.kind == kind)
+                              .fold(0.0, (sum, item) => sum + item.amount),
+                        ),
+                    ],
+                  ),
+                ),
                 for (final item in spending)
                   PaperRow(
+                    leading: PaperKeyDot(color: costColor(item.kind)),
                     title: item.label.tx,
                     value: AppFormatters.roughMoney(preferences, item.amount),
-                    below: PaperShareBar(share: item.amount / spent),
                   ),
                 if (trueCost != null)
                   PaperRow(
@@ -202,6 +223,7 @@ class InsightsView extends StatelessWidget {
                       ),
                   ],
                   foreground: palette.primaryText,
+                  line: palette.costFuel,
                   surface: palette.elevatedSurface,
                   unit: '${preferences.currencySymbol}/${units.fuelUnit}',
                   precision: 2,

@@ -5,7 +5,7 @@ import android.content.res.Configuration
 import org.json.JSONObject
 
 /** Colours exported by the Flutter theme (ARGB ints). */
-class Palette(val paper: Int, val ink: Int, val muted: Int, val rule: Int, val signal: Int) {
+class Palette(val paper: Int, val ink: Int, val muted: Int, val rule: Int, val signal: Int, val signalText: Int) {
     companion object {
         fun from(json: JSONObject?, dark: Boolean): Palette {
             fun color(key: String, light: Long, night: Long): Int {
@@ -18,6 +18,7 @@ class Palette(val paper: Int, val ink: Int, val muted: Int, val rule: Int, val s
                 muted = color("muted", 0xFF5E5C55, 0xFFB8B5AB),
                 rule = color("rule", 0xFFCCC9C0, 0xFF41413A),
                 signal = color("signal", 0xFFDB4A12, 0xFFFF7A47),
+                signalText = color("signalText", 0xFFB0380A, 0xFFFF7A47),
             )
         }
     }

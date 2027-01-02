@@ -173,6 +173,7 @@ class PaperRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.urgent = false,
     this.value,
     this.leading,
     this.trailing,
@@ -182,6 +183,9 @@ class PaperRow extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// Overdue or expired: the subtitle says so, in the signal colour.
+  final bool urgent;
   final String? value;
   final Widget? leading;
   final Widget? trailing;
@@ -220,7 +224,10 @@ class PaperRow extends StatelessWidget {
                     Text(
                       subtitle!,
                       style: text.bodyMedium?.copyWith(
-                        color: palette.secondaryText,
+                        color: urgent
+                            ? palette.signalText
+                            : palette.secondaryText,
+                        fontWeight: urgent ? FontWeight.w600 : null,
                       ),
                     ),
                   // Large text needs the full width for both lines.
@@ -274,7 +281,7 @@ class PaperFigure {
   final String label;
   final String? unit;
 
-  /// Puts the signal dot before the label.
+  /// Needs attention: a signal dot and a label in the same colour.
   final bool signal;
 }
 
@@ -328,7 +335,12 @@ class PaperFigures extends StatelessWidget {
               Expanded(
                 child: TrText(
                   figure.label,
-                  style: text.bodySmall?.copyWith(color: palette.secondaryText),
+                  style: text.bodySmall?.copyWith(
+                    color: figure.signal
+                        ? palette.signalText
+                        : palette.secondaryText,
+                    fontWeight: figure.signal ? FontWeight.w600 : null,
+                  ),
                 ),
               ),
             ],
@@ -704,7 +716,7 @@ class DotCalendar extends StatelessWidget {
   }
 }
 
-/// A month of fuel cost per bar; the current month carries the signal.
+/// A month of fuel cost per bar. The current month has the bold name.
 class PaperMonthBars extends StatelessWidget {
   const PaperMonthBars({super.key, required this.bars});
 
@@ -751,9 +763,7 @@ class PaperMonthBars extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: bars[i].amount == 0
                               ? palette.outline
-                              : i == bars.length - 1
-                              ? palette.signal
-                              : palette.primaryText,
+                              : palette.costFuel,
                           borderRadius: const BorderRadius.vertical(
                             top: Radius.circular(4),
                           ),
@@ -780,6 +790,55 @@ class PaperMonthBars extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Shares of one total as a single bar. The labelled rows below it are its
+/// legend, so it is hidden from screen readers.
+class PaperSplitBar extends StatelessWidget {
+  const PaperSplitBar({super.key, required this.parts});
+
+  final List<({Color color, double amount})> parts;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = parts.fold(0.0, (sum, part) => sum + part.amount);
+    if (total <= 0) return const SizedBox.shrink();
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: SizedBox(
+          height: 20,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 2,
+            children: [
+              for (final part in parts)
+                if (part.amount > 0)
+                  Expanded(
+                    // Even a tiny share stays visible.
+                    flex: (part.amount / total * 1000).round().clamp(10, 1000),
+                    child: ColoredBox(color: part.color),
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The colour key of a row in a chart's legend.
+class PaperKeyDot extends StatelessWidget {
+  const PaperKeyDot({super.key, required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 12,
+    height: 12,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+  );
 }
 
 /// A thin proportional bar under a labelled amount.

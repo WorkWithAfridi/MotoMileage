@@ -140,6 +140,7 @@ class _ServiceTile extends StatelessWidget {
           child: PaperRow(
             title: status.title.tx,
             subtitle: ServiceText.due(status, units),
+            urgent: status.state == ServiceState.overdue,
             below: status.progress == null
                 ? null
                 : DotMeter(

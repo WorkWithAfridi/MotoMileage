@@ -221,12 +221,40 @@ void main() {
     for (final theme in ['light', 'dark']) {
       expect(
         ((snapshot['colors'] as Map)[theme] as Map).keys,
-        containsAll(['paper', 'ink', 'muted', 'rule', 'signal']),
+        containsAll(['paper', 'ink', 'muted', 'rule', 'signal', 'signalText']),
       );
     }
     final service = (snapshot['services'] as List).first as Map;
     expect(service.keys, containsAll(['title', 'detail', 'progress']));
     expect(service['overdue'], isTrue);
+  });
+
+  test('an empty month shows the last one until there is a refuel', () async {
+    await loadDemo();
+    final fuel = Get.find<FuelController>();
+    final latest = Get.find<DashboardController>().odometer!;
+    final day = fuel.entries
+        .map((entry) => entry.date)
+        .reduce((a, b) => b.isAfter(a) ? b : a);
+    final next = DateTime(day.year, day.month + 1, 2);
+    final dashboard = DashboardController(
+      bikes: Get.find<BikeController>(),
+      fuel: fuel,
+      maintenance: Get.find<MaintenanceController>(),
+      records: Get.find<RecordsController>(),
+      clock: () => next,
+    );
+    expect(dashboard.currentFigures.month, DateTime(day.year, day.month));
+    expect(dashboard.currentFigures.refuels, greaterThan(0));
+
+    await fuel.addEntry(
+      odometer: latest + 100,
+      fuelQuantity: 3,
+      totalCost: 400,
+      date: next,
+    );
+    expect(dashboard.currentFigures.month, DateTime(next.year, next.month));
+    expect(dashboard.currentFigures.refuels, 1);
   });
 
   testWidgets('a widget request opens the fuel form once, from any page', (

@@ -17,9 +17,13 @@ Moto Mileage is an offline-first motorcycle fuel, mileage and maintenance log fo
 
 The palette replaces ZORA's grayscale; see the [decision log](../agents/DECISIONS.md). ZORA still governs spacing, touch targets, motion, flat surfaces and accessibility.
 
-**Signal orange** has three jobs: today, something overdue or expiring, and the live bike. Use `SignalDot`, the last ring of `DotMeter`, today's ring in `DotCalendar` or the range bar. Never use it for text, button fills or chart series, and always say the same thing in words.
+**Signal orange** has three jobs: today, something overdue or expiring, and the live bike. Use `SignalDot`, the last ring of `DotMeter`, today's ring in `DotCalendar` or the range bar. Never use it for button fills or chart series, and always say the same thing in words. Overdue and expired wording uses `signalText`, its darker step (`PaperRow.urgent`).
 
-**Building blocks** (`lib/app/design_system/components/app_paper.dart`): `PaperScroll`, `PaperHeader`, `PaperSection`, `PaperRow`, `PaperFigures`, `PaperHeroFigure`, `DotMeter`, `DotCalendar`, `PaperChips`, `PaperMonthBars`, `PaperShareBar`, `PaperEmpty`. Others: `AppFormPage` with `AppFormSection` and `AppNumberField`, `AppSettingsSection`, `AppNotice`, `AppLinePlot`, `AppThemeGallery`, `AppFloatingNavigation` (docked bar) and `AppNavigationRail` (≥ 600 dp).
+**Cost colours** (`costFuel` blue, `costService` green, `costOther` plum) fill marks in the Insights charts and nothing else. Each always means the same kind of cost and sits next to a label; text stays ink. They were checked for colour-blind separation on both canvases, so re-check any change.
+
+**Empty months:** when this month has no distance or refuel yet, Today and Insights show last month under its name (`DashboardController.currentFigures`).
+
+**Building blocks** (`lib/app/design_system/components/app_paper.dart`): `PaperScroll`, `PaperHeader`, `PaperSection`, `PaperRow`, `PaperFigures`, `PaperHeroFigure`, `DotMeter`, `DotCalendar`, `PaperChips`, `PaperMonthBars`, `PaperShareBar`, `PaperSplitBar`, `PaperEmpty`. Others: `AppFormPage` with `AppFormSection` and `AppNumberField`, `AppSettingsSection`, `AppNotice`, `AppLinePlot`, `AppThemeGallery`, `AppFloatingNavigation` (docked bar) and `AppNavigationRail` (≥ 600 dp).
 
 **Dots** mean progress or days, never decoration. Ten dots are one service interval; a ring after them means overdue. Calendar dots are days with a log, and the screen says they are not rides.
 

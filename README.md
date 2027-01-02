@@ -1,7 +1,7 @@
 # Moto Mileage
 
 <div align="center">
-  <img src="assets/readme/motomileage-cover.png" alt="Moto Mileage cover: the odometer app icon, the line &quot;Every ride, on the record.&quot;, and the home and fuel screens in light and dark themes" width="100%" />
+  <img src="assets/readme/motomileage-cover.png" alt="Moto Mileage cover: the dotted speedometer app icon, the line &quot;Every ride, on the record.&quot;, and the home and fuel screens in light and dark themes" width="100%" />
 
   <p><strong>A private, offline-first logbook for motorcycle fuel, mileage, costs, and maintenance.</strong></p>
 </div>

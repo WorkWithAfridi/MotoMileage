@@ -99,6 +99,7 @@ object WidgetRenderer {
         }
         val title = text(context, 700, 13.5f, palette.ink)
         val detail = text(context, 500, 11f, palette.muted)
+        val late = text(context, 600, 11f, palette.signalText)
         val dot = 7f
         val step = 10f
         // Ten dots, and room for the ring that marks an overdue job.
@@ -110,7 +111,8 @@ object WidgetRenderer {
             fill.color = palette.rule
             canvas.drawRect(PAD, y, width - PAD, y + 1f, fill)
             canvas.drawText(fit(item.title, title, textWidth), PAD, y + 18f, title)
-            canvas.drawText(fit(item.detail, detail, textWidth), PAD, y + 32f, detail)
+            val note = if (item.overdue) late else detail
+            canvas.drawText(fit(item.detail, note, textWidth), PAD, y + 32f, note)
             val filled = (item.progress * DOTS).toInt().coerceIn(0, DOTS)
             val left = width - PAD - meter + dot / 2f
             for (position in 0 until DOTS) {

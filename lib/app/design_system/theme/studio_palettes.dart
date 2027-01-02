@@ -7,7 +7,8 @@ import 'app_palette.dart';
 ///
 /// Warm neutrals carry everything. Feature roles (fuel, maintenance, analytics,
 /// expense, warning) resolve to the neutral subtle surface with ink text:
-/// meaning comes from labels and hierarchy. `signal` is the one colour.
+/// meaning comes from labels and hierarchy. `signal` is the one status colour;
+/// the cost colours belong to the Insights charts.
 ///
 /// Source of truth: `docs/design/tokens.json` →
 /// `tokens/generated/studio_tokens.dart` (regenerate, don't edit).
@@ -48,6 +49,10 @@ abstract final class StudioPalettes {
     disabled: StudioPalette.light.surfaceStrong,
     focus: StudioPalette.light.focus,
     signal: StudioPalette.light.signal,
+    signalText: StudioPalette.light.signalText,
+    costFuel: StudioPalette.light.costFuel,
+    costService: StudioPalette.light.costService,
+    costOther: StudioPalette.light.costOther,
   );
 
   static final AppPalette dark = AppPalette(
@@ -86,6 +91,10 @@ abstract final class StudioPalettes {
     disabled: StudioPalette.dark.surfaceStrong,
     focus: StudioPalette.dark.focus,
     signal: StudioPalette.dark.signal,
+    signalText: StudioPalette.dark.signalText,
+    costFuel: StudioPalette.dark.costFuel,
+    costService: StudioPalette.dark.costService,
+    costOther: StudioPalette.dark.costOther,
   );
 
   static AppPalette of(Brightness brightness) =>

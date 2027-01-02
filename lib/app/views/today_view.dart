@@ -48,7 +48,7 @@ class TodayView extends StatelessWidget {
       final odometer = dashboard.odometer;
       final latest = dashboard.latestReading;
       final now = dashboard.now;
-      final month = dashboard.recap(now);
+      final month = dashboard.currentFigures;
       final lastMonth = dashboard.recap(DateTime(now.year, now.month - 1));
 
       return PaperScroll(
@@ -112,7 +112,9 @@ class TodayView extends StatelessWidget {
           ],
           _Attention(dashboard: dashboard, units: units, odometer: odometer),
           PaperSection(
-            title: 'This month',
+            title: month.month.month == now.month
+                ? 'This month'
+                : AppFormatters.month(month.month),
             ruled: false,
             children: [
               PaperFigures(
@@ -275,6 +277,7 @@ class _Attention extends StatelessWidget {
             key: ValueKey('attention-${item.key}'),
             title: item.title.tx,
             subtitle: ServiceText.due(item, units),
+            urgent: item.state == ServiceState.overdue,
             below: DotMeter(
               progress: item.progress ?? 1,
               overdue: item.state == ServiceState.overdue,
@@ -297,6 +300,7 @@ class _Attention extends StatelessWidget {
           PaperRow(
             title: paper.title.tx,
             subtitle: DocumentText.expiry(paper, dashboard.now),
+            urgent: paper.daysLeft(dashboard.now) < 0,
             trailing: paper.daysLeft(dashboard.now) < 0
                 ? const SignalDot()
                 : null,

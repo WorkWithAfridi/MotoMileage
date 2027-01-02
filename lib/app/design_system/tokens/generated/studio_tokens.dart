@@ -21,6 +21,10 @@ class StudioColorRoles {
     required this.primaryHover,
     required this.onPrimary,
     required this.signal,
+    required this.signalText,
+    required this.costFuel,
+    required this.costService,
+    required this.costOther,
     required this.focus,
     required this.selection,
     required this.scrim,
@@ -54,6 +58,10 @@ class StudioColorRoles {
   final Color primaryHover;
   final Color onPrimary;
   final Color signal;
+  final Color signalText;
+  final Color costFuel;
+  final Color costService;
+  final Color costOther;
   final Color focus;
   final Color selection;
   final Color scrim;
@@ -90,6 +98,10 @@ abstract final class StudioPalette {
     primaryHover: Color(0xFF33322E),
     onPrimary: Color(0xFFF3F0E8),
     signal: Color(0xFFDB4A12),
+    signalText: Color(0xFFB0380A),
+    costFuel: Color(0xFF2E6FB7),
+    costService: Color(0xFF5C8A1E),
+    costOther: Color(0xFFA3478C),
     focus: Color(0xFF171715),
     selection: Color(0x1F171715),
     scrim: Color(0x99171715),
@@ -124,6 +136,10 @@ abstract final class StudioPalette {
     primaryHover: Color(0xFFFFFFFF),
     onPrimary: Color(0xFF191916),
     signal: Color(0xFFFF7A47),
+    signalText: Color(0xFFFF7A47),
+    costFuel: Color(0xFF5B97DE),
+    costService: Color(0xFF7DA83A),
+    costOther: Color(0xFFC76FB0),
     focus: Color(0xFFF0EDE5),
     selection: Color(0x29F0EDE5),
     scrim: Color(0x9E000000),

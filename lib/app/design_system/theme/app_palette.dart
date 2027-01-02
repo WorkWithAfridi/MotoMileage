@@ -45,6 +45,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.onPrimaryAccent,
     required this.textDisabled,
     required this.signal,
+    required this.signalText,
+    required this.costFuel,
+    required this.costService,
+    required this.costOther,
   });
 
   final Color background;
@@ -92,9 +96,17 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Copy and glyphs on inactive controls only.
   final Color textDisabled;
 
-  /// The one chromatic role: "now" or "needs attention". Draw marks with it,
-  /// never text, and always put the meaning in words next to it.
+  /// The one chromatic role: "now" or "needs attention". Draw marks with it
+  /// and always put the meaning in words next to it.
   final Color signal;
+
+  /// [signal] dark enough to read, for overdue and expired wording only.
+  final Color signalText;
+
+  /// One colour per kind of cost, for chart marks in Insights. Never text.
+  final Color costFuel;
+  final Color costService;
+  final Color costOther;
 
   @override
   AppPalette copyWith({
@@ -133,6 +145,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? onPrimaryAccent,
     Color? textDisabled,
     Color? signal,
+    Color? signalText,
+    Color? costFuel,
+    Color? costService,
+    Color? costOther,
   }) {
     return AppPalette(
       background: background ?? this.background,
@@ -171,6 +187,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
       onPrimaryAccent: onPrimaryAccent ?? this.onPrimaryAccent,
       textDisabled: textDisabled ?? this.textDisabled,
       signal: signal ?? this.signal,
+      signalText: signalText ?? this.signalText,
+      costFuel: costFuel ?? this.costFuel,
+      costService: costService ?? this.costService,
+      costOther: costOther ?? this.costOther,
     );
   }
 
@@ -220,6 +240,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
       onPrimaryAccent: mix(onPrimaryAccent, other.onPrimaryAccent),
       textDisabled: mix(textDisabled, other.textDisabled),
       signal: mix(signal, other.signal),
+      signalText: mix(signalText, other.signalText),
+      costFuel: mix(costFuel, other.costFuel),
+      costService: mix(costService, other.costService),
+      costOther: mix(costOther, other.costOther),
     );
   }
 }

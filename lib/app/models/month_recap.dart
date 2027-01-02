@@ -20,5 +20,8 @@ class MonthRecap {
   final int services;
   final Set<int> loggedDays;
 
+  /// Whether distance, fuel cost or refuels have anything to show.
+  bool get hasFigures => distance > 0 || fuelCost > 0 || refuels > 0;
+
   bool get isEmpty => loggedDays.isEmpty;
 }

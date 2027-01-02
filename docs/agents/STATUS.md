@@ -10,6 +10,8 @@ Track current objective, completed and verified work (with commands or evidence)
 - Tabs Today, Log, Service, Insights; Settings, Bike and Month in review are pushed pages.
 - New: service schedules, one-tap service log with undo, costs, notes, odometer readings, papers with expiry, reminders, month picture, service record PDF, full backup, two Android widgets and a Log fuel icon shortcut.
 - 255 new strings in all nine languages. Counts use the digits of the chosen language.
+- After the first commit: orange overdue wording, cost colours in Insights, and last month's totals while this month is empty.
+- New icon on every platform: a speedometer of service dots with one orange limit, from `tool/build_icons.py`. Android gets adaptive and themed layers. The Play banner and README cover match.
 
 ### Verified
 - `flutter test` and `flutter analyze` (no errors or warnings), and `flutter build apk --debug`.
@@ -21,7 +23,7 @@ Track current objective, completed and verified work (with commands or evidence)
 - Translations by native speakers.
 
 ### Next
-- Store listing screenshots, `assets/app_icon/motomileage-cover-1024x500.png` and the app icon still have the black-and-white look.
+- Play Store listing screenshots still have the black-and-white look.
 - Optional: remove unused files: `assets/fonts/manrope`, and in `assets/readme/screenshots` `home`, `fuel-history`, `maintenance`, `station-report`, `appearance`, `dashboard` and `fuel-log`.
 
 ## 2026-12-26 · ZORA black-and-white redesign

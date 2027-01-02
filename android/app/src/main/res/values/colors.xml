@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launch_paper">#E9E6DD</color>
+    <!-- The icon stays paper in dark mode, so this has no night value. -->
+    <color name="launcher_paper">#E9E6DD</color>
 </resources>

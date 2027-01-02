@@ -75,7 +75,7 @@ When adding persistent data:
 
 The app uses its own **paper and signal** look on top of the ZORA Design Skill (`.agents/skills/zora-studio/`). Read `docs/design/DESIGN_SYSTEM.md` and `docs/design/tokens.json` before changing screens or components; where they differ from ZORA, they win.
 
-- **One colour.** Everything is warm paper and ink except `palette.signal` (orange), which marks only today, something overdue or expiring, and the live bike. Never use it for text, button fills or chart series. `test/theme_test.dart` fails on a second accent.
+- **Colour has two jobs.** `palette.signal` (orange) marks only today, something overdue or expiring, and the live bike; `signalText` is its readable step for overdue and expired wording. `costFuel`, `costService` and `costOther` fill marks in the Insights charts. Everything else is warm paper and ink. Never use these for button fills. `test/theme_test.dart` checks the roles.
 - **Tokens flow one way:** `docs/design/tokens.json` → `python .agents/skills/zora-studio/scripts/studio.py tokens --tokens docs/design/tokens.json --out lib/app/design_system/tokens/generated --format dart` → `StudioPalettes` (`lib/app/design_system/theme/studio_palettes.dart`) → `AppPalette` ThemeExtension → `AppTheme`. Never edit the generated file; never put raw colours in views or components.
 - **Themes:** one design in light and dark, chosen by `AppSettings.themeMode` (System / Light / Dark, default System). Legacy `themePreset` values remain readable only to migrate older settings to the matching brightness.
 - **Typography:** Inter for everything, weights up to 800, tabular numerals. Use `TextTheme` roles and `AppTypography.metric` / `heroMetric`. One large number leads each screen.

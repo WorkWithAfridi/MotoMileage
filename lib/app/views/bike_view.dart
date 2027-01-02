@@ -186,6 +186,7 @@ class _BikeViewState extends State<BikeView> {
                   PaperRow(
                     title: paper.title.tx,
                     subtitle: DocumentText.expiry(paper, now),
+                    urgent: paper.daysLeft(now) < 0,
                     trailing: paper.daysLeft(now) <= paper.reminderDays
                         ? const SignalDot()
                         : null,

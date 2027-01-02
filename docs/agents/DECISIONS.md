@@ -1,6 +1,14 @@
 # Decisions
 Add dated entries with decision, status (proposed/accepted/superseded), context, alternatives, rationale, affected files and validation. Record product-specific ZORA overrides here.
 
+## 2027-01-02 · Looser use of colour
+
+- **Status:** accepted (owner: the paper design "need not be followed strictly", then approved these three changes).
+- **Decision:** overdue and expired wording is orange (`signalText`, darker in light mode to reach 4.5:1); Insights uses three cost colours; Today and Insights show last month until this month has a distance or a refuel.
+- **Rationale:** overdue jobs were easy to miss, Insights was hard to scan, and every month opened with a row of zeros.
+- **App icon:** the "Counter" tiles are replaced by a gauge made of seven service dots, the last one signal orange, on paper. Change it in `tool/build_icons.py` and run that, never the image files.
+- **Supersedes:** "never text" and "one chromatic role" in the entry below.
+
 ## 2027-01-02 · Paper and one signal orange
 
 - **Status:** accepted (owner request: "Go with paper and orange, four tabs", then "Go with the new design sense from the example screenshots and implement all of it").

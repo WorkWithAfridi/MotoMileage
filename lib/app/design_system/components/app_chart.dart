@@ -25,10 +25,14 @@ class AppLinePlot extends StatelessWidget {
     required this.surface,
     required this.unit,
     required this.precision,
+    this.line,
     this.scrollKey,
   });
   final List<AppChartPoint> points;
   final Color foreground;
+
+  /// Colour of the plotted line. Text and grid stay in [foreground].
+  final Color? line;
   final Color surface;
   final String unit;
   final int precision;
@@ -89,13 +93,13 @@ class AppLinePlot extends StatelessWidget {
                           for (var i = 0; i < points.length; i++)
                             FlSpot(i.toDouble(), points[i].value),
                         ],
-                        color: foreground,
+                        color: line ?? foreground,
                         barWidth: 3,
                         isCurved: false,
                         dotData: const FlDotData(show: true),
                         belowBarData: BarAreaData(
                           show: true,
-                          color: foreground.withValues(alpha: 0.08),
+                          color: (line ?? foreground).withValues(alpha: 0.08),
                         ),
                       ),
                     ],

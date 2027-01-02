@@ -80,12 +80,29 @@ void main() {
     expect(StudioPalettes.dark.background, StudioPalette.dark.canvas);
   });
 
-  test('orange is the only colour, and it is reserved for signals', () {
+  test('orange is the only status colour; cost colours stay apart', () {
     for (final palette in [StudioPalettes.light, StudioPalettes.dark]) {
       for (final color in _roles(palette)) {
         expect(_isMuted(color), isTrue, reason: '$color is a second accent');
       }
       expect(_isMuted(palette.signal), isFalse);
+      for (final surface in [
+        palette.background,
+        palette.surface,
+        palette.elevatedSurface,
+      ]) {
+        expect(
+          _contrast(surface, palette.signalText),
+          greaterThanOrEqualTo(4.5),
+        );
+        for (final mark in [
+          palette.costFuel,
+          palette.costService,
+          palette.costOther,
+        ]) {
+          expect(_contrast(surface, mark), greaterThanOrEqualTo(3));
+        }
+      }
       // Dots and rings on paper are meaningful shapes: 3:1.
       expect(
         _contrast(palette.background, palette.signal),
@@ -267,6 +284,10 @@ void main() {
         'onPrimary': roles.onPrimary,
         'focus': roles.focus,
         'signal': roles.signal,
+        'signalText': roles.signalText,
+        'costFuel': roles.costFuel,
+        'costService': roles.costService,
+        'costOther': roles.costOther,
         'negativeText': roles.negativeText,
         'warningText': roles.warningText,
         'positiveText': roles.positiveText,
